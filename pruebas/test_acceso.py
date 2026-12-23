@@ -97,6 +97,24 @@ class AccesoTests(Base):
         self.assertLessEqual(settings.SESSION_COOKIE_AGE, 3600)
 
 
+class EntradaRapidaTests(Base):
+    def test_apagada_no_existe(self):
+        with self.settings(ACCESO_DEMO=False):
+            self.assertEqual(self.client.post("/entrar/demo/", {"rol": "alumno"}).status_code, 404)
+            self.assertNotContains(self.client.get("/entrar/"), "Entrada rápida")
+
+    def test_encendida_solo_entra_a_cuentas_demo(self):
+        with self.settings(ACCESO_DEMO=True):
+            self.assertContains(self.client.get("/entrar/"), "Entrada rápida")
+            # no hay cuentas @example.com "alumno@" en estos datos de prueba
+            self.assertEqual(self.client.post("/entrar/demo/", {"rol": "alumno"}).status_code, 404)
+            usuario = self.lados["uno"]["alumno"]
+            usuario.email = "alumno@example.com"
+            usuario.save()
+            self.assertEqual(self.client.get("/entrar/demo/").status_code, 405)
+            self.assertRedirects(self.client.post("/entrar/demo/", {"rol": "alumno"}), "/alumno/")
+
+
 class PermisosTests(Base):
     RUTAS = {
         "alumno": [f"/alumno/{r}" for r in ("", "horario/", "calificaciones/", "kardex/", "plan/", "perfil/")],

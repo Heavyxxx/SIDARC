@@ -103,4 +103,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 FECHA_SIMULADA = date.fromisoformat(os.environ["FECHA_SIMULADA"]) if os.getenv("FECHA_SIMULADA") else None
+# Botones de entrada sin contraseña a las tres cuentas de prueba. Nunca fuera de DEBUG.
+ACCESO_DEMO = DEBUG and os.getenv("ACCESO_DEMO", "1") == "1"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "Sidarc-Demo-2027")

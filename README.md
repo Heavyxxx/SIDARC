@@ -36,6 +36,8 @@ Contraseña de las tres: `Sidarc-Demo-2027` (o la de `DEMO_PASSWORD` en `.env`).
 | Docente | `docente@example.com` | Grupos en Gustavo A. Madero |
 | Control escolar | `escolar@example.com` | Gustavo A. Madero y Licenciaturas a Distancia; puede editar parámetros |
 
+En el login hay **entrada rápida** sin contraseña a las tres. Solo existe con `DEBUG=1` y se quita con `ACCESO_DEMO=0` en `.env`.
+
 Las demás cuentas sintéticas no tienen contraseña utilizable.
 
 ## Qué se puede hacer

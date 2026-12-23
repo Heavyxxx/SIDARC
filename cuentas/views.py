@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -53,7 +54,20 @@ def entrar(request):
             intento.fallos += 1
             intento.save()
             error = ERROR_ACCESO
-    return render(request, "cuentas/entrar.html", {"error": error, "correo": correo})
+    return render(request, "cuentas/entrar.html", {"error": error, "correo": correo, "acceso_demo": settings.ACCESO_DEMO})
+
+
+@require_POST
+def entrar_demo(request):
+    """Solo en desarrollo y solo a las tres cuentas de demostración."""
+    rol = request.POST.get("rol")
+    if not settings.ACCESO_DEMO or rol not in Usuario.Rol.values:
+        raise Http404
+    usuario = Usuario.objects.filter(email=f"{rol}@example.com", rol=rol, is_active=True).first()
+    if not usuario or not _inicio_de(usuario):
+        raise Http404
+    login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect(_inicio_de(usuario))
 
 
 @require_POST

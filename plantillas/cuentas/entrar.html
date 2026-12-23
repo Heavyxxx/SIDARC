@@ -1,24 +1,39 @@
 {% extends "base.html" %}{% load static %}
 {% block titulo %}Entrar{% endblock %}
+{% block clase %}pagina-acceso{% endblock %}
 {% block cuerpo %}
-<main class="acceso">
-  <figure><img src="{% static 'img/rosario6.jpg' %}" alt="Ilustración de Rosario Castellanos pintando un mural de flores y aves"></figure>
-  <div class="panel">
-    <div class="greca" aria-hidden="true"></div>
-    <button type="button" class="enlace tema-acceso" data-cambiar-tema><svg class="icono" aria-hidden="true"><use href="#i-tema"/></svg><span data-tema-texto>Tema</span></button>
-    <div class="formulario">
-      <div class="marca"><img src="{% static 'img/marca.svg' %}" alt=""> SIDARC</div>
-      <h1>Entra a tu cuenta</h1>
-      <p class="tenue">Sistema Integral Digital Académico Rosario Castellanos</p>
-      {% if error %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>{{ error }}</div>{% endif %}
-      <form method="post" data-cargando="Entrando…">
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+<main class="ingreso">
+  <figure class="retrato"><img src="{% static 'img/rosario.png' %}" alt="Retrato de Rosario Castellanos sentada junto a un librero"></figure>
+  <div class="acceso-panel">
+    <div class="acceso-caja">
+      <p class="nombre">SIDARC</p>
+      <p class="lema">Sistema Integral Digital Académico Rosario Castellanos</p>
+      <h1>Bienvenida, bienvenido</h1>
+      {% if error %}<p class="fallo" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{% url 'cuentas:entrar' %}" data-cargando="Entrando…">
         {% csrf_token %}
-        <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" required value="{{ correo }}"></div>
-        <div class="campo"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-        <button type="submit" class="boton">Entrar</button>
+        <div class="dato"><label for="correo">Correo electrónico</label>
+          <div class="entrada"><input id="correo" name="correo" type="email" autocomplete="username" placeholder="nombre@ejemplo.com" required value="{{ correo }}"></div></div>
+        <div class="dato"><label for="password">Contraseña</label>
+          <div class="entrada"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required><button type="button" data-mostrar aria-pressed="false" hidden>Mostrar</button></div></div>
+        <details class="olvide"><summary>Olvidé mi contraseña</summary><p>Pide que la restablezcan en control escolar de tu unidad académica.</p></details>
+        <button type="submit" class="entrar">Entrar</button>
       </form>
+      <details class="ayuda"><summary>¿Necesitas ayuda para entrar?</summary>
+        <p>Usa el correo que registraste en la universidad. Después de 5 intentos fallidos el acceso se bloquea 10 minutos. Si no puedes entrar, acude a control escolar.</p></details>
+      {% if acceso_demo %}
+      <form method="post" action="{% url 'cuentas:demo' %}" class="rapida">
+        {% csrf_token %}<span>Entrada rápida de demostración</span>
+        <button name="rol" value="alumno">Alumno</button>
+        <button name="rol" value="docente">Profesor</button>
+        <button name="rol" value="escolar">Control escolar</button>
+      </form>
+      {% endif %}
+      <p class="legal">Propuesta estudiantil. No es un sistema oficial de la UNRC.</p>
     </div>
-    {% include "componentes/pie.html" %}
   </div>
+  <div class="cenefa-vertical" aria-hidden="true"></div>
 </main>
+<script src="{% static 'js/login.js' %}"></script>
 {% endblock %}
