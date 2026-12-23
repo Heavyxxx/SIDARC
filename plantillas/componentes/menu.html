@@ -1,0 +1,1 @@
+{% for ruta, texto, icono in menu %}{% url ruta as destino %}<a class="enlace" href="{{ destino }}"{% if request.path == destino %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ icono }}"/></svg><span>{{ texto }}</span></a>{% endfor %}

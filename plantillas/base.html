@@ -1,0 +1,15 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · SIDARC</title>
+  <link rel="icon" href="{% static 'img/marca.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/sidarc.css' %}">
+  <script src="{% static 'js/tema.js' %}"></script>
+</head>
+<body class="{% block clase %}{% endblock %}">
+  {% include "componentes/iconos.html" %}
+  {% block cuerpo %}{% endblock %}
+</body>
+</html>

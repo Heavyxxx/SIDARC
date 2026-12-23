@@ -1,0 +1,43 @@
+{% extends "entorno.html" %}
+{% block contenido %}
+<div class="saludo">
+  <h1>¿Qué tienes hoy, {{ user.first_name }}?</h1>
+  <p class="tenue">{{ hoy|date:"l j \d\e F" }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
+</div>
+<div class="columnas">
+  <div>
+    {% include "componentes/proxima.html" %}
+    {% include "componentes/clases.html" %}
+    <section class="seccion">
+      <h2>Pendientes</h2>
+      {% if pendientes %}<ul class="lista pendientes">{% for p in pendientes %}<li><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><span>{{ p }}</span></li>{% endfor %}</ul>
+      {% else %}<div class="alerta exito"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg>Vas al día: no tienes pendientes.</div>{% endif %}
+    </section>
+    <section class="seccion">
+      <h2>Tus materias {{ periodo }}</h2>
+      {% if materias %}
+      <table class="tabla">
+        <thead><tr><th>Materia</th><th>Docente</th><th class="num">Asistencia</th></tr></thead>
+        <tbody>{% for m in materias %}<tr>
+          <td data-titulo="Materia">{{ m.inscripcion.grupo.asignatura }}</td>
+          <td data-titulo="Docente">{{ m.inscripcion.grupo.docente }}</td>
+          <td data-titulo="Asistencia" class="num">{% if m.asistencia is not None %}<span class="etiqueta {% if m.en_riesgo %}error{% endif %}">{{ m.asistencia }}%{% if m.en_riesgo %} · en riesgo{% endif %}</span>{% else %}Sin registro{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="vacio">No tienes materias inscritas en este periodo.</p>{% endif %}
+    </section>
+  </div>
+  <div>
+    <section class="seccion">
+      <h2>Tu avance</h2>
+      <div class="cifras">
+        <div><strong>{{ resumen.promedio|default_if_none:"—" }}</strong><span>Promedio</span></div>
+        <div><strong>{{ resumen.creditos }}</strong><span>de {{ resumen.creditos_totales }} créditos</span></div>
+      </div>
+      <p><label for="avance">{{ resumen.avance }}% del plan acreditado</label></p>
+      <progress id="avance" max="{{ resumen.creditos_totales }}" value="{{ resumen.creditos }}">{{ resumen.avance }}%</progress>
+    </section>
+    {% include "componentes/fechas_avisos.html" %}
+  </div>
+</div>
+{% endblock %}

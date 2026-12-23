@@ -1,0 +1,11 @@
+<section class="destacado" aria-label="Próxima clase">
+  {% if proxima %}
+    <p>{% if proxima_fecha == hoy %}Tu próxima clase es hoy{% else %}Tu próxima clase es el {{ proxima_fecha|date:"l j \d\e F" }}{% endif %}</p>
+    <h2>{{ proxima.grupo.asignatura }}</h2>
+    <p class="hora">{{ proxima.hora_inicio|time:"H:i" }} a {{ proxima.hora_fin|time:"H:i" }}</p>
+    <span class="etiqueta">{% if proxima.en_linea %}En línea{% else %}Presencial · {{ proxima.aula }}{% endif %}</span>
+  {% else %}
+    <h2>Sin clases próximas</h2>
+    <p>No hay clases programadas en los siguientes días.</p>
+  {% endif %}
+</section>

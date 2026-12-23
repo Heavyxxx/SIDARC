@@ -1,0 +1,12 @@
+<section class="seccion">
+  <h2>Clases de hoy</h2>
+  {% if clases_hoy %}
+  <ul class="lista horario">
+    {% for s in clases_hoy %}
+    <li><strong>{{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }}</strong>
+      <span>{{ s.grupo.asignatura }}<br><span class="tenue">Grupo {{ s.grupo.clave }}{% if s.aula %} · {{ s.aula }}{% endif %}</span></span>
+      <span class="etiqueta {% if s.en_linea %}info{% else %}exito{% endif %}">{% if s.en_linea %}En línea{% else %}Presencial{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="vacio">Hoy no tienes clases.</p>{% endif %}
+</section>

@@ -1,0 +1,92 @@
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Count, Q
+from django.shortcuts import redirect, render
+
+from cuentas.models import Alumno
+from cuentas.permisos import solo_rol
+from institucion import servicios as reglas
+from institucion.models import Bitacora, ParametroAcademico
+from oferta.models import EventoCalendario, Grupo, Periodo
+from tramites.models import MovimientoEscolar
+
+
+@solo_rol("escolar")
+def inicio(request):
+    # Todo se filtra por las unidades asignadas a esta persona.
+    unidades = request.user.escolar.unidades.all()
+    periodo = Periodo.objects.filter(actual=True).first()
+    hoy = reglas.hoy()
+    alumnos = Alumno.objects.filter(oferta__unidad__in=unidades)
+    grupos = Grupo.objects.filter(periodo=periodo, oferta__unidad__in=unidades)
+    conteo = dict(alumnos.values_list("estatus").annotate(n=Count("id")).order_by())
+    estatus = [(etiqueta, conteo.get(clave, 0), clave) for clave, etiqueta in Alumno.Estatus.choices]
+    por_unidad = unidades.annotate(
+        alumnos_total=Count("ofertaacademica__alumnos", distinct=True),
+        grupos_total=Count("ofertaacademica__grupos", filter=Q(ofertaacademica__grupos__periodo=periodo), distinct=True),
+    )
+    movimientos = (
+        MovimientoEscolar.objects.filter(estado="pendiente", alumno__oferta__unidad__in=unidades)
+        .select_related("alumno__usuario", "alumno__oferta__unidad")
+        .order_by("solicitado")
+    )
+    minimo = reglas.valor("cupo_minimo_grupo")
+    pequenos = (
+        grupos.annotate(inscritos_total=Count("inscritos"))
+        .filter(inscritos_total__lt=minimo)
+        .select_related("asignatura", "oferta__unidad")
+    )
+    return render(request, "escolar/inicio.html", {
+        "periodo": periodo,
+        "unidades": por_unidad,
+        "estatus": estatus,
+        "total_alumnos": alumnos.count(),
+        "total_grupos": grupos.count(),
+        "actas_abiertas": grupos.filter(acta="abierta").count(),
+        "movimientos": movimientos[:8],
+        "total_movimientos": movimientos.count(),
+        "pequenos": pequenos[:8],
+        "minimo": minimo,
+        "fechas": EventoCalendario.objects.filter(Q(unidad=None) | Q(unidad__in=unidades), fin__gte=hoy)[:4],
+    })
+
+
+@solo_rol("escolar")
+def parametros(request):
+    if not request.user.has_perm("institucion.editar_parametros"):
+        raise PermissionDenied
+    registros = list(ParametroAcademico.objects.all())
+    errores = []
+    if request.method == "POST":
+        nuevos = {}
+        for p in registros:
+            try:
+                nuevo = Decimal(request.POST.get(p.clave, "").strip().replace(",", ".")).quantize(Decimal("0.01"))
+                if not nuevo.is_finite() or not p.minimo <= nuevo <= p.maximo:
+                    raise InvalidOperation
+            except InvalidOperation:
+                errores.append(f"{p.nombre}: escribe un número entre {p.minimo:g} y {p.maximo:g}.")
+                continue
+            nuevos[p.clave] = nuevo
+        actuales = {p.clave: p.valor for p in registros}
+        actuales.update(nuevos)
+        if not errores and actuales["peso_et"] + actuales["peso_pp"] != 100:
+            errores.append("Los pesos de ET y PP deben sumar 100.")
+        if not errores:
+            with transaction.atomic():
+                for p in registros:
+                    if nuevos[p.clave] != p.valor:
+                        Bitacora.objects.create(
+                            usuario=request.user, objeto=f"Parámetro {p.clave}", accion="cambio",
+                            valor_anterior=str(p.valor), valor_nuevo=str(nuevos[p.clave]),
+                        )
+                        p.valor = nuevos[p.clave]
+                        p.save()
+            messages.success(request, "Parámetros guardados.")
+            return redirect("escolar:parametros")
+    for p in registros:
+        p.mostrado = request.POST.get(p.clave) if errores else f"{p.valor.normalize():f}"
+    return render(request, "escolar/parametros.html", {"parametros": registros, "errores": errores})

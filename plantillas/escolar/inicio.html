@@ -1,0 +1,60 @@
+{% extends "entorno.html" %}
+{% block contenido %}
+<div class="saludo">
+  <h1>Control escolar · {{ periodo }}</h1>
+  <p class="tenue">{{ hoy|date:"l j \d\e F" }} · Tus unidades: {{ unidades|join:", " }}</p>
+</div>
+<div class="cifras">
+  <div><strong>{{ total_alumnos }}</strong><span>Alumnos</span></div>
+  <div><strong>{{ total_grupos }}</strong><span>Grupos del periodo</span></div>
+  <div><strong>{{ actas_abiertas }}</strong><span>Actas abiertas</span></div>
+  <div><strong>{{ total_movimientos }}</strong><span>Movimientos en revisión</span></div>
+</div>
+<p></p>
+<div class="columnas">
+  <div>
+    <section class="seccion">
+      <h2>Movimientos en revisión</h2>
+      {% if movimientos %}
+      <table class="tabla">
+        <thead><tr><th>Solicitado</th><th>Alumno</th><th>Movimiento</th><th>Unidad</th></tr></thead>
+        <tbody>{% for m in movimientos %}<tr>
+          <td data-titulo="Solicitado">{{ m.solicitado|date:"j M" }}</td>
+          <td data-titulo="Alumno">{{ m.alumno.usuario.get_full_name }}<br><span class="tenue">{{ m.alumno.matricula }}</span></td>
+          <td data-titulo="Movimiento">{{ m.get_tipo_display }}</td>
+          <td data-titulo="Unidad">{{ m.alumno.oferta.unidad }}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+      {% if total_movimientos > 8 %}<p class="tenue">Se muestran los 8 más antiguos de {{ total_movimientos }}.</p>{% endif %}
+      {% else %}<p class="vacio">No hay solicitudes en revisión.</p>{% endif %}
+    </section>
+    <section class="seccion">
+      <h2>Tus unidades</h2>
+      <table class="tabla">
+        <thead><tr><th>Unidad</th><th class="num">Alumnos</th><th class="num">Grupos</th></tr></thead>
+        <tbody>{% for u in unidades %}<tr>
+          <td data-titulo="Unidad">{{ u }}</td>
+          <td data-titulo="Alumnos" class="num">{{ u.alumnos_total }}</td>
+          <td data-titulo="Grupos" class="num">{{ u.grupos_total }}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+    </section>
+    <section class="seccion">
+      <h2>Grupos con menos de {{ minimo|floatformat:"-2" }} inscritos</h2>
+      {% if pequenos %}
+      <table class="tabla">
+        <thead><tr><th>Grupo</th><th>Materia</th><th class="num">Inscritos</th></tr></thead>
+        <tbody>{% for g in pequenos %}<tr><td data-titulo="Grupo">{{ g.clave }}</td><td data-titulo="Materia">{{ g.asignatura }}</td><td data-titulo="Inscritos" class="num">{{ g.inscritos_total }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="vacio">Todos tus grupos cumplen el mínimo.</p>{% endif %}
+    </section>
+  </div>
+  <div>
+    <section class="seccion">
+      <h2>Alumnos por estatus</h2>
+      <ul class="lista">{% for etiqueta, n, clave in estatus %}<li><strong>{{ n }}</strong> · {{ etiqueta }}</li>{% endfor %}</ul>
+    </section>
+    {% include "componentes/fechas_avisos.html" %}
+  </div>
+</div>
+{% endblock %}

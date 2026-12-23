@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}
+{% block clase %}rol-{{ user.rol }}{% endblock %}
+{% block cuerpo %}
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="lateral">
+  <div class="marca"><img src="{% static 'img/marca.svg' %}" alt=""> SIDARC</div>
+  <span class="etiqueta">{{ user.get_rol_display }}</span>
+  <nav aria-label="Principal">{% include "componentes/menu.html" %}</nav>
+  <div class="pie-lateral">
+    <p class="tenue">{{ user.get_full_name }}</p>
+    {% include "componentes/acciones.html" %}
+  </div>
+</header>
+<nav class="barra" aria-label="Principal (celular)">{% include "componentes/menu.html" %}{% include "componentes/acciones.html" %}</nav>
+<div class="contenido">
+  <main id="principal">
+    {% for m in messages %}<div class="alerta exito" role="status"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg>{{ m }}</div>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+  {% include "componentes/pie.html" %}
+</div>
+{% endblock %}

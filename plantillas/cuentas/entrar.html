@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Entrar{% endblock %}
+{% block cuerpo %}
+<main class="acceso">
+  <figure><img src="{% static 'img/rosario6.jpg' %}" alt="Ilustración de Rosario Castellanos pintando un mural de flores y aves"></figure>
+  <div class="panel">
+    <button type="button" class="enlace tema-acceso" data-cambiar-tema><svg class="icono" aria-hidden="true"><use href="#i-tema"/></svg><span data-tema-texto>Tema</span></button>
+    <div>
+      <div class="marca"><img src="{% static 'img/marca.svg' %}" alt=""> SIDARC</div>
+      <div class="cenefa" aria-hidden="true"></div>
+      <h1>Entra a tu cuenta</h1>
+      <p class="tenue">Sistema Integral Digital Académico Rosario Castellanos</p>
+      {% if error %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>{{ error }}</div>{% endif %}
+      <form method="post" data-cargando="Entrando…">
+        {% csrf_token %}
+        <div class="campo"><label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" required value="{{ correo }}"></div>
+        <div class="campo"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="boton">Entrar</button>
+      </form>
+    </div>
+    {% include "componentes/pie.html" %}
+  </div>
+</main>
+{% endblock %}
