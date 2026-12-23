@@ -1,0 +1,152 @@
+from datetime import date, time
+
+from django.conf import settings
+from django.contrib.auth.models import Permission
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from cuentas.models import Alumno, Docente, IntentoAcceso, PersonalEscolar, Usuario
+from institucion.models import Bitacora, Modalidad, ParametroAcademico, Turno, UnidadAcademica
+from institucion.servicios import PARAMETROS
+from oferta.models import (Asignatura, Grupo, Licenciatura, OfertaAcademica, Periodo, PlanEstudios)
+from tramites.models import Aviso, MovimientoEscolar
+
+CLAVE = "Clave-de-Prueba-91"
+
+
+@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], FECHA_SIMULADA=date(2026, 10, 7))
+class Base(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        for clave, (nombre, valor, minimo, maximo, pc, origen) in PARAMETROS.items():
+            ParametroAcademico.objects.create(clave=clave, nombre=nombre, valor=valor, minimo=minimo,
+                                              maximo=maximo, por_confirmar=pc, origen=origen)
+        modalidad = Modalidad.objects.create(clave="PH", nombre="Híbrida")
+        lic = Licenciatura.objects.create(clave="X", nombre="Carrera X", area="A")
+        plan = PlanEstudios.objects.create(licenciatura=lic, anio=2023, semestres=8, creditos_totales=80)
+        materia = Asignatura.objects.create(plan=plan, clave="X1", nombre="Materia X", creditos=8, semestre=1)
+        cls.periodo = Periodo.objects.create(clave="2026-2", inicio=date(2026, 8, 31), fin_clases=date(2026, 12, 19),
+                                             actual=True)
+        cls.lados = {}
+        for n in ("uno", "dos"):
+            unidad = UnidadAcademica.objects.create(clave=n, nombre=f"Unidad {n}", estado="E")
+            turno = Turno.objects.create(unidad=unidad, nombre="M", hora_inicio=time(7), hora_fin=time(11))
+            oferta = OfertaAcademica.objects.create(plan=plan, unidad=unidad, modalidad=modalidad, turno=turno)
+            d = cls.usuario(f"docente-{n}@example.com", "docente", f"Docente{n}")
+            docente = Docente.objects.create(usuario=d, numero=f"D-{n}")
+            docente.unidades.add(unidad)
+            grupo = Grupo.objects.create(clave=f"GRUPO-{n}", periodo=cls.periodo, asignatura=materia, oferta=oferta,
+                                         docente=docente)
+            a = cls.usuario(f"alumno-{n}@example.com", "alumno", f"Alumno{n}")
+            alumno = Alumno.objects.create(usuario=a, matricula=f"MAT-{n}", curp=f"FALSA-{n}", telefono="0",
+                                           oferta=oferta, modalidad=modalidad, ingreso=cls.periodo)
+            MovimientoEscolar.objects.create(alumno=alumno, periodo=cls.periodo, tipo="cambio_grupo",
+                                             motivo="m", solicitado=date(2026, 10, 1))
+            e = cls.usuario(f"escolar-{n}@example.com", "escolar", f"Escolar{n}")
+            PersonalEscolar.objects.create(usuario=e).unidades.add(unidad)
+            Aviso.objects.create(autor=e, titulo=f"AVISO-{n}", cuerpo="c", publicado=date(2026, 10, 1), unidad=unidad)
+            cls.lados[n] = {"alumno": a, "docente": d, "escolar": e, "grupo": grupo}
+
+    @staticmethod
+    def usuario(correo, rol, nombre):
+        return Usuario.objects.create_user(correo, CLAVE, rol=rol, first_name=nombre, last_name="Prueba")
+
+    def entrar(self, correo, clave=CLAVE):
+        return self.client.post(reverse("cuentas:entrar"), {"correo": correo, "password": clave})
+
+
+class AccesoTests(Base):
+    def test_cada_rol_llega_a_su_entorno(self):
+        for rol in ("alumno", "docente", "escolar"):
+            with self.subTest(rol=rol):
+                self.assertRedirects(self.entrar(f"{rol}-uno@example.com"), f"/{rol}/")
+                self.client.post(reverse("cuentas:salir"))
+
+    def test_next_no_cambia_el_destino(self):
+        r = self.client.post("/entrar/?next=https://malo.example", {"correo": "alumno-uno@example.com",
+                                                                     "password": CLAVE})
+        self.assertRedirects(r, "/alumno/")
+
+    def test_error_no_revela_si_el_usuario_existe(self):
+        existe = self.entrar("alumno-uno@example.com", "mala")
+        no_existe = self.entrar("nadie@example.com", "mala")
+        for r in (existe, no_existe):
+            self.assertContains(r, "Correo o contraseña incorrectos.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_limite_de_intentos(self):
+        for _ in range(settings.INTENTOS_MAXIMOS):
+            self.entrar("alumno-uno@example.com", "mala")
+        self.assertContains(self.entrar("alumno-uno@example.com"), "Demasiados intentos")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(IntentoAcceso.objects.count(), 1)
+
+    def test_cerrar_sesion(self):
+        self.entrar("alumno-uno@example.com")
+        self.assertEqual(self.client.get("/salir/").status_code, 405)
+        self.assertRedirects(self.client.post("/salir/"), "/entrar/")
+        self.assertRedirects(self.client.get("/alumno/"), "/entrar/?next=/alumno/")
+
+    def test_acceso_exige_csrf(self):
+        from django.test import Client
+        r = Client(enforce_csrf_checks=True).post("/entrar/", {"correo": "a@example.com", "password": "x"})
+        self.assertEqual(r.status_code, 403)
+
+    def test_sesion_expira_por_inactividad(self):
+        self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)
+        self.assertLessEqual(settings.SESSION_COOKIE_AGE, 3600)
+
+
+class PermisosTests(Base):
+    RUTAS = {"alumno": ["/alumno/"], "docente": ["/docente/"], "escolar": ["/escolar/", "/escolar/parametros/"]}
+
+    def test_sin_sesion_manda_al_login(self):
+        for rutas in self.RUTAS.values():
+            for ruta in rutas:
+                self.assertRedirects(self.client.get(ruta), f"/entrar/?next={ruta}")
+
+    def test_ningun_rol_entra_a_otro(self):
+        for rol in self.RUTAS:
+            self.client.force_login(self.lados["uno"][rol])
+            for otro, rutas in self.RUTAS.items():
+                if otro != rol:
+                    for ruta in rutas:
+                        with self.subTest(rol=rol, ruta=ruta):
+                            self.assertEqual(self.client.get(ruta).status_code, 403)
+                            self.assertEqual(self.client.post(ruta).status_code, 403)
+
+    def test_cada_quien_ve_solo_lo_suyo(self):
+        casos = {
+            "alumno": (["MAT-uno", "AVISO-uno"], ["MAT-dos", "AVISO-dos", "Alumnodos"]),
+            "docente": (["D-uno", "AVISO-uno", "GRUPO-uno"], ["D-dos", "AVISO-dos", "GRUPO-dos"]),
+            "escolar": (["Unidad uno", "MAT-uno"], ["Unidad dos", "MAT-dos", "GRUPO-dos"]),
+        }
+        for rol, (si, no) in casos.items():
+            self.client.force_login(self.lados["uno"][rol])
+            # Cambiar parámetros en la URL no debe cambiar lo que se ve.
+            r = self.client.get(f"/{rol}/?alumno=2&unidad=2&id=2")
+            for texto in si:
+                self.assertContains(r, texto)
+            for texto in no:
+                self.assertNotContains(r, texto)
+
+    def test_parametros_requiere_permiso(self):
+        usuario = self.lados["uno"]["escolar"]
+        self.client.force_login(usuario)
+        self.assertEqual(self.client.get("/escolar/parametros/").status_code, 403)
+        usuario.user_permissions.add(Permission.objects.get(codename="editar_parametros"))
+        self.assertEqual(self.client.get("/escolar/parametros/").status_code, 200)
+
+    def test_parametros_valida_y_deja_bitacora(self):
+        usuario = self.lados["uno"]["escolar"]
+        usuario.user_permissions.add(Permission.objects.get(codename="editar_parametros"))
+        self.client.force_login(usuario)
+        datos = {p.clave: str(p.valor) for p in ParametroAcademico.objects.all()}
+        for malo in ("abc", "NaN", "-3"):
+            self.assertContains(self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": malo}),
+                                "No se guardó nada")
+        self.assertContains(self.client.post("/escolar/parametros/", {**datos, "peso_et": "60"}), "deben sumar 100")
+        self.assertEqual(Bitacora.objects.count(), 0)
+        r = self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": "6"})
+        self.assertRedirects(r, "/escolar/parametros/")
+        self.assertEqual(Bitacora.objects.get().valor_nuevo, "6.00")

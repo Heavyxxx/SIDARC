@@ -1,0 +1,42 @@
+from datetime import date
+from decimal import Decimal
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+
+from cuentas.models import Alumno, Docente, Usuario
+from institucion.verificacion import verificar
+from oferta.models import Asignatura
+from trayectoria import servicios
+
+
+@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], FECHA_SIMULADA=date(2026, 12, 16))
+class SembradoTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("sembrar_datos", verbosity=0, stdout=open(__import__("os").devnull, "w"))
+
+    def test_volumen_y_coherencia(self):
+        self.assertEqual(Alumno.objects.count(), 600)
+        self.assertEqual(Docente.objects.count(), 44)
+        self.assertEqual(verificar(), [])
+
+    def test_plan_real(self):
+        materias = Asignatura.objects.filter(plan__licenciatura__clave="LCDN")
+        self.assertEqual(materias.count(), 52)  # 46 obligatorias y 6 electivas a elegir 3
+        self.assertEqual(sum(m.creditos for m in materias.filter(electiva=False)) + 24, 412)
+
+    def test_promedio_coincide_con_el_calculo_manual(self):
+        alumno = Usuario.objects.get(email="alumno@example.com").alumno
+        finales = [c.final for c in servicios.historial(alumno)]
+        esperado = (sum(finales) / len(finales)).quantize(Decimal("0.01"))
+        self.assertEqual(servicios.resumen(alumno)["promedio"], esperado)
+
+    def test_las_tres_pantallas_demo_tienen_contenido(self):
+        for rol in ("alumno", "docente", "escolar"):
+            self.client.force_login(Usuario.objects.get(email=f"{rol}@example.com"))
+            r = self.client.get(f"/{rol}/")
+            self.assertEqual(r.status_code, 200)
+            if rol != "escolar":
+                self.assertTrue(r.context["clases_hoy"])
+        self.assertTrue(self.client.get("/escolar/").context["total_movimientos"])
