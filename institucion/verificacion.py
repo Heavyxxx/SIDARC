@@ -4,9 +4,10 @@ from collections import defaultdict
 from django.db.models import Count, F
 
 from cuentas.models import Alumno
+from institucion import servicios as reglas
 from oferta.models import Grupo, Periodo, PlanEstudios, SesionHorario
-from trayectoria import servicios
-from trayectoria.models import Calificacion, InscripcionAsignatura
+from trayectoria import evaluacion, servicios
+from trayectoria.models import Calificacion, InscripcionAsignatura, NotaRubro
 
 
 def _choques(ocupaciones, etiqueta):
@@ -44,9 +45,29 @@ def verificar():
             errores.append(f"Aula sin capacidad: grupo {s.grupo_id}")
 
     actual = Periodo.objects.get(actual=True)
+    rubros_por_grupo = {}
+    for g in Grupo.objects.select_related("oferta__modalidad").prefetch_related("rubros"):
+        rubros = list(g.rubros.all())
+        rubros_por_grupo[g.pk] = {r.pk for r in rubros}
+        if sum(r.peso for r in rubros) != 100:
+            errores.append(f"Los rubros no suman 100: grupo {g.pk}")
+        if evaluacion.es_por_modulos(g) and len(rubros) != 3:
+            errores.append(f"Grupo a distancia sin sus tres módulos: {g.pk}")
+    redondear = reglas.valor("redondear_entero") == 1
+    notas_de = defaultdict(list)
+    for calificacion_id, rubro_id, valor, peso in NotaRubro.objects.values_list(
+        "calificacion_id", "rubro_id", "valor", "rubro__peso"
+    ):
+        notas_de[calificacion_id].append((rubro_id, valor, peso))
     for c in Calificacion.objects.select_related("inscripcion__grupo__periodo"):
-        if not c.np and c.et is not None and c.pp is not None and c.final != servicios.calificacion_final(c.et, c.pp):
-            errores.append(f"Final que no cuadra con ET y PP: calificación {c.pk}")
+        notas = notas_de[c.pk]
+        if c.np:
+            if c.final is not None or notas or c.acreditada:
+                errores.append(f"NP con número: calificación {c.pk}")
+        elif {r for r, _, _ in notas} != rubros_por_grupo[c.inscripcion.grupo_id]:
+            errores.append(f"Faltan o sobran rubros: calificación {c.pk}")
+        elif c.final != evaluacion.calcular_final(((v, p) for _, v, p in notas), redondear):
+            errores.append(f"Final que no cuadra con sus rubros: calificación {c.pk}")
         periodo = c.inscripcion.grupo.periodo
         if c.estado == "cerrada" and periodo.inicio >= actual.inicio:
             errores.append(f"Calificación cerrada en periodo abierto: {c.pk}")

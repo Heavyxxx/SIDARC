@@ -124,6 +124,8 @@ Cambio de carrera, modalidad, turno, grupo y unidad académica; recursamiento to
 
 ## 7. Evaluación: POR CONFIRMAR
 
+> Actualizado: ver la sección 11, que sustituye la tabla de valores iniciales.
+
 Los lineamientos revisados **no indican** escala, calificación mínima, NP ni procedimiento de corrección. Estos valores van en `ParametroAcademico`:
 
 | Parámetro | Valor inicial | Origen |
@@ -242,3 +244,55 @@ Los documentos se leyeron con una herramienta que extrae su contenido; verifica 
 12. Guía de inscripción y reinscripción (solo extracto): https://urc.cdmx.gob.mx/sistema_integral_unrc/assets/documentos/guia_de_uso_inscripci%C3%B3n_reinscripci%C3%B3n.pdf
 13. Plan 2023, Ciencias de Datos para Negocios: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/PlanesEstudio2023/LCDN_ESCOLARIZADA_RESUMEN%20EJECUTIVO.pdf
 14. Guía de Identidad Gráfica UNRC 2024-2030: https://rcastellanos.cdmx.gob.mx/storage/app/media/Identidad%20UNRC%202025/Manual_Institucional_UNRC.pdf
+
+## 11. Evaluación: investigación ampliada (23 de diciembre de 2026)
+
+### Testimonio de un estudiante del proyecto
+
+- **Presencial híbrida:** muchos docentes calculan la calificación a su manera.
+- **A distancia:** cada asignatura tiene 3 módulos, que juntos suman el 100%.
+
+No es una fuente oficial: falta contrastarlo con docentes y con alumnado de otras modalidades.
+
+### Lo que dicen los documentos
+
+| Tema | Hallazgo | Aplica a | Fuente |
+|---|---|---|---|
+| Mínima | "Calificación mínima de 6 para aprobar el plan de estudios" | Ciencias de Datos, plan 2018 | A |
+| Escala | 9.5-10 CE, 8.5-9.4 CC, 7.5-8.4 C, 6.5-7.4 CS, 6-6.4 CD, 0-5.99 CND, NP | Posgrado, art. 50 | B |
+| Redondeo | .5 o más sube; .4 o menos baja | Posgrado, art. 51 | B |
+| Criterios | Cada docente los establece al inicio de la UCA, dentro del plan | Posgrado, art. 48 | B |
+| NP | Sin ninguna evidencia evaluada; no afecta el promedio, pero deja irregular | Posgrado, art. 59 | B |
+| Revisión | 5 días hábiles tras recibir la calificación | Posgrado, art. 54 | B |
+| Error de captura | Se pide rectificar en 5 días hábiles tras entregar el acta | Posgrado, art. 56 | B |
+| Docente a distancia | Entrega al inicio un plan con criterios de evaluación por UCA | Docentes | C |
+| Estructura a distancia | Una tarea auténtica por módulo, dos foros y una actividad integradora | A distancia | D |
+| Alto rendimiento | Trata el 5 o equivalente como no aprobado | Titulación | A, E |
+
+No se encontró un reglamento de evaluación para licenciatura ni los porcentajes de cada módulo.
+En redes (TikTok, YouTube) solo aparecieron guías para consultar calificaciones y opiniones generales,
+sin porcentajes. Reddit no se puede consultar con las herramientas usadas y los grupos cerrados de Facebook no se revisaron.
+
+### Cómo lo resuelve SIDARC
+
+- Cada grupo tiene sus **rubros** con peso; deben sumar 100.
+- En híbrida los define el docente. A distancia son los 3 módulos, con pesos configurables (33, 33 y 34 supuestos).
+- Mínima aprobatoria 6, redondeo desactivado y 5 días para revisión: editables y marcados POR CONFIRMAR.
+- ET 70% y PP 30% (venían de ALMA) se retiraron.
+- Las siglas de competencia (CE a CND) aún no se muestran, porque solo constan para posgrado.
+
+### Preguntas para docentes y control escolar
+
+1. ¿Cuánto vale cada módulo a distancia y se califica cada uno por separado?
+2. ¿Licenciatura usa las siglas CE a CND y redondea a entero?
+3. ¿La mínima vigente para el plan 2023 es 6?
+4. En híbrida, ¿hay algún mínimo o rubro obligatorio (asistencia, problema prototípico)?
+5. ¿Plazo y procedimiento para corregir una calificación de licenciatura?
+
+### Fuentes
+
+- A. Plan 2018 de Ciencias de Datos para Negocios: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/PlanesEstudiosActualizados/Licenciatura%20en%20Ciencias%20de%20Datos%20para%20Negocios.pdf
+- B. Reglamento de Estudios de Posgrado, octubre 2025: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/Normativa/5-reglamento-de-estudios-de-posgrado-octubre-2025-1.pdf
+- C. Lineamientos de evaluación docente: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/Normativa%202025/lineamientos-de-evaluacion-docente-urc.pdf
+- D. Estructura didáctica de las licenciaturas a distancia híbridas: https://dialnet.unirioja.es/descarga/articulo/9481340.pdf
+- E. Reglamento de Titulación: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/reglamento-de-titulacion-de-estudios-de-pregrado.pdf

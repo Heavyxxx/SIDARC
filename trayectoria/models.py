@@ -33,14 +33,34 @@ class Asistencia(models.Model):
         constraints = [models.UniqueConstraint(fields=["inscripcion", "fecha"], name="una_asistencia_por_dia")]
 
 
+class Rubro(models.Model):
+    """Lo que se evalúa en un grupo. En híbrida lo define el docente; a distancia son los tres módulos."""
+
+    grupo = models.ForeignKey("oferta.Grupo", on_delete=models.CASCADE, related_name="rubros")
+    nombre = models.CharField(max_length=60)
+    peso = models.DecimalField(max_digits=5, decimal_places=2)
+    orden = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ["orden"]
+        constraints = [models.UniqueConstraint(fields=["grupo", "nombre"], name="rubro_unico_por_grupo")]
+
+
+class NotaRubro(models.Model):
+    calificacion = models.ForeignKey("Calificacion", on_delete=models.CASCADE, related_name="notas")
+    rubro = models.ForeignKey(Rubro, on_delete=models.PROTECT, related_name="notas")
+    valor = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["calificacion", "rubro"], name="una_nota_por_rubro")]
+
+
 class Calificacion(models.Model):
     class Estado(models.TextChoices):
         BORRADOR = "borrador", "Borrador"
         CERRADA = "cerrada", "Cerrada"
 
     inscripcion = models.OneToOneField(InscripcionAsignatura, on_delete=models.CASCADE, related_name="calificacion")
-    et = models.DecimalField("Evaluación Total", max_digits=5, decimal_places=2, null=True, blank=True)
-    pp = models.DecimalField("Problema Prototípico", max_digits=5, decimal_places=2, null=True, blank=True)
     final = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
     np = models.BooleanField("No presentó", default=False)
     # Se fija al calificar: cambiar la mínima después no reescribe la historia.

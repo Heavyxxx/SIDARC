@@ -68,5 +68,6 @@ La base queda en `%LOCALAPPDATA%\SIDARC\db.sqlite3` cuando el proyecto está en 
 - La demo usa una fecha simulada (`FECHA_SIMULADA`, 16 de diciembre de 2026) porque hoy es receso y no habría clases que mostrar. Déjala vacía para usar la fecha real.
 - Solo el plan de Ciencias de Datos para Negocios es real. Los de Tecnologías de la Información y Mercadotecnia son de ejemplo.
 - Es supuesto de la demo: qué carreras y turnos hay en cada unidad, las fechas de 2023 a 2025 y el fin de 2027-1.
+- En híbrida cada docente define sus rubros; a distancia son tres módulos. Ver `docs/INVESTIGACION_UNRC.md`, sección 11.
 - Lo POR CONFIRMAR de evaluación se edita en Control escolar > Parámetros.
 - No usa Patria: los títulos van en Noto Serif.

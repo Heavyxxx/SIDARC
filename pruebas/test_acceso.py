@@ -145,8 +145,8 @@ class PermisosTests(Base):
         for malo in ("abc", "NaN", "-3"):
             self.assertContains(self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": malo}),
                                 "No se guardó nada")
-        self.assertContains(self.client.post("/escolar/parametros/", {**datos, "peso_et": "60"}), "deben sumar 100")
+        self.assertContains(self.client.post("/escolar/parametros/", {**datos, "peso_modulo_1": "60"}), "deben sumar 100")
         self.assertEqual(Bitacora.objects.count(), 0)
-        r = self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": "6"})
+        r = self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": "7"})
         self.assertRedirects(r, "/escolar/parametros/")
-        self.assertEqual(Bitacora.objects.get().valor_nuevo, "6.00")
+        self.assertEqual(Bitacora.objects.get().valor_nuevo, "7.00")

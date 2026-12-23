@@ -3,15 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.db.models import Count, Q
 
-from institucion import servicios as reglas
-
 from .models import Calificacion
-
-
-def calificacion_final(et, pp):
-    total = reglas.valor("peso_et") + reglas.valor("peso_pp")
-    bruto = (et * reglas.valor("peso_et") + pp * reglas.valor("peso_pp")) / total
-    return bruto.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
 
 def historial(alumno):

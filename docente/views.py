@@ -19,6 +19,7 @@ def inicio(request):
     actas = (
         grupos.filter(acta="abierta")
         .select_related("asignatura")
+        .prefetch_related("rubros")
         .annotate(
             alumnos=Count("inscritos", distinct=True),
             capturadas=Count("inscritos__calificacion", distinct=True),

@@ -12,10 +12,11 @@
       <h2>Actas por cerrar ({{ actas|length }})</h2>
       {% if actas %}
       <table class="tabla">
-        <thead><tr><th>Grupo</th><th>Materia</th><th class="num">Capturadas</th><th>Situación</th></tr></thead>
+        <thead><tr><th>Grupo</th><th>Materia</th><th>Forma de evaluar</th><th class="num">Capturadas</th><th>Situación</th></tr></thead>
         <tbody>{% for g in actas %}<tr>
-          <td data-titulo="Grupo">{{ g.clave }}</td>
+          <td data-titulo="Grupo" style="white-space:nowrap">{{ g.clave }}</td>
           <td data-titulo="Materia">{{ g.asignatura }}</td>
+          <td data-titulo="Evaluación"><span class="tenue">{% for r in g.rubros.all %}{{ r.nombre }} {{ r.peso|floatformat:"-2" }}%{% if not forloop.last %} · {% endif %}{% endfor %}</span></td>
           <td data-titulo="Capturadas" class="num">{{ g.capturadas }} de {{ g.alumnos }}</td>
           <td data-titulo="Situación">{% if g.capturadas %}<span class="etiqueta info">Borrador</span>{% else %}<span class="etiqueta aviso">Sin captura</span>{% endif %}</td>
         </tr>{% endfor %}</tbody>

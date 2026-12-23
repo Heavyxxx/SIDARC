@@ -73,8 +73,10 @@ def parametros(request):
             nuevos[p.clave] = nuevo
         actuales = {p.clave: p.valor for p in registros}
         actuales.update(nuevos)
-        if not errores and actuales["peso_et"] + actuales["peso_pp"] != 100:
-            errores.append("Los pesos de ET y PP deben sumar 100.")
+        if not errores and sum(actuales[f"peso_modulo_{n}"] for n in (1, 2, 3)) != 100:
+            errores.append("Los pesos de los tres módulos deben sumar 100.")
+        if not errores and actuales["redondear_entero"] not in (0, 1):
+            errores.append("Redondear a entero solo admite 0 o 1.")
         if not errores:
             with transaction.atomic():
                 for p in registros:

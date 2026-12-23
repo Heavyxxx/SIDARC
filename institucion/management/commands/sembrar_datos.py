@@ -17,7 +17,9 @@ from institucion.verificacion import verificar
 from oferta.models import (Asignatura, EventoCalendario, Grupo, Licenciatura, OfertaAcademica, Periodo,
                            PlanEstudios, SesionHorario)
 from tramites.models import Aviso, MovimientoEscolar
-from trayectoria.models import Asistencia, Calificacion, InscripcionAsignatura, InscripcionPeriodo
+from trayectoria.evaluacion import calcular_final, es_por_modulos, rubros_de_modulos
+from trayectoria.models import (Asistencia, Calificacion, InscripcionAsignatura, InscripcionPeriodo, NotaRubro,
+                                Rubro)
 
 from .plan_lcdn import ELECTIVAS, OBLIGATORIAS
 
@@ -38,6 +40,15 @@ PERIODOS = [
     ("2027-1", date(2027, 3, 9), date(2027, 6, 26), True),
 ]
 ACTUAL = 6  # índice de 2026-2
+
+# Formas de evaluar inventadas: en híbrida cada docente tiene la suya.
+ESTILOS = [
+    [("Tareas auténticas", 40), ("Actividad integradora", 30), ("Participación", 10), ("Examen", 20)],
+    [("Problema prototípico", 50), ("Actividades", 50)],
+    [("Exámenes parciales", 60), ("Proyecto final", 40)],
+    [("Portafolio de evidencias", 70), ("Exposición", 30)],
+    [("Calificación global", 100)],
+]
 
 EJEMPLO = ["Fundamentos", "Métodos", "Taller", "Seminario", "Proyecto", "Laboratorio"]
 
@@ -97,7 +108,7 @@ class Command(BaseCommand):
                                             fin=fin or inicio, por_confirmar=pc)
 
         ph = Modalidad.objects.create(clave="PH", nombre="Presencial híbrida")
-        dist = Modalidad.objects.create(clave="DIST", nombre="A distancia")
+        dist = Modalidad.objects.create(clave="DIST", nombre="A distancia", esquema="modulos")
 
         # plan real
         lcdn = Licenciatura.objects.create(clave="LCDN", nombre="Ciencias de Datos para Negocios",
@@ -154,6 +165,7 @@ class Command(BaseCommand):
             ofertas.append((oferta, hora, presenciales, aulas, docentes))
 
         grupos = self.crear_grupos(periodos, ofertas)
+        self.crear_rubros(grupos)
         alumnos = self.crear_alumnos(periodos, ofertas)
         inscripciones = self.inscribir(periodos, alumnos, grupos)
         self.calificar(inscripciones)
@@ -246,25 +258,39 @@ class Command(BaseCommand):
                     filas.append((ia, p, reprueba, demo, alumno.pk, k))
         return filas
 
+    def crear_rubros(self, grupos):
+        modulos = rubros_de_modulos()
+        nuevos = []
+        for bloque in grupos.values():
+            for g in bloque:
+                rubros = modulos if es_por_modulos(g) else ESTILOS[g.docente_id % len(ESTILOS)]
+                nuevos += [Rubro(grupo=g, nombre=n, peso=p, orden=i) for i, (n, p) in enumerate(rubros, 1)]
+        Rubro.objects.bulk_create(nuevos, batch_size=1000)
+
     def calificar(self, filas):
         az = self.azar
-        peso_et, peso_pp = Decimal(PARAMETROS["peso_et"][1]), Decimal(PARAMETROS["peso_pp"][1])
         minima = Decimal(PARAMETROS["minima_aprobatoria"][1])
-        nuevas = []
-        for ia, p, reprueba, demo, _, _ in filas:
+        rubros = {}
+        for r in Rubro.objects.all():
+            rubros.setdefault(r.grupo_id, []).append(r)
+        calificaciones, notas = [], []
+        for ia, p, reprueba, demo, alumno_id, k in filas:
             actual = p == ACTUAL
             # En el periodo actual solo la mitad de los grupos tiene captura en borrador.
             if actual and ia.grupo_id % 2:
                 continue
-            bajo, alto = (40, 62) if reprueba else (85, 100) if demo else (70, 100)
-            et = Decimal(az.randint(bajo, alto)) / 10
-            pp = Decimal(az.randint(bajo, alto)) / 10
-            final = ((et * peso_et + pp * peso_pp) / 100).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-            nuevas.append(Calificacion(
-                inscripcion=ia, et=et, pp=pp, final=final, acreditada=not actual and final >= minima,
-                estado="borrador" if actual else "cerrada",
-            ))
-        Calificacion.objects.bulk_create(nuevas, batch_size=1000)
+            np = reprueba and k == 1
+            bajo, alto = (30, 54) if reprueba else (85, 100) if demo else (65, 100)
+            valores = [] if np else [(Decimal(az.randint(bajo, alto)) / 10, r) for r in rubros[ia.grupo_id]]
+            final = None if np else calcular_final(((v, r.peso) for v, r in valores), redondear=False)
+            c = Calificacion(inscripcion=ia, np=np, final=final,
+                             acreditada=not actual and not np and final >= minima,
+                             estado="borrador" if actual else "cerrada")
+            calificaciones.append(c)
+            notas += [(c, r, v) for v, r in valores]
+        Calificacion.objects.bulk_create(calificaciones, batch_size=1000)
+        NotaRubro.objects.bulk_create(
+            (NotaRubro(calificacion=c, rubro=r, valor=v) for c, r, v in notas), batch_size=2000)
 
     def asistir(self, filas):
         az = self.azar

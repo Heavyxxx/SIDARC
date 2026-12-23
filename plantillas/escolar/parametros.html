@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Parámetros académicos{% endblock %}
 {% block contenido %}
-<div class="saludo"><h1>Parámetros académicos</h1><p class="tenue">Aplican a toda la universidad. Cada cambio queda en la bitácora y no reescribe calificaciones ya registradas.</p></div>
+<div class="saludo"><h1>Parámetros académicos</h1><p class="tenue">Aplican a toda la universidad. Cada cambio queda en la bitácora y no reescribe calificaciones ya registradas. En híbrida, cada docente define sus propios rubros.</p></div>
 {% if errores %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><div>No se guardó nada.{% for e in errores %}<br>{{ e }}{% endfor %}</div></div>{% endif %}
 <form method="post" data-cargando="Guardando…" style="max-width:34rem" novalidate>
   {% csrf_token %}

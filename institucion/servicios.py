@@ -7,10 +7,15 @@ from .models import ParametroAcademico
 
 # clave: (nombre, valor, mínimo, máximo, por confirmar, origen)
 PARAMETROS = {
-    "peso_et": ("Peso de la Evaluación Total (%)", 70, 0, 100, True, "ALMA 1.4"),
-    "peso_pp": ("Peso del Problema Prototípico (%)", 30, 0, 100, True, "ALMA 1.4"),
-    "minima_aprobatoria": ("Calificación mínima aprobatoria", 7, 5, 10, True,
-                           "ALMA 1.4. La normativa de titulación sugiere que podría ser 6"),
+    "peso_modulo_1": ("A distancia: peso del módulo 1 (%)", 33, 0, 100, True, "Supuesto: sin dato publicado"),
+    "peso_modulo_2": ("A distancia: peso del módulo 2 (%)", 33, 0, 100, True, "Supuesto: sin dato publicado"),
+    "peso_modulo_3": ("A distancia: peso del módulo 3 (%)", 34, 0, 100, True, "Supuesto: sin dato publicado"),
+    "minima_aprobatoria": ("Calificación mínima aprobatoria", 6, 5, 10, True,
+                           "Plan 2018 de Ciencias de Datos para Negocios; reglamento de posgrado, art. 50"),
+    "redondear_entero": ("Redondear la final a entero (1 sí, 0 no)", 0, 0, 1, True,
+                         "Posgrado redondea (art. 51); no consta para licenciatura"),
+    "dias_revision": ("Días hábiles para pedir revisión o corrección", 5, 1, 30, True,
+                      "Reglamento de posgrado, arts. 54 y 56; no consta para licenciatura"),
     "escala_maxima": ("Calificación máxima de la escala", 10, 10, 100, True, "ALMA 1.4"),
     "asistencia_minima": ("Asistencia mínima (%)", 80, 0, 100, False, "Lineamientos 2025, art. 26"),
     "max_adeudos": ("Máximo de UCA adeudadas para reinscribirse", 3, 0, 20, False, "Lineamientos 2025, art. 61"),

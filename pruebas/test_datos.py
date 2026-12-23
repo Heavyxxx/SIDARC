@@ -21,6 +21,16 @@ class SembradoTests(TestCase):
         self.assertEqual(Docente.objects.count(), 44)
         self.assertEqual(verificar(), [])
 
+    def test_cada_modalidad_evalua_a_su_manera(self):
+        from trayectoria.models import Rubro
+        def formas(clave):
+            filas = {}
+            for r in Rubro.objects.filter(grupo__oferta__modalidad__clave=clave):
+                filas.setdefault(r.grupo_id, []).append(r.nombre)
+            return {tuple(v) for v in filas.values()}
+        self.assertEqual(formas("DIST"), {("Módulo 1", "Módulo 2", "Módulo 3")})
+        self.assertGreater(len(formas("PH")), 1)
+
     def test_plan_real(self):
         materias = Asignatura.objects.filter(plan__licenciatura__clave="LCDN")
         self.assertEqual(materias.count(), 52)  # 46 obligatorias y 6 electivas a elegir 3

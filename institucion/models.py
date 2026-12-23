@@ -20,6 +20,12 @@ class Modalidad(models.Model):
     clave = models.CharField(max_length=10, unique=True)
     nombre = models.CharField(max_length=60)
 
+    class Esquema(models.TextChoices):
+        DOCENTE = "docente", "Cada docente define sus rubros"
+        MODULOS = "modulos", "Tres módulos fijados por la institución"
+
+    esquema = models.CharField(max_length=10, choices=Esquema.choices, default=Esquema.DOCENTE)
+
     def __str__(self):
         return self.nombre
 
