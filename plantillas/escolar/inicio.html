@@ -2,7 +2,7 @@
 {% block contenido %}
 <div class="saludo">
   <h1>Control escolar · {{ periodo }}</h1>
-  <p class="tenue">{{ hoy|date:"l j \d\e F" }} · Tus unidades: {{ unidades|join:", " }}</p>
+  <p class="tenue">{{ hoy|date:"l j \d\e F"|lower|capfirst }} · Tus unidades: {{ unidades|join:", " }}</p>
 </div>
 <div class="cifras">
   <div><strong>{{ total_alumnos }}</strong><span>Alumnos</span></div>

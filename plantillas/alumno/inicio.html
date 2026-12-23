@@ -2,7 +2,7 @@
 {% block contenido %}
 <div class="saludo">
   <h1>¿Qué tienes hoy, {{ user.first_name }}?</h1>
-  <p class="tenue">{{ hoy|date:"l j \d\e F" }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
+  <p class="tenue">{{ hoy|date:"l j \d\e F"|lower|capfirst }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
 </div>
 <div class="columnas">
   <div>

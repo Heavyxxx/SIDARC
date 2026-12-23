@@ -2,7 +2,7 @@
 {% block contenido %}
 <div class="saludo">
   <h1>Hola, {{ user.first_name }}. Este es tu día</h1>
-  <p class="tenue">{{ hoy|date:"l j \d\e F" }} · {{ docente.numero }} · {{ docente.unidades.all|join:", " }} · Periodo {{ periodo }}</p>
+  <p class="tenue">{{ hoy|date:"l j \d\e F"|lower|capfirst }} · {{ docente.numero }} · {{ docente.unidades.all|join:", " }} · Periodo {{ periodo }}</p>
 </div>
 <div class="columnas">
   <div>

@@ -8,7 +8,7 @@
 <section class="seccion">
   <h2>Avisos</h2>
   {% if avisos %}<ul class="lista">{% for a in avisos %}
-    <li><h3>{{ a.titulo }}</h3><p>{{ a.cuerpo }}</p><span class="tenue">{{ a.publicado|date:"j \d\e F" }}</span></li>
+    <li><h3>{{ a.titulo }}</h3><p>{{ a.cuerpo }}</p><span class="tenue">{{ a.publicado|date:"j \d\e F"|lower }}</span></li>
   {% endfor %}</ul>{% else %}<p class="vacio">No tienes avisos.</p>{% endif %}
 </section>
 {% endif %}
