@@ -11,7 +11,7 @@
   --fondo: #f6f1e8; --superficie: #fffcf6; --hundido: #ece4d6;
   --texto: #241b1d; --tenue: #62555a; --linea: #d9cdba; --borde-campo: #857670;
   --acento: #9f2241; --boton: #9f2241; --sobre-boton: #fff;
-  --lomo: #4d0f21; --sobre-lomo: #f7ecdc; --lomo-activo: #6b1a30;
+  --lomo: #4f001b; --sobre-lomo: #f7ecdc; --lomo-activo: #71092f;
   /* El error es naranja quemado para no confundirse con el guinda. */
   --error: #963b00; --error-fondo: #fbe9da; --aviso: #6b4d00; --aviso-fondo: #f8ecc4;
   --exito: #1f5a27; --exito-fondo: #dfeeda; --info: #18507a; --info-fondo: #dcebf5;
@@ -86,7 +86,7 @@ input:disabled { opacity: .5; }
 .lateral { position: fixed; inset: 0 auto 0 0; width: var(--lateral); display: flex; flex-direction: column; overflow-y: auto; }
 .greca { height: 30px; flex: none; background: url(../img/greca.svg) left center / auto 30px repeat-x; }
 .marca { display: flex; align-items: center; gap: .6rem; font: 700 1.45rem "Noto Serif", serif; letter-spacing: .06em; }
-.marca img { width: 2rem; height: 2rem; }
+.marca img { width: auto; height: 2.75rem; }
 .lateral .marca { padding: 1.1rem 1.25rem .1rem; }
 .lateral .rol { padding: 0 1.25rem 1.2rem; font-size: .82rem; opacity: .8; }
 .lateral nav { display: grid; }
@@ -199,7 +199,8 @@ progress::-moz-progress-bar { background: var(--boton); }
 
 @media (max-width: 900px) {
   .lateral { position: static; width: auto; overflow: visible; }
-  .lateral .marca { padding: .8rem 1rem; font-size: 1.2rem; }
+  .lateral .marca { padding: .6rem 1rem; font-size: 1.2rem; }
+  .lateral .marca img { height: 2.25rem; }
   .lateral .rol, .lateral nav, .lateral .pie-lateral { display: none; }
   .lateral .greca { height: 18px; background-size: auto 18px; }
   .contenido { margin-left: 0; min-height: auto; padding-bottom: 4.5rem; }
