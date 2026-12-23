@@ -65,6 +65,7 @@ class Calificacion(models.Model):
     np = models.BooleanField("No presentó", default=False)
     # Se fija al calificar: cambiar la mínima después no reescribe la historia.
     acreditada = models.BooleanField(default=False)
+    por_asistencia = models.BooleanField("No acredita por asistencia", default=False)
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.BORRADOR)
 
 
@@ -80,5 +81,7 @@ class CorreccionCalificacion(models.Model):
     final_anterior = models.DecimalField(max_digits=5, decimal_places=1, null=True)
     final_propuesta = models.DecimalField(max_digits=5, decimal_places=1)
     motivo = models.TextField()
+    notas = models.JSONField(default=dict)  # {id de rubro: valor propuesto}
+    respuesta = models.TextField(blank=True)
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE)
     creada = models.DateTimeField(auto_now_add=True)

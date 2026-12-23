@@ -1,0 +1,7 @@
+<div class="encabezado"><div><h1>{{ grupo.asignatura }}</h1><p class="tenue">Grupo {{ grupo.clave }} · {{ grupo.oferta.unidad }} · {{ grupo.oferta.modalidad }} · {{ grupo.periodo }}</p></div>
+  <span class="marca-estado {% if grupo.acta == 'cerrada' %}exito{% else %}aviso{% endif %}">Acta {{ grupo.get_acta_display|lower }}</span></div>
+<nav class="pestanas" aria-label="Secciones del grupo">
+  <a href="{% url 'docente:grupo' grupo.pk %}"{% if pestana == 'lista' %} aria-current="page"{% endif %}>Lista</a>
+  <a href="{% url 'docente:asistencia' grupo.pk %}"{% if pestana == 'asistencia' %} aria-current="page"{% endif %}>Asistencia</a>
+  <a href="{% url 'docente:captura' grupo.pk %}"{% if pestana == 'captura' %} aria-current="page"{% endif %}>Calificaciones</a>
+</nav>

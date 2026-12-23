@@ -273,20 +273,28 @@ No se encontró un reglamento de evaluación para licenciatura ni los porcentaje
 En redes (TikTok, YouTube) solo aparecieron guías para consultar calificaciones y opiniones generales,
 sin porcentajes. Reddit no se puede consultar con las herramientas usadas y los grupos cerrados de Facebook no se revisaron.
 
+### Reglas informadas después por el estudiante
+
+- El problema prototípico vale **30%** en todas las materias.
+- Se requiere **80%** de asistencia (coincide con los lineamientos de 2025).
+- El docente puede limitarse a subir la calificación; su forma de calcularla la lleva por fuera.
+
 ### Cómo lo resuelve SIDARC
 
-- Cada grupo tiene sus **rubros** con peso; deben sumar 100.
-- En híbrida los define el docente. A distancia son los 3 módulos, con pesos configurables (33, 33 y 34 supuestos).
+- En híbrida el docente elige capturar **solo la final**, o **su evaluación (70%) y el problema prototípico (30%)**.
+  No crea ni edita rubros, y puede pegar las calificaciones desde Excel.
+- A distancia son los 3 módulos, con pesos configurables (33, 33 y 34 supuestos).
+- Con asistencia registrada menor a 80% no se acredita (editable; la consecuencia está POR CONFIRMAR).
 - Mínima aprobatoria 6, redondeo desactivado y 5 días para revisión: editables y marcados POR CONFIRMAR.
-- ET 70% y PP 30% (venían de ALMA) se retiraron.
-- Las siglas de competencia (CE a CND) aún no se muestran, porque solo constan para posgrado.
+- Las siglas de competencia (CE a CND) no se muestran, porque solo constan para posgrado.
 
 ### Preguntas para docentes y control escolar
 
 1. ¿Cuánto vale cada módulo a distancia y se califica cada uno por separado?
 2. ¿Licenciatura usa las siglas CE a CND y redondea a entero?
 3. ¿La mínima vigente para el plan 2023 es 6?
-4. En híbrida, ¿hay algún mínimo o rubro obligatorio (asistencia, problema prototípico)?
+4. A distancia, ¿el problema prototípico (30%) va dentro de los 3 módulos?
+   ¿Qué pasa exactamente con quien no llega al 80% de asistencia?
 5. ¿Plazo y procedimiento para corregir una calificación de licenciatura?
 
 ### Fuentes

@@ -1,0 +1,41 @@
+{% extends "entorno.html" %}{% load static %}
+{% block titulo %}Calificaciones{% endblock %}
+{% block contenido %}
+{% include "docente/cabecera_grupo.html" %}
+{% if errores %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>No se guardó nada. Revisa las filas señaladas.</div>{% endif %}
+{% if grupo.acta == "abierta" %}
+  {% if not por_modulos %}
+  <form method="post" class="botones" style="margin-bottom:1.2rem">
+    {% csrf_token %}<input type="hidden" name="accion" value="forma">
+    <label for="captura"><strong>Quiero capturar</strong></label>
+    <select id="captura" name="captura"{% if bloqueada %} disabled{% endif %}>{% for v, t in formas %}<option value="{{ v }}"{% if v == grupo.captura %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    {% if bloqueada %}<span class="tenue">Para cambiarlo, deja vacías las calificaciones y guarda.</span>{% else %}<button type="submit" class="boton secundario">Cambiar</button>{% endif %}
+  </form>
+  {% endif %}
+  <div class="alerta info"><svg class="icono" aria-hidden="true"><use href="#i-notas"/></svg><div>¿Llevas tus calificaciones en Excel? Copia la columna y pégala en la primera casilla. Si copias también la matrícula, cada calificación cae en su alumno. <span data-pegado aria-live="polite"></span></div></div>
+{% endif %}
+<form method="post" data-captura>
+  {% csrf_token %}
+  <table class="tabla">
+    <thead><tr><th>Alumno</th><th class="num">Asistencia</th>
+      {% for r in rubros %}<th class="num">{{ r.nombre }}{% if r.peso != 100 %} ({{ r.peso|floatformat:"-2" }}%){% endif %}</th>{% endfor %}
+      {% if rubros|length > 1 %}<th class="num">Final</th>{% endif %}<th>NP</th>{% if grupo.acta == "cerrada" %}<th>Corrección</th>{% endif %}</tr></thead>
+    <tbody>{% for f in filas %}<tr data-matricula="{{ f.alumno.matricula }}"{% if f.error %} class="con-error"{% endif %}>
+      <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if f.error %}<br><strong>{{ f.error }}</strong>{% endif %}</span></td>
+      <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
+      {% for r, valor in f.valores %}<td data-titulo="{{ r.nombre }}" class="num">{% if grupo.acta == "abierta" %}<input class="nota" data-col="{{ forloop.counter0 }}" data-peso="{{ r.peso|stringformat:'s' }}" name="n_{{ f.inscripcion.pk }}_{{ r.pk }}" value="{{ valor }}" inputmode="decimal" autocomplete="off" aria-label="{{ r.nombre }} de {{ f.alumno.usuario.get_full_name }}">{% else %}{{ valor|default:"—" }}{% endif %}</td>{% endfor %}
+      {% if rubros|length > 1 %}<td data-titulo="Final" class="num grande"{% if grupo.acta == "abierta" %} data-final{% endif %}>{% if f.np %}NP{% else %}{{ f.calificacion.final|default_if_none:"—" }}{% endif %}</td>{% endif %}
+      <td data-titulo="NP">{% if grupo.acta == "abierta" %}<input type="checkbox" data-np name="np_{{ f.inscripcion.pk }}"{% if f.np %} checked{% endif %} aria-label="No presentó: {{ f.alumno.usuario.get_full_name }}">{% elif f.np %}NP{% else %}—{% endif %}</td>
+      {% if grupo.acta == "cerrada" %}<td data-titulo="Corrección">{% if f.en_revision %}<span class="marca-estado aviso">En revisión</span>{% else %}<a href="{% url 'docente:correccion' grupo.pk f.inscripcion.pk %}">Solicitar</a>{% endif %}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if grupo.acta == "abierta" %}
+  <div class="botones" style="margin-top:1.2rem">
+    <button type="submit" class="boton secundario" name="accion" value="guardar">Guardar borrador</button>
+    <button type="submit" class="boton" name="accion" value="cerrar">Guardar y revisar cierre</button>
+    <span class="tenue" data-conteo aria-live="polite"></span>
+  </div>
+  {% endif %}
+</form>
+<script src="{% static 'js/captura.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% if hay_clases %}
+<table class="semana">
+  <caption class="solo-lector">Horario semanal</caption>
+  <thead><tr><th scope="col"><span class="solo-lector">Hora</span></th>{% for d in dias %}<th scope="col"{% if d.hoy %} class="es-hoy"{% endif %}>{{ d.nombre }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for f in filas %}<tr>
+    <th scope="row">{{ f.inicio|time:"H:i" }}<br>{{ f.fin|time:"H:i" }}</th>
+    {% for celda in f.celdas %}<td>{% for s in celda %}<div class="clase c{{ s.color }}" lang="es"><strong>{{ s.grupo.asignatura }}</strong>{% if docente_propio %}Grupo {{ s.grupo.clave }}<br>{% endif %}{% if s.en_linea %}En línea{% else %}{{ s.aula }}{% endif %}</div>{% endfor %}</td>{% endfor %}
+  </tr>{% endfor %}</tbody>
+</table>
+<div class="por-dia">
+  {% for d in dias %}{% if d.sesiones %}<section>
+    <h2{% if d.hoy %} class="es-hoy"{% endif %}>{{ d.nombre }}{% if d.hoy %} · hoy{% endif %}</h2>
+    {% for s in d.sesiones %}<div class="clase c{{ s.color }}"><strong>{{ s.grupo.asignatura }}</strong>{{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }} · {% if s.en_linea %}En línea{% else %}Presencial, {{ s.aula }}{% endif %} · Grupo {{ s.grupo.clave }}</div>{% endfor %}
+  </section>{% endif %}{% endfor %}
+</div>
+{% else %}<p class="vacio">No tienes clases en este periodo.</p>{% endif %}

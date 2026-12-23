@@ -1,0 +1,7 @@
+{% extends "entorno.html" %}
+{% block titulo %}Horario{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Tu semana</h1><p class="tenue">Periodo {{ periodo }}</p></div>
+  <div class="botones"><button type="button" class="boton secundario" onclick="window.print()">Imprimir</button></div></div>
+{% include "componentes/semana.html" %}
+{% endblock %}

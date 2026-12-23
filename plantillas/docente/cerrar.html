@@ -1,0 +1,21 @@
+{% extends "entorno.html" %}
+{% block titulo %}Cerrar acta{% endblock %}
+{% block contenido %}
+{% include "docente/cabecera_grupo.html" %}
+<h2>Revisa antes de cerrar</h2>
+<div class="cifras">
+  <div><strong>{{ r.inscritos }}</strong><span>Inscritos</span></div>
+  <div><strong>{{ r.aprobados }}</strong><span>Acreditan</span></div>
+  <div><strong>{{ r.reprobados }}</strong><span>No alcanzan la mínima</span></div>
+  <div><strong>{{ r.por_asistencia|length }}</strong><span>No acreditan por asistencia</span></div>
+  <div><strong>{{ r.np }}</strong><span>NP</span></div>
+</div>
+{% if r.por_asistencia %}<div class="alerta aviso" style="margin-top:1.2rem"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><div>Tienen calificación aprobatoria, pero menos de {{ asistencia_minima|floatformat:"-2" }}% de asistencia:{% for i in r.por_asistencia %}<br>{{ i.inscripcion.alumno.usuario.get_full_name }} ({{ i.inscripcion.alumno.matricula }}){% endfor %}</div></div>{% endif %}
+{% if r.faltan %}<div class="alerta error" style="margin-top:1.2rem"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><div>No puedes cerrar todavía. Faltan {{ r.faltan|length }} por capturar o marcar NP:{% for i in r.faltan %}<br>{{ i.inscripcion.alumno.usuario.get_full_name }}{% endfor %}</div></div>
+{% else %}<p style="margin-top:1.2rem">Al cerrar, tus alumnos verán su calificación y ya no podrás editarla: cualquier cambio pasa por control escolar.</p>{% endif %}
+<form method="post" class="botones" data-cargando="Cerrando…">
+  {% csrf_token %}
+  <a class="boton secundario" href="{% url 'docente:captura' grupo.pk %}">Volver a la captura</a>
+  {% if not r.faltan and r.inscritos %}<button type="submit" class="boton">Cerrar acta</button>{% endif %}
+</form>
+{% endblock %}

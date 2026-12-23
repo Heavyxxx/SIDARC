@@ -1,10 +1,10 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from cuentas.models import Alumno
 from cuentas.permisos import solo_rol
@@ -12,6 +12,8 @@ from institucion import servicios as reglas
 from institucion.models import Bitacora, ParametroAcademico
 from oferta.models import EventoCalendario, Grupo, Periodo
 from tramites.models import MovimientoEscolar
+from trayectoria import evaluacion
+from trayectoria.models import CorreccionCalificacion
 
 
 @solo_rol("escolar")
@@ -75,8 +77,9 @@ def parametros(request):
         actuales.update(nuevos)
         if not errores and sum(actuales[f"peso_modulo_{n}"] for n in (1, 2, 3)) != 100:
             errores.append("Los pesos de los tres módulos deben sumar 100.")
-        if not errores and actuales["redondear_entero"] not in (0, 1):
-            errores.append("Redondear a entero solo admite 0 o 1.")
+        for clave in ("redondear_entero", "asistencia_condiciona"):
+            if not errores and actuales[clave] not in (0, 1):
+                errores.append(f"{next(p.nombre for p in registros if p.clave == clave)}: solo 0 o 1.")
         if not errores:
             with transaction.atomic():
                 for p in registros:
@@ -92,3 +95,31 @@ def parametros(request):
     for p in registros:
         p.mostrado = request.POST.get(p.clave) if errores else f"{p.valor.normalize():f}"
     return render(request, "escolar/parametros.html", {"parametros": registros, "errores": errores})
+
+
+@solo_rol("escolar")
+def correcciones(request):
+    propias = CorreccionCalificacion.objects.filter(
+        calificacion__inscripcion__grupo__oferta__unidad__in=request.user.escolar.unidades.all()
+    ).select_related(
+        "calificacion__inscripcion__grupo__asignatura", "calificacion__inscripcion__inscripcion__alumno__usuario",
+        "solicitante",
+    )
+    if request.method == "POST":
+        identificador = request.POST.get("id", "")
+        correccion = get_object_or_404(propias, pk=identificador if identificador.isdigit() else 0)
+        decision = request.POST.get("decision")
+        respuesta = request.POST.get("respuesta", "")
+        if decision not in ("aprobar", "rechazar") or (decision == "rechazar" and not respuesta.strip()):
+            messages.error(request, "Para rechazar escribe el motivo.")
+        else:
+            try:
+                evaluacion.resolver_correccion(correccion, decision == "aprobar", respuesta, request.user)
+                messages.success(request, "Corrección resuelta y registrada en la bitácora.")
+            except ValidationError as e:
+                messages.error(request, e.message)
+        return redirect("escolar:correcciones")
+    return render(request, "escolar/correcciones.html", {
+        "pendientes": propias.filter(estado="pendiente").order_by("creada"),
+        "resueltas": propias.exclude(estado="pendiente").order_by("-creada")[:10],
+    })

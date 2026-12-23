@@ -2,19 +2,29 @@
 {% block clase %}rol-{{ user.rol }}{% endblock %}
 {% block cuerpo %}
 <a class="saltar" href="#principal">Saltar al contenido</a>
-<header class="lateral">
+<header class="lateral lomo">
+  <div class="greca" aria-hidden="true"></div>
   <div class="marca"><img src="{% static 'img/marca.svg' %}" alt=""> SIDARC</div>
-  <span class="etiqueta">{{ user.get_rol_display }}</span>
+  <div class="rol">{{ user.get_rol_display }}</div>
   <nav aria-label="Principal">{% include "componentes/menu.html" %}</nav>
   <div class="pie-lateral">
-    <p class="tenue">{{ user.get_full_name }}</p>
+    <p>{{ user.get_full_name }}</p>
     {% include "componentes/acciones.html" %}
   </div>
 </header>
-<nav class="barra" aria-label="Principal (celular)">{% include "componentes/menu.html" %}{% include "componentes/acciones.html" %}</nav>
+<nav class="movil lomo" aria-label="Principal (celular)">
+  {% for m in menu_barra %}<a class="enlace" href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
+  <details>
+    <summary class="enlace{% if mas_activo %} activo{% endif %}"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Más</span></summary>
+    <div class="hoja lomo">
+      {% for m in menu_mas %}<a class="enlace" href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
+      {% include "componentes/acciones.html" %}
+    </div>
+  </details>
+</nav>
 <div class="contenido">
   <main id="principal">
-    {% for m in messages %}<div class="alerta exito" role="status"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg>{{ m }}</div>{% endfor %}
+    {% for m in messages %}<div class="alerta {% if m.tags == 'error' %}error{% else %}exito{% endif %}" role="status"><svg class="icono" aria-hidden="true"><use href="#i-{% if m.tags == 'error' %}alerta{% else %}ok{% endif %}"/></svg>{{ m }}</div>{% endfor %}
     {% block contenido %}{% endblock %}
   </main>
   {% include "componentes/pie.html" %}

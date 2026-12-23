@@ -17,7 +17,7 @@ from institucion.verificacion import verificar
 from oferta.models import (Asignatura, EventoCalendario, Grupo, Licenciatura, OfertaAcademica, Periodo,
                            PlanEstudios, SesionHorario)
 from tramites.models import Aviso, MovimientoEscolar
-from trayectoria.evaluacion import calcular_final, es_por_modulos, rubros_de_modulos
+from trayectoria.evaluacion import calcular_final, es_por_modulos, rubros_para
 from trayectoria.models import (Asistencia, Calificacion, InscripcionAsignatura, InscripcionPeriodo, NotaRubro,
                                 Rubro)
 
@@ -40,15 +40,6 @@ PERIODOS = [
     ("2027-1", date(2027, 3, 9), date(2027, 6, 26), True),
 ]
 ACTUAL = 6  # índice de 2026-2
-
-# Formas de evaluar inventadas: en híbrida cada docente tiene la suya.
-ESTILOS = [
-    [("Tareas auténticas", 40), ("Actividad integradora", 30), ("Participación", 10), ("Examen", 20)],
-    [("Problema prototípico", 50), ("Actividades", 50)],
-    [("Exámenes parciales", 60), ("Proyecto final", 40)],
-    [("Portafolio de evidencias", 70), ("Exposición", 30)],
-    [("Calificación global", 100)],
-]
 
 EJEMPLO = ["Fundamentos", "Métodos", "Taller", "Seminario", "Proyecto", "Laboratorio"]
 
@@ -259,12 +250,16 @@ class Command(BaseCommand):
         return filas
 
     def crear_rubros(self, grupos):
-        modulos = rubros_de_modulos()
         nuevos = []
         for bloque in grupos.values():
             for g in bloque:
-                rubros = modulos if es_por_modulos(g) else ESTILOS[g.docente_id % len(ESTILOS)]
-                nuevos += [Rubro(grupo=g, nombre=n, peso=p, orden=i) for i, (n, p) in enumerate(rubros, 1)]
+                if not es_por_modulos(g) and g.docente.numero == "SIM-D-0001":
+                    g.captura = Grupo.Captura.DESGLOSE
+                elif not es_por_modulos(g) and g.docente_id % 2:
+                    g.captura = Grupo.Captura.DESGLOSE
+                g.save(update_fields=["captura"])
+                nuevos += [Rubro(grupo=g, nombre=n, peso=p, orden=i)
+                           for i, (n, p) in enumerate(rubros_para(g), 1)]
         Rubro.objects.bulk_create(nuevos, batch_size=1000)
 
     def calificar(self, filas):

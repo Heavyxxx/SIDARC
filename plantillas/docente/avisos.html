@@ -1,0 +1,21 @@
+{% extends "entorno.html" %}
+{% block titulo %}Avisos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Avisos a tus grupos</h1></div></div>
+<div class="columnas">
+  <div><section class="seccion"><h2>Nuevo aviso</h2>
+    {% if error %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>{{ error }}</div>{% endif %}
+    <form method="post" data-cargando="Publicando…">
+      {% csrf_token %}
+      <div class="campo"><label for="grupo">Grupo</label><select id="grupo" name="grupo" required>{% for g in grupos %}<option value="{{ g.pk }}">{{ g.clave }} · {{ g.asignatura }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="titulo">Título</label><input id="titulo" name="titulo" maxlength="120" required value="{{ request.POST.titulo }}"></div>
+      <div class="campo"><label for="cuerpo">Mensaje</label><textarea id="cuerpo" name="cuerpo" maxlength="1000" required>{{ request.POST.cuerpo }}</textarea></div>
+      <button type="submit" class="boton">Publicar</button>
+    </form>
+  </section></div>
+  <div><section class="seccion"><h2>Publicados</h2>
+    {% if enviados %}<ul class="lista">{% for a in enviados %}<li><h3>{{ a.titulo }}</h3><p>{{ a.cuerpo }}</p><span class="tenue">{{ a.grupo.clave }} · {{ a.grupo.asignatura }} · {{ a.publicado|date:"j \d\e F"|lower }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="vacio">Aún no has publicado avisos.</p>{% endif %}
+  </section></div>
+</div>
+{% endblock %}

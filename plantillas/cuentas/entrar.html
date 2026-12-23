@@ -4,10 +4,10 @@
 <main class="acceso">
   <figure><img src="{% static 'img/rosario6.jpg' %}" alt="Ilustración de Rosario Castellanos pintando un mural de flores y aves"></figure>
   <div class="panel">
+    <div class="greca" aria-hidden="true"></div>
     <button type="button" class="enlace tema-acceso" data-cambiar-tema><svg class="icono" aria-hidden="true"><use href="#i-tema"/></svg><span data-tema-texto>Tema</span></button>
-    <div>
+    <div class="formulario">
       <div class="marca"><img src="{% static 'img/marca.svg' %}" alt=""> SIDARC</div>
-      <div class="cenefa" aria-hidden="true"></div>
       <h1>Entra a tu cuenta</h1>
       <p class="tenue">Sistema Integral Digital Académico Rosario Castellanos</p>
       {% if error %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>{{ error }}</div>{% endif %}

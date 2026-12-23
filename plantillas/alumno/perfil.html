@@ -1,0 +1,26 @@
+{% extends "entorno.html" %}
+{% block titulo %}Perfil{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>{{ user.get_full_name }}</h1><p class="tenue">{{ alumno.matricula }} · {{ alumno.get_estatus_display }}</p></div></div>
+<div class="columnas">
+  <div><section class="seccion"><h2>Contacto y emergencia</h2>
+    <p class="tenue">Estos datos solo los ves tú y el personal de control escolar autorizado. Tus docentes no.</p>
+    <form method="post" data-cargando="Guardando…" style="max-width:32rem">
+      {% csrf_token %}
+      {% for campo in form %}<div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{{ campo.errors }}</div>{% endfor %}
+      <button type="submit" class="boton">Guardar cambios</button>
+    </form>
+  </section></div>
+  <div><section class="seccion"><h2>Tu inscripción</h2>
+    <ul class="lista">
+      <li><span class="tenue">Licenciatura</span><br>{{ alumno.oferta.plan.licenciatura }}</li>
+      <li><span class="tenue">Unidad académica</span><br>{{ alumno.oferta.unidad }}</li>
+      <li><span class="tenue">Modalidad y turno</span><br>{{ alumno.modalidad }} · {{ alumno.oferta.turno }}</li>
+      <li><span class="tenue">Ingreso</span><br>{{ alumno.ingreso }}</li>
+      <li><span class="tenue">Correo</span><br>{{ user.email }}</li>
+      <li><span class="tenue">CURP (ficticia)</span><br>{{ alumno.curp }}</li>
+    </ul>
+    <p class="tenue">Para corregir estos datos acude a control escolar.</p>
+  </section></div>
+</div>
+{% endblock %}

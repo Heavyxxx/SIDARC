@@ -1,0 +1,15 @@
+{% extends "entorno.html" %}
+{% block titulo %}{{ grupo.asignatura }}{% endblock %}
+{% block contenido %}
+{% include "docente/cabecera_grupo.html" %}
+<p class="botones"><a class="boton secundario" href="{% url 'docente:lista_csv' grupo.pk %}">Descargar lista para Excel</a></p>
+<table class="tabla">
+  <thead><tr><th>Alumno</th><th>Matrícula</th><th>Correo</th><th class="num">Asistencia</th></tr></thead>
+  <tbody>{% for f in filas %}<tr>
+    <td data-titulo="Alumno">{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}</td>
+    <td data-titulo="Matrícula">{{ f.alumno.matricula }}</td>
+    <td data-titulo="Correo"><a href="mailto:{{ f.alumno.usuario.email }}">{{ f.alumno.usuario.email }}</a></td>
+    <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}<span class="marca-estado {% if f.asistencia < minima %}error{% endif %}">{{ f.asistencia }}%</span>{% else %}Sin registro{% endif %}</td>
+  </tr>{% empty %}<tr><td>Este grupo no tiene inscritos.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

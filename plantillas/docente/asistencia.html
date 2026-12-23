@@ -1,0 +1,27 @@
+{% extends "entorno.html" %}{% load static %}
+{% block titulo %}Asistencia{% endblock %}
+{% block contenido %}
+{% include "docente/cabecera_grupo.html" %}
+{% if fechas %}
+<form method="get" class="botones" style="margin-bottom:1rem">
+  <label for="fecha"><strong>Clase del</strong></label>
+  <select id="fecha" name="fecha">{% for f in fechas %}<option value="{{ f|date:'Y-m-d' }}"{% if f == fecha %} selected{% endif %}>{{ f|date:"l j \d\e F"|lower }}</option>{% endfor %}</select>
+  <button type="submit" class="boton secundario">Ver</button>
+  <span class="marca-estado {% if registrada %}exito{% else %}aviso{% endif %}">{% if registrada %}Registrada{% else %}Sin registrar{% endif %}</span>
+</form>
+<form method="post" data-cargando="Guardando…">
+  {% csrf_token %}<input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+  {% if grupo.acta == "abierta" %}<p class="botones"><button type="button" class="boton secundario" data-marcar="todos">Marcar todos</button><button type="button" class="boton secundario" data-marcar="ninguno">Quitar todos</button></p>{% endif %}
+  <table class="tabla">
+    <thead><tr><th>Alumno</th><th>Matrícula</th><th class="num">Presente</th></tr></thead>
+    <tbody>{% for f in filas %}<tr>
+      <td data-titulo="Alumno"><label for="p{{ f.inscripcion.pk }}">{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}</label></td>
+      <td data-titulo="Matrícula" class="tenue">{{ f.alumno.matricula }}</td>
+      <td data-titulo="Presente" class="num"><input type="checkbox" id="p{{ f.inscripcion.pk }}" name="presente" value="{{ f.inscripcion.pk }}"{% if f.presente %} checked{% endif %}{% if grupo.acta != "abierta" %} disabled{% endif %}></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% if grupo.acta == "abierta" %}<p><button type="submit" class="boton">Guardar asistencia</button></p>{% endif %}
+</form>
+<script src="{% static 'js/captura.js' %}"></script>
+{% else %}<p class="vacio">Este grupo todavía no ha tenido clases.</p>{% endif %}
+{% endblock %}

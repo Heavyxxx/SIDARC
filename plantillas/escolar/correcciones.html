@@ -1,0 +1,23 @@
+{% extends "entorno.html" %}
+{% block titulo %}Correcciones{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Correcciones de calificación</h1><p class="tenue">Solo de tus unidades académicas. Cada resolución queda en la bitácora.</p></div></div>
+<section class="seccion"><h2>Por resolver</h2>
+{% for c in pendientes %}{% with i=c.calificacion.inscripcion %}
+  <article style="padding:1rem 0;border-bottom:1px solid var(--linea)">
+    <h3>{{ i.inscripcion.alumno.usuario.get_full_name }} · {{ i.grupo.asignatura }}</h3>
+    <p class="tenue">{{ i.inscripcion.alumno.matricula }} · Grupo {{ i.grupo.clave }} · Solicita {{ c.solicitante.get_full_name }} el {{ c.creada|date:"j \d\e F"|lower }}</p>
+    <p><span class="marca-estado">Actual {{ c.final_anterior|default:"NP" }}</span> <span class="marca-estado info">Propuesta {{ c.final_propuesta }}</span></p>
+    <p>{{ c.motivo }}</p>
+    <form method="post" class="botones">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}">
+      <label class="solo-lector" for="r{{ c.pk }}">Respuesta</label><input id="r{{ c.pk }}" name="respuesta" placeholder="Respuesta (obligatoria para rechazar)" maxlength="500" style="flex:1;min-width:14rem">
+      <button class="boton" name="decision" value="aprobar">Aprobar</button>
+      <button class="boton peligro" name="decision" value="rechazar">Rechazar</button>
+    </form>
+  </article>
+{% endwith %}{% empty %}<p class="vacio">No hay correcciones por resolver.</p>{% endfor %}
+</section>
+{% if resueltas %}<section class="seccion" style="margin-top:2rem"><h2>Resueltas</h2>
+<ul class="lista">{% for c in resueltas %}<li>{{ c.calificacion.inscripcion.inscripcion.alumno.matricula }} · {{ c.calificacion.inscripcion.grupo.asignatura }}: {{ c.final_anterior|default:"NP" }} → {{ c.final_propuesta }} · <strong>{{ c.get_estado_display }}</strong></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

@@ -98,7 +98,11 @@ class AccesoTests(Base):
 
 
 class PermisosTests(Base):
-    RUTAS = {"alumno": ["/alumno/"], "docente": ["/docente/"], "escolar": ["/escolar/", "/escolar/parametros/"]}
+    RUTAS = {
+        "alumno": [f"/alumno/{r}" for r in ("", "horario/", "calificaciones/", "kardex/", "plan/", "perfil/")],
+        "docente": [f"/docente/{r}" for r in ("", "grupos/", "horario/", "avisos/")],
+        "escolar": ["/escolar/", "/escolar/correcciones/", "/escolar/parametros/"],
+    }
 
     def test_sin_sesion_manda_al_login(self):
         for rutas in self.RUTAS.values():

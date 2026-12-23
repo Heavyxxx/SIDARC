@@ -1,0 +1,28 @@
+{% extends "entorno.html" %}
+{% block titulo %}Kárdex{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Kárdex</h1><p class="tenue">{{ user.get_full_name }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }}, plan {{ alumno.oferta.plan.anio }}</p></div>
+  <div class="botones"><button type="button" class="boton secundario" onclick="window.print()">Imprimir</button></div></div>
+<div class="cifras">
+  <div><strong>{{ resumen.promedio|default_if_none:"—" }}</strong><span>Promedio general</span></div>
+  <div><strong>{{ resumen.creditos }}</strong><span>de {{ resumen.creditos_totales }} créditos</span></div>
+  <div><strong>{{ resumen.avance }}%</strong><span>Avance del plan</span></div>
+  <div><strong>{{ resumen.adeudos|length }}</strong><span>Materias por acreditar</span></div>
+</div>
+{% for b in bloques %}
+<section class="seccion" style="margin-top:2rem">
+  <h2>{{ b.periodo }}</h2>
+  <table class="tabla">
+    <thead><tr><th>Clave</th><th>Materia</th><th class="num">Créditos</th><th class="num">Final</th><th>Resultado</th></tr></thead>
+    <tbody>{% for c in b.calificaciones %}<tr>
+      <td data-titulo="Clave" class="tenue">{{ c.inscripcion.grupo.asignatura.clave }}</td>
+      <td data-titulo="Materia">{{ c.inscripcion.grupo.asignatura }}</td>
+      <td data-titulo="Créditos" class="num">{{ c.inscripcion.grupo.asignatura.creditos }}</td>
+      <td data-titulo="Final" class="num grande">{% if c.np %}NP{% else %}{{ c.final }}{% endif %}</td>
+      <td data-titulo="Resultado">{% if c.acreditada %}<span class="marca-estado exito">Acreditada</span>{% elif c.por_asistencia %}<span class="marca-estado error">No acredita: asistencia</span>{% elif c.np %}<span class="marca-estado aviso">No presentó</span>{% else %}<span class="marca-estado error">No acreditada</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  <p class="tenue num">Promedio del periodo: <strong>{{ b.promedio|floatformat:2|default:"—" }}</strong> · Créditos: <strong>{{ b.creditos }}</strong></p>
+</section>
+{% empty %}<p class="vacio" style="margin-top:2rem">Todavía no tienes calificaciones en actas cerradas.</p>{% endfor %}
+{% endblock %}

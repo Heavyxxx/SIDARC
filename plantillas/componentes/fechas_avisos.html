@@ -1,7 +1,7 @@
 <section class="seccion">
   <h2>Fechas cercanas</h2>
   {% if fechas %}<ul class="lista">{% for f in fechas %}
-    <li><strong>{{ f.inicio|date:"j M Y" }}{% if f.fin != f.inicio %} al {{ f.fin|date:"j M Y" }}{% endif %}</strong><br>{{ f.titulo }}{% if f.por_confirmar %} <span class="etiqueta aviso">Por confirmar</span>{% endif %}</li>
+    <li><strong>{{ f.inicio|date:"j M Y" }}{% if f.fin != f.inicio %} al {{ f.fin|date:"j M Y" }}{% endif %}</strong><br>{{ f.titulo }}{% if f.por_confirmar %} <span class="marca-estado aviso">Por confirmar</span>{% endif %}</li>
   {% endfor %}</ul>{% else %}<p class="vacio">No hay fechas próximas.</p>{% endif %}
 </section>
 {% if avisos is not None %}

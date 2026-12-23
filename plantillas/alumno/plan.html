@@ -1,0 +1,15 @@
+{% extends "entorno.html" %}
+{% block titulo %}Mi plan{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Tu plan de estudios</h1><p class="tenue">{{ alumno.oferta.plan.licenciatura }} · {{ resumen.creditos }} de {{ resumen.creditos_totales }} créditos ({{ resumen.avance }}%){% if alumno.oferta.plan.licenciatura.es_ejemplo %} · Plan de ejemplo{% endif %}</p></div></div>
+<progress max="{{ resumen.creditos_totales }}" value="{{ resumen.creditos }}" aria-label="Avance del plan">{{ resumen.avance }}%</progress>
+<p class="botones" style="margin:.8rem 0 1.6rem"><span class="marca-estado exito">Acreditada</span><span class="marca-estado info">En curso</span><span class="marca-estado error">Por acreditar</span><span class="marca-estado">Pendiente</span></p>
+<div class="mapa">
+  {% for numero, materias in semestres %}<section><h3>Semestre {{ numero }}</h3>
+    {% for m in materias %}<div class="uca {{ m.estado }}">{{ m.asignatura }}<small><span>{{ m.asignatura.creditos }} créditos</span><strong>{{ m.texto }}</strong></small></div>{% endfor %}
+  </section>{% endfor %}
+  {% if electivas %}<section><h3>Electivas (eliges 3)</h3>
+    {% for m in electivas %}<div class="uca {{ m.estado }}">{{ m.asignatura }}<small><span>{{ m.asignatura.creditos }} créditos</span><strong>{{ m.texto }}</strong></small></div>{% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

@@ -21,6 +21,22 @@ class SembradoTests(TestCase):
         self.assertEqual(Docente.objects.count(), 44)
         self.assertEqual(verificar(), [])
 
+    def test_todas_las_pantallas_demo_abren(self):
+        for rol, rutas in {
+            "alumno": ["horario", "calificaciones", "kardex", "plan", "perfil"],
+            "docente": ["grupos", "horario", "avisos"],
+            "escolar": ["correcciones", "parametros"],
+        }.items():
+            usuario = Usuario.objects.get(email=f"{rol}@example.com")
+            self.client.force_login(usuario)
+            for ruta in rutas:
+                with self.subTest(ruta=ruta):
+                    self.assertEqual(self.client.get(f"/{rol}/{ruta}/").status_code, 200)
+            if rol == "docente":
+                grupo = usuario.docente.grupos.filter(periodo__actual=True).first()
+                for sufijo in ("", "asistencia/", "calificaciones/", "cerrar/", "lista.csv"):
+                    self.assertEqual(self.client.get(f"/docente/grupos/{grupo.pk}/{sufijo}").status_code, 200)
+
     def test_cada_modalidad_evalua_a_su_manera(self):
         from trayectoria.models import Rubro
         def formas(clave):

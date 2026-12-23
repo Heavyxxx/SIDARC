@@ -1,9 +1,9 @@
 {% extends "entorno.html" %}
 {% block contenido %}
-<div class="saludo">
+<div class="encabezado"><div>
   <h1>¿Qué tienes hoy, {{ user.first_name }}?</h1>
-  <p class="tenue">{{ hoy|date:"l j \d\e F"|lower|capfirst }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
-</div>
+  <p class="tenue">{{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
+</div><div class="fecha-hoy" aria-label="Fecha"><strong>{{ hoy|date:"j" }}</strong><span>{{ hoy|date:"l"|lower }}, {{ hoy|date:"F"|lower }}</span></div></div>
 <div class="columnas">
   <div>
     {% include "componentes/proxima.html" %}
@@ -21,7 +21,7 @@
         <tbody>{% for m in materias %}<tr>
           <td data-titulo="Materia">{{ m.inscripcion.grupo.asignatura }}</td>
           <td data-titulo="Docente">{{ m.inscripcion.grupo.docente }}</td>
-          <td data-titulo="Asistencia" class="num">{% if m.asistencia is not None %}<span class="etiqueta {% if m.en_riesgo %}error{% endif %}">{{ m.asistencia }}%{% if m.en_riesgo %} · en riesgo{% endif %}</span>{% else %}Sin registro{% endif %}</td>
+          <td data-titulo="Asistencia" class="num">{% if m.asistencia is not None %}<span class="marca-estado {% if m.en_riesgo %}error{% endif %}">{{ m.asistencia }}%{% if m.en_riesgo %} · en riesgo{% endif %}</span>{% else %}Sin registro{% endif %}</td>
         </tr>{% endfor %}</tbody>
       </table>
       {% else %}<p class="vacio">No tienes materias inscritas en este periodo.</p>{% endif %}

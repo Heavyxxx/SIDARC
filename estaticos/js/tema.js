@@ -23,7 +23,7 @@
     document.querySelectorAll("form[data-cargando]").forEach(function (form) {
       form.addEventListener("submit", function () {
         var boton = form.querySelector("button[type=submit]");
-        boton.disabled = true;
+        setTimeout(function () { boton.disabled = true; }, 0);
         boton.textContent = form.dataset.cargando;
       });
     });

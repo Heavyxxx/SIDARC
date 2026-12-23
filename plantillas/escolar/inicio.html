@@ -1,16 +1,15 @@
 {% extends "entorno.html" %}
 {% block contenido %}
-<div class="saludo">
+<div class="encabezado"><div>
   <h1>Control escolar · {{ periodo }}</h1>
-  <p class="tenue">{{ hoy|date:"l j \d\e F"|lower|capfirst }} · Tus unidades: {{ unidades|join:", " }}</p>
-</div>
+  <p class="tenue">Tus unidades: {{ unidades|join:", " }}</p>
+</div><div class="fecha-hoy" aria-label="Fecha"><strong>{{ hoy|date:"j" }}</strong><span>{{ hoy|date:"l"|lower }}, {{ hoy|date:"F"|lower }}</span></div></div>
 <div class="cifras">
   <div><strong>{{ total_alumnos }}</strong><span>Alumnos</span></div>
   <div><strong>{{ total_grupos }}</strong><span>Grupos del periodo</span></div>
   <div><strong>{{ actas_abiertas }}</strong><span>Actas abiertas</span></div>
   <div><strong>{{ total_movimientos }}</strong><span>Movimientos en revisión</span></div>
 </div>
-<p></p>
 <div class="columnas">
   <div>
     <section class="seccion">
@@ -52,7 +51,7 @@
   <div>
     <section class="seccion">
       <h2>Alumnos por estatus</h2>
-      <ul class="lista">{% for etiqueta, n, clave in estatus %}<li><strong>{{ n }}</strong> · {{ etiqueta }}</li>{% endfor %}</ul>
+      <ul class="lista estatus">{% for etiqueta, n, clave in estatus %}<li><span>{{ etiqueta }}</span><strong>{{ n }}</strong></li>{% endfor %}</ul>
     </section>
     {% include "componentes/fechas_avisos.html" %}
   </div>

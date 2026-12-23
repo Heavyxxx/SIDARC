@@ -69,8 +69,10 @@ def verificar():
         elif c.final != evaluacion.calcular_final(((v, p) for _, v, p in notas), redondear):
             errores.append(f"Final que no cuadra con sus rubros: calificación {c.pk}")
         periodo = c.inscripcion.grupo.periodo
-        if c.estado == "cerrada" and periodo.inicio >= actual.inicio:
-            errores.append(f"Calificación cerrada en periodo abierto: {c.pk}")
+        if c.estado == "cerrada" and c.inscripcion.grupo.acta != "cerrada":
+            errores.append(f"Calificación cerrada con acta abierta: {c.pk}")
+        if periodo.inicio > actual.inicio:
+            errores.append(f"Calificación en un periodo futuro: {c.pk}")
 
     sin_materias = {"inactivo", "baja_temporal", "baja_definitiva"}
     inscritos_hoy = set(

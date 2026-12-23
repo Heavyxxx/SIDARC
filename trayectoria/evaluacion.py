@@ -1,52 +1,67 @@
-"""Forma de evaluar de cada grupo y cálculo de la calificación final."""
+"""Captura, cierre de actas y correcciones. Toda regla de calificación vive aquí."""
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from cuentas.models import Alumno
 from institucion import servicios as reglas
 from institucion.models import Bitacora, Modalidad
+from oferta.models import Grupo
 
-from .models import Calificacion, NotaRubro, Rubro
+from . import servicios
+from .models import Calificacion, CorreccionCalificacion, InscripcionAsignatura, NotaRubro, Rubro
+
+FINAL = "Calificación final"
+DOCENTE = "Evaluación del docente"
+PROTOTIPICO = "Problema prototípico"
 
 
 def es_por_modulos(grupo):
     return grupo.oferta.modalidad.esquema == Modalidad.Esquema.MODULOS
 
 
-def rubros_de_modulos():
-    return [(f"Módulo {n}", reglas.valor(f"peso_modulo_{n}")) for n in (1, 2, 3)]
+def rubros_para(grupo, captura=None):
+    """Los rubros los fija el sistema; el docente solo captura."""
+    if es_por_modulos(grupo):
+        return [(f"Módulo {n}", reglas.valor(f"peso_modulo_{n}")) for n in (1, 2, 3)]
+    if (captura or grupo.captura) == Grupo.Captura.DESGLOSE:
+        pp = reglas.valor("peso_pp")
+        return [(DOCENTE, 100 - pp), (PROTOTIPICO, pp)]
+    return [(FINAL, Decimal(100))]
 
 
-def validar_rubros(rubros):
-    nombres = [n.strip().lower() for n, _ in rubros]
-    if not rubros or not all(nombres):
-        raise ValidationError("Cada rubro necesita nombre.")
-    if len(set(nombres)) != len(nombres):
-        raise ValidationError("Hay rubros repetidos.")
-    if any(Decimal(p) <= 0 for _, p in rubros) or sum(Decimal(p) for _, p in rubros) != 100:
-        raise ValidationError("Los pesos deben ser mayores que cero y sumar 100.")
+def crear_rubros(grupo):
+    Rubro.objects.bulk_create(
+        Rubro(grupo=grupo, nombre=n, peso=p, orden=i) for i, (n, p) in enumerate(rubros_para(grupo), 1) if p > 0
+    )
+
+
+def _exigir_docente(grupo, usuario):
+    if usuario.pk != grupo.docente.usuario_id:
+        raise ValidationError("Solo el docente del grupo puede hacer esto.")
+
+
+def _exigir_abierta(grupo):
+    if grupo.acta == Grupo.Acta.CERRADA:
+        raise ValidationError("El acta ya está cerrada.")
 
 
 @transaction.atomic
-def definir_rubros(grupo, rubros, usuario):
-    """`rubros` es una lista de (nombre, peso)."""
-    if grupo.acta == "cerrada":
-        raise ValidationError("El acta ya está cerrada.")
-    if es_por_modulos(grupo):
-        raise ValidationError("A distancia se evalúa con los módulos que fija la institución.")
-    if usuario.pk != grupo.docente.usuario_id:
-        raise ValidationError("Solo el docente del grupo define su forma de evaluar.")
-    validar_rubros(rubros)
-    if NotaRubro.objects.filter(rubro__grupo=grupo).exists():
-        raise ValidationError("Ya hay calificaciones capturadas con los rubros actuales.")
-    anterior = ", ".join(f"{r.nombre} {r.peso:g}%" for r in grupo.rubros.all())
+def cambiar_captura(grupo, captura, usuario):
+    _exigir_docente(grupo, usuario)
+    _exigir_abierta(grupo)
+    if es_por_modulos(grupo) or captura not in Grupo.Captura.values:
+        raise ValidationError("Esta forma de captura no está disponible.")
+    if captura == grupo.captura:
+        return
+    if Calificacion.objects.filter(inscripcion__grupo=grupo).exists():
+        raise ValidationError("Borra las calificaciones capturadas antes de cambiar la forma de captura.")
+    grupo.captura = captura
+    grupo.save(update_fields=["captura"])
     grupo.rubros.all().delete()
-    Rubro.objects.bulk_create(
-        Rubro(grupo=grupo, nombre=n.strip(), peso=p, orden=i) for i, (n, p) in enumerate(rubros, 1)
-    )
-    Bitacora.objects.create(usuario=usuario, objeto=f"Grupo {grupo.pk}", accion="forma de evaluar",
-                            valor_anterior=anterior, valor_nuevo=", ".join(f"{n} {p}%" for n, p in rubros))
+    crear_rubros(grupo)
 
 
 def calcular_final(valores_y_pesos, redondear=None):
@@ -54,6 +69,17 @@ def calcular_final(valores_y_pesos, redondear=None):
     if redondear is None:
         redondear = reglas.valor("redondear_entero") == 1
     return total.quantize(Decimal("1" if redondear else "0.1"), rounding=ROUND_HALF_UP)
+
+
+def leer_nota(dato):
+    maximo = reglas.valor("escala_maxima")
+    try:
+        valor = Decimal(str(dato).strip().replace(",", "."))
+        if not valor.is_finite() or not 0 <= valor <= maximo:
+            raise InvalidOperation
+    except InvalidOperation:
+        raise ValidationError(f"Cada calificación va de 0 a {maximo:g}.")
+    return valor.quantize(Decimal("0.01"))
 
 
 @transaction.atomic
@@ -66,16 +92,8 @@ def calificar(inscripcion, notas, np=False):
     valores = {}
     if not np:
         if not rubros or set(notas) != {r.pk for r in rubros}:
-            raise ValidationError("Captura todos los rubros del grupo.")
-        maximo = reglas.valor("escala_maxima")
-        for clave, dato in notas.items():
-            try:
-                valor = Decimal(str(dato))
-                if not valor.is_finite() or not 0 <= valor <= maximo:
-                    raise InvalidOperation
-            except InvalidOperation:
-                raise ValidationError(f"Cada calificación va de 0 a {maximo:g}.")
-            valores[clave] = valor.quantize(Decimal("0.01"))
+            raise ValidationError("Faltan calificaciones en esta fila.")
+        valores = {k: leer_nota(v) for k, v in notas.items()}
     calificacion.notas.all().delete()
     NotaRubro.objects.bulk_create(
         NotaRubro(calificacion=calificacion, rubro_id=k, valor=v) for k, v in valores.items()
@@ -85,3 +103,146 @@ def calificar(inscripcion, notas, np=False):
     calificacion.acreditada = False  # solo cuenta al cerrar el acta
     calificacion.save()
     return calificacion
+
+
+def sin_asistencia(grupo):
+    """Inscripciones que no llegan al mínimo (sin registros no se penaliza)."""
+    if reglas.valor("asistencia_condiciona") != 1:
+        return set()
+    minima = reglas.valor("asistencia_minima")
+    return {
+        i.pk for i in servicios.con_asistencia(InscripcionAsignatura.objects.filter(grupo=grupo))
+        if i.clases and i.presentes * 100 < minima * i.clases
+    }
+
+
+def _acredita(c):
+    return not c.np and not c.por_asistencia and c.final >= reglas.valor("minima_aprobatoria")
+
+
+def actualizar_estatus(alumno):
+    if alumno.estatus in (Alumno.Estatus.REGULAR, Alumno.Estatus.ADEUDOS):
+        nuevo = Alumno.Estatus.ADEUDOS if servicios.resumen(alumno)["adeudos"] else Alumno.Estatus.REGULAR
+        if nuevo != alumno.estatus:
+            alumno.estatus = nuevo
+            alumno.save(update_fields=["estatus"])
+
+
+def resumen_cierre(grupo):
+    inscritos = list(grupo.inscritos.select_related("inscripcion__alumno__usuario", "calificacion"))
+    faltan = [i for i in inscritos if not hasattr(i, "calificacion")]
+    bajos = sin_asistencia(grupo)
+    minima = reglas.valor("minima_aprobatoria")
+    capturados = [i for i in inscritos if hasattr(i, "calificacion")]
+    return {
+        "inscritos": len(inscritos),
+        "faltan": faltan,
+        "np": sum(i.calificacion.np for i in capturados),
+        "aprobados": sum(not i.calificacion.np and i.calificacion.final >= minima and i.pk not in bajos
+                         for i in capturados),
+        "reprobados": sum(not i.calificacion.np and i.calificacion.final < minima for i in capturados),
+        "por_asistencia": [i for i in capturados if i.pk in bajos and not i.calificacion.np
+                           and i.calificacion.final >= minima],
+    }
+
+
+@transaction.atomic
+def cerrar_acta(grupo, usuario):
+    grupo = Grupo.objects.select_for_update().get(pk=grupo.pk)
+    _exigir_docente(grupo, usuario)
+    _exigir_abierta(grupo)
+    inscritos = list(grupo.inscritos.select_related("calificacion", "inscripcion__alumno__oferta__plan"))
+    if not inscritos or any(not hasattr(i, "calificacion") for i in inscritos):
+        raise ValidationError("Falta capturar a algún alumno (marca NP si no presentó).")
+    bajos = sin_asistencia(grupo)
+    for i in inscritos:
+        c = i.calificacion
+        c.por_asistencia = not c.np and i.pk in bajos
+        c.acreditada = _acredita(c)
+        c.estado = Calificacion.Estado.CERRADA
+        c.save()
+    grupo.acta = Grupo.Acta.CERRADA
+    grupo.save(update_fields=["acta"])
+    for i in inscritos:
+        actualizar_estatus(i.inscripcion.alumno)
+    Bitacora.objects.create(usuario=usuario, objeto=f"Acta {grupo.clave} {grupo.asignatura.clave}",
+                            accion="cierre", valor_anterior="abierta", valor_nuevo="cerrada")
+
+
+def _texto(c):
+    return "NP" if c.np else f"{c.final}"
+
+
+@transaction.atomic
+def solicitar_correccion(calificacion, notas, motivo, usuario):
+    grupo = calificacion.inscripcion.grupo
+    _exigir_docente(grupo, usuario)
+    if calificacion.estado != Calificacion.Estado.CERRADA:
+        raise ValidationError("El acta sigue abierta: corrige la captura directamente.")
+    if calificacion.correcciones.filter(estado=CorreccionCalificacion.Estado.PENDIENTE).exists():
+        raise ValidationError("Ya hay una corrección en revisión para este alumno.")
+    if not motivo.strip():
+        raise ValidationError("Escribe el motivo de la corrección.")
+    rubros = list(grupo.rubros.all())
+    if set(notas) != {r.pk for r in rubros}:
+        raise ValidationError("Faltan calificaciones.")
+    valores = {k: leer_nota(v) for k, v in notas.items()}
+    return CorreccionCalificacion.objects.create(
+        calificacion=calificacion, solicitante=usuario, motivo=motivo.strip(),
+        notas={str(k): str(v) for k, v in valores.items()},
+        final_anterior=calificacion.final,
+        final_propuesta=calcular_final((valores[r.pk], r.peso) for r in rubros),
+    )
+
+
+@transaction.atomic
+def resolver_correccion(correccion, aprobar, respuesta, usuario):
+    correccion = CorreccionCalificacion.objects.select_for_update().get(pk=correccion.pk)
+    c = correccion.calificacion
+    alumno = c.inscripcion.inscripcion.alumno
+    unidad = c.inscripcion.grupo.oferta.unidad
+    if usuario.rol != "escolar" or not usuario.escolar.unidades.filter(pk=unidad.pk).exists():
+        raise ValidationError("No tienes asignada esta unidad académica.")
+    if correccion.estado != CorreccionCalificacion.Estado.PENDIENTE:
+        raise ValidationError("Esta corrección ya fue resuelta.")
+    anterior = _texto(c)
+    if aprobar:
+        c.notas.all().delete()
+        NotaRubro.objects.bulk_create(
+            NotaRubro(calificacion=c, rubro_id=int(k), valor=Decimal(v)) for k, v in correccion.notas.items()
+        )
+        c.np = False
+        c.final = correccion.final_propuesta
+        c.por_asistencia = c.inscripcion_id in sin_asistencia(c.inscripcion.grupo)
+        c.acreditada = _acredita(c)
+        c.save()
+        actualizar_estatus(alumno)
+    correccion.estado = "aprobada" if aprobar else "rechazada"
+    correccion.resolutor = usuario
+    correccion.respuesta = respuesta.strip()
+    correccion.save()
+    Bitacora.objects.create(usuario=usuario, objeto=f"Calificación {c.pk} ({alumno.matricula})",
+                            accion=f"corrección {correccion.estado}", valor_anterior=anterior, valor_nuevo=_texto(c))
+
+
+@transaction.atomic
+def guardar_asistencia(grupo, fecha, presentes, usuario):
+    """`presentes` son ids de inscripción; el resto del grupo queda ausente."""
+    _exigir_docente(grupo, usuario)
+    _exigir_abierta(grupo)
+    if fecha not in fechas_de_clase(grupo):
+        raise ValidationError("Ese día no hubo clase de este grupo.")
+    from .models import Asistencia
+    Asistencia.objects.filter(inscripcion__grupo=grupo, fecha=fecha).delete()
+    Asistencia.objects.bulk_create(
+        Asistencia(inscripcion=i, fecha=fecha, presente=i.pk in presentes) for i in grupo.inscritos.all()
+    )
+
+
+def fechas_de_clase(grupo):
+    """Días de clase transcurridos, del más reciente al más antiguo."""
+    dias = set(grupo.sesiones.values_list("dia", flat=True))
+    fin = min(reglas.hoy(), grupo.periodo.fin_clases)
+    total = (fin - grupo.periodo.inicio).days
+    fechas = (grupo.periodo.inicio + timedelta(days=n) for n in range(total, -1, -1))
+    return [f for f in fechas if f.weekday() in dias]

@@ -95,6 +95,13 @@ class Grupo(models.Model):
     cupo = models.PositiveSmallIntegerField(default=30)
     acta = models.CharField(max_length=10, choices=Acta.choices, default=Acta.ABIERTA)
 
+    class Captura(models.TextChoices):
+        FINAL = "final", "Solo la calificación final"
+        DESGLOSE = "desglose", "Mi evaluación y problema prototípico por separado"
+
+    # Solo aplica en híbrida; a distancia manda la institución (tres módulos).
+    captura = models.CharField(max_length=10, choices=Captura.choices, default=Captura.FINAL)
+
     class Meta:
         ordering = ["clave", "asignatura__clave"]
         constraints = [models.UniqueConstraint(fields=["periodo", "clave", "asignatura"], name="grupo_unico")]
