@@ -177,3 +177,40 @@ body.pagina-acceso { --vino: #4f001b; --crema: #fbf3ea; --oro: #d9b67f; --suave:
   .acceso-panel { padding-top: .8rem; padding-bottom: .6rem; }
   .legal { padding-top: .5rem; }
 }
+
+/* ---------- detalles que responden a la persona (nada se mueve solo) ---------- */
+.entrada { position: relative; }
+.entrada input { padding: 0 .7rem; }
+.entrada input, .entrada button { position: relative; z-index: 1; }
+
+/* icono de cada campo */
+.signo, .bien { flex: none; position: relative; z-index: 1; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.signo { width: 1.2rem; height: 1.2rem; margin-left: .95rem; stroke: #9b8083; transition: stroke .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+.entrada:focus-within .signo { stroke: #4f001b; transform: scale(1.14); }
+.candado .arco { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.entrada:has([aria-pressed="true"]) .arco { transform: translateY(-2.5px); }
+
+/* palomita que se dibuja cuando el correo tiene buen formato */
+.bien { width: 1.2rem; height: 1.2rem; margin-right: .9rem; stroke: #2e6b3a; stroke-width: 2.2; }
+.bien path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .45s ease, opacity .1s .35s; }
+.entrada:has(input:valid:not(:placeholder-shown)) .bien path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .45s ease; }
+
+/* luz que sigue al cursor y onda al presionar */
+.fondo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.entrada .fondo { background: radial-gradient(9rem circle at var(--x, 50%) var(--y, 50%), rgb(217 182 127 / .34), transparent 70%); opacity: 0; transition: opacity .35s; }
+.entrada:hover .fondo { opacity: 1; }
+.onda { position: absolute; width: 1.5rem; height: 1.5rem; margin: -.75rem 0 0 -.75rem; border-radius: 50%; background: rgb(217 182 127 / .5); animation: onda .65s ease-out forwards; }
+@keyframes onda { to { transform: scale(14); opacity: 0; } }
+.entrar:hover:not(:disabled) { background-image: radial-gradient(10rem circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / .42), transparent 70%); }
+.entrar .onda { background: rgb(255 255 255 / .55); }
+.rapida button { position: relative; }
+.rapida button:hover { background-image: radial-gradient(4rem circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / .55), transparent 75%); }
+.rapida .onda { background: rgb(217 182 127 / .45); }
+
+/* hilo dorado que rodea el campo al entrar en él */
+.hilo { position: absolute; top: -5px; left: -5px; width: calc(100% + 10px); height: calc(100% + 10px); overflow: visible; pointer-events: none; }
+.hilo rect { x: 1px; y: 1px; width: calc(100% - 2px); height: calc(100% - 2px); fill: none; stroke: var(--oro); stroke-width: 2px; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s ease, opacity .3s; }
+.entrada.viva:focus-within { outline-color: transparent; }
+.entrada.viva:focus-within .hilo rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .75s cubic-bezier(.4,0,.2,1), opacity .1s; }
+/* El foco lo marca el campo completo, no un segundo recuadro sobre el texto. */
+.pagina-acceso .entrada input:focus-visible { outline: none; }
