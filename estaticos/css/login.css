@@ -10,15 +10,17 @@ body.pagina-acceso { --vino: #4a0f21; --crema: #fbf3ea; --oro: #d9b67f; --suave:
 
 .ingreso { min-height: 100vh; display: grid; grid-template-columns: 60% minmax(0, 1fr) 52px; }
 .retrato { position: relative; margin: 0; }
-.retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-.retrato::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(74 15 33 / 0) 68%, rgb(74 15 33 / .62) 86%, var(--vino) 100%); }
-.acceso-panel { display: flex; flex-direction: column; min-width: 0; padding: clamp(2rem, 9.5vh, 6rem) clamp(1.5rem, 4vw, 4rem) 2rem; }
+.retrato { overflow: hidden; }
+.retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 18%; }
+.retrato::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(74 15 33 / 0) 68%, rgb(74 15 33 / .62) 86%, var(--vino) 100%); }
+.acceso-panel { display: flex; flex-direction: column; min-width: 0; padding: 2rem clamp(1.5rem, 4vw, 4rem) 1.6rem; }
 .acceso-caja { width: 100%; max-width: 26.25rem; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+.bloque { margin: auto 0; }
 .cenefa-vertical { background: #3c0a1a url(../img/cenefa-login.svg) center top / 48px repeat-y; }
 
 .nombre { margin: 0; font: 500 1.9rem/1.2 "Lora", Georgia, serif; letter-spacing: .2em; }
 .lema { margin: .15rem 0 0; font-size: .875rem; color: var(--suave); }
-.acceso-caja h1 { max-width: 16rem; margin: clamp(2rem, 7vh, 4.2rem) 0 2.1rem; font: 500 2.6rem/1.15 "Lora", Georgia, serif; letter-spacing: 0; }
+.acceso-caja h1 { max-width: 16rem; margin: clamp(1.6rem, 5.5vh, 3.4rem) 0 1.9rem; font: 500 2.6rem/1.15 "Lora", Georgia, serif; letter-spacing: 0; }
 
 .dato { margin-bottom: 1.35rem; }
 .dato label { display: block; margin-bottom: .5rem; font-size: .94rem; font-weight: 600; }
@@ -46,12 +48,14 @@ body.pagina-acceso { --vino: #4a0f21; --crema: #fbf3ea; --oro: #d9b67f; --suave:
 .rapida button { min-height: 2.25rem; padding: 0 .85rem; border: 1px solid rgb(217 182 127 / .6); border-radius: 6px; background: transparent; color: var(--crema); font: 600 .8rem "Inter", sans-serif; cursor: pointer; }
 .rapida button:hover { background: var(--oro); color: #3a0c19; }
 
-.legal { margin: auto 0 0; padding-top: 2rem; font-size: .8rem; color: var(--suave); }
+.legal { margin: 0; padding-top: 1.4rem; font-size: .8rem; color: var(--suave); }
 .fallo { margin: -.8rem 0 1.4rem; padding: .7rem .9rem; border-radius: 8px; background: #ffe3cc; color: #6e2a00; font-size: .9rem; font-weight: 600; }
 
 @media (max-width: 860px) {
   .ingreso { display: block; }
-  .retrato { aspect-ratio: 542 / 565; max-height: 62vh; width: 100%; }
+  .retrato { aspect-ratio: 1278 / 1230; max-height: 62vh; width: 100%; }
+  .retrato img { object-position: 50% 8%; }
+
   .retrato::after { background: linear-gradient(180deg, rgb(74 15 33 / 0) 58%, rgb(74 15 33 / .7) 82%, var(--vino) 100%); }
   .acceso-panel { position: relative; margin-top: -3.6rem; padding: 0 1.5rem 2rem; }
   .acceso-caja { max-width: 28rem; }
@@ -74,4 +78,73 @@ body.pagina-acceso { --vino: #4a0f21; --crema: #fbf3ea; --oro: #d9b67f; --suave:
   .ayuda { margin-top: 1rem; padding-top: .8rem; }
   .rapida { margin-top: .9rem; }
   .legal { padding-top: .8rem; }
+}
+
+/* Sobre el proyecto: sobre la foto, para no cargar el formulario. */
+.proyecto { position: absolute; z-index: 2; left: 1.5rem; bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.proyecto[hidden] { display: none; }
+.proyecto button { min-height: 2.4rem; padding: 0 1rem; border: 1px solid rgb(251 243 234 / .35); border-radius: 99px; background: rgb(40 8 18 / .55); backdrop-filter: blur(10px); color: var(--crema); font: 600 .8rem "Inter", sans-serif; cursor: pointer; transition: background .25s, border-color .25s, transform .25s; }
+.proyecto button:hover { background: rgb(74 15 33 / .85); border-color: var(--oro); transform: translateY(-2px); }
+
+.hoja-info { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 2.2rem 2rem 1.8rem; border: 0; border-top: 4px solid var(--oro); border-radius: 12px; background: #fbf3ea; color: #33121a; box-shadow: 0 30px 80px rgb(20 2 8 / .55); }
+.hoja-info::backdrop { background: rgb(30 5 13 / .6); backdrop-filter: blur(6px); }
+.hoja-info h2 { margin: 0 0 .8rem; font: 500 1.75rem/1.2 "Lora", Georgia, serif; color: #6b1630; }
+.hoja-info p { margin: 0; line-height: 1.6; }
+.hoja-info dl { margin: 1.3rem 0; }
+.hoja-info dt { padding-top: .8rem; border-top: 1px solid #e4d3c4; font-weight: 700; color: #8d1f3b; font-size: .9rem; }
+.hoja-info dd { margin: .2rem 0 .8rem; font-size: .93rem; line-height: 1.55; }
+.hoja-info .nota-info { font-size: .8rem; color: #7a5c60; }
+.hoja-info .cerrar { position: absolute; top: .7rem; right: .7rem; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: transparent; color: #6b1630; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.hoja-info .cerrar:hover { background: #efe0d2; }
+.hoja-info :focus-visible { outline-color: #8d1f3b; }
+
+/* ---------- movimiento: corto y discreto ---------- */
+@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes revelar { from { opacity: 0; transform: scale(1.045); } to { opacity: 1; transform: none; } }
+@keyframes bordar { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes negar { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.retrato img { animation: revelar 1.5s cubic-bezier(.2,.7,.2,1) both; }
+.cenefa-vertical { animation: bordar 1.8s .2s cubic-bezier(.4,0,.2,1) both; }
+.bloque > *, .bloque form:first-of-type > *, .legal, .proyecto { animation: aparecer .6s cubic-bezier(.2,.7,.2,1) both; }
+.bloque form:first-of-type { animation: none; }
+.nombre { animation-delay: .1s !important; }
+.lema { animation-delay: .16s !important; }
+.bloque h1 { animation-delay: .22s !important; }
+.dato:nth-of-type(1) { animation-delay: .3s !important; }
+.dato:nth-of-type(2) { animation-delay: .37s !important; }
+.olvide { animation-delay: .43s !important; }
+.entrar { animation-delay: .48s !important; }
+.ayuda { animation-delay: .54s !important; }
+.rapida { animation-delay: .6s !important; }
+.legal { animation-delay: .66s !important; }
+.proyecto { animation-delay: .9s !important; }
+.fallo { animation: negar .45s ease !important; }
+
+.dato label { transition: color .25s; }
+.dato:focus-within label { color: var(--oro); }
+.entrada { box-shadow: 0 0 0 0 rgb(217 182 127 / 0); transition: box-shadow .3s, transform .3s; }
+.entrada:focus-within { outline: 2px solid var(--oro); outline-offset: 2px; transform: translateY(-1px); box-shadow: 0 10px 28px rgb(217 182 127 / .22); }
+
+.entrar { position: relative; overflow: hidden; transition: transform .2s, box-shadow .3s; }
+.entrar::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); transition: left .6s ease; }
+.entrar:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(20 2 8 / .45); }
+.entrar:hover:not(:disabled)::after { left: 115%; }
+.entrar:active:not(:disabled) { transform: translateY(0); }
+.entrar:disabled::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .6rem; vertical-align: -.15rem; border: 2px solid rgb(58 12 25 / .3); border-top-color: #3a0c19; border-radius: 50%; animation: girar .7s linear infinite; }
+.rapida button { transition: background .25s, color .25s, transform .2s; }
+.rapida button:hover { transform: translateY(-2px); }
+.olvide[open] p, .ayuda[open] p { animation: aparecer .35s ease both; }
+.hoja-info[open] { animation: aparecer .35s cubic-bezier(.2,.7,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-acceso *, .pagina-acceso *::before, .pagina-acceso *::after { animation: none !important; transition: none !important; }
+}
+
+/* Ajustes finales (van al último para que manden). */
+.retrato::after { background: linear-gradient(90deg, rgb(74 15 33 / 0) 56%, rgb(74 15 33 / .28) 72%, rgb(74 15 33 / .72) 88%, var(--vino) 100%); }
+@media (max-width: 860px) {
+  .retrato::after { background: linear-gradient(180deg, rgb(74 15 33 / 0) 58%, rgb(74 15 33 / .7) 82%, var(--vino) 100%); }
+  .proyecto { top: .8rem; bottom: auto; left: .8rem; right: .8rem; }
 }

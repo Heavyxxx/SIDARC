@@ -4,36 +4,68 @@
 {% block cuerpo %}
 <link rel="stylesheet" href="{% static 'css/login.css' %}">
 <main class="ingreso">
-  <figure class="retrato"><img src="{% static 'img/rosario.png' %}" alt="Retrato de Rosario Castellanos sentada junto a un librero"></figure>
+  <div class="retrato">
+    <img src="{% static 'img/rosario.jpg' %}" width="1278" height="1230" alt="Retrato de Rosario Castellanos sentada junto a un librero">
+    <nav class="proyecto" aria-label="Sobre el proyecto" hidden>
+      <button type="button" data-abrir="que-es">¿Qué es SIDARC?</button>
+      <button type="button" data-abrir="la-idea">La idea detrás</button>
+    </nav>
+  </div>
   <div class="acceso-panel">
     <div class="acceso-caja">
-      <p class="nombre">SIDARC</p>
-      <p class="lema">Sistema Integral Digital Académico Rosario Castellanos</p>
-      <h1>Bienvenida, bienvenido</h1>
-      {% if error %}<p class="fallo" role="alert">{{ error }}</p>{% endif %}
-      <form method="post" action="{% url 'cuentas:entrar' %}" data-cargando="Entrando…">
-        {% csrf_token %}
-        <div class="dato"><label for="correo">Correo electrónico</label>
-          <div class="entrada"><input id="correo" name="correo" type="email" autocomplete="username" placeholder="nombre@ejemplo.com" required value="{{ correo }}"></div></div>
-        <div class="dato"><label for="password">Contraseña</label>
-          <div class="entrada"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required><button type="button" data-mostrar aria-pressed="false" hidden>Mostrar</button></div></div>
-        <details class="olvide"><summary>Olvidé mi contraseña</summary><p>Pide que la restablezcan en control escolar de tu unidad académica.</p></details>
-        <button type="submit" class="entrar">Entrar</button>
-      </form>
-      <details class="ayuda"><summary>¿Necesitas ayuda para entrar?</summary>
-        <p>Usa el correo que registraste en la universidad. Después de 5 intentos fallidos el acceso se bloquea 10 minutos. Si no puedes entrar, acude a control escolar.</p></details>
-      {% if acceso_demo %}
-      <form method="post" action="{% url 'cuentas:demo' %}" class="rapida">
-        {% csrf_token %}<span>Entrada rápida de demostración</span>
-        <button name="rol" value="alumno">Alumno</button>
-        <button name="rol" value="docente">Profesor</button>
-        <button name="rol" value="escolar">Control escolar</button>
-      </form>
-      {% endif %}
+      <div class="bloque">
+        <p class="nombre">SIDARC</p>
+        <p class="lema">Sistema Integral Digital Académico Rosario Castellanos</p>
+        <h1>Bienvenida, bienvenido</h1>
+        {% if error %}<p class="fallo" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" action="{% url 'cuentas:entrar' %}" data-cargando="Entrando…">
+          {% csrf_token %}
+          <div class="dato"><label for="correo">Correo electrónico</label>
+            <div class="entrada"><input id="correo" name="correo" type="email" autocomplete="username" placeholder="nombre@ejemplo.com" required value="{{ correo }}"></div></div>
+          <div class="dato"><label for="password">Contraseña</label>
+            <div class="entrada"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña" required><button type="button" data-mostrar aria-pressed="false" hidden>Mostrar</button></div></div>
+          <details class="olvide"><summary>Olvidé mi contraseña</summary><p>Pide que la restablezcan en control escolar de tu unidad académica.</p></details>
+          <button type="submit" class="entrar">Entrar</button>
+        </form>
+        <details class="ayuda"><summary>¿Necesitas ayuda para entrar?</summary>
+          <p>Usa el correo que registraste en la universidad. Después de 5 intentos fallidos el acceso se bloquea 10 minutos. Si no puedes entrar, acude a control escolar.</p></details>
+        {% if acceso_demo %}
+        <form method="post" action="{% url 'cuentas:demo' %}" class="rapida">
+          {% csrf_token %}<span>Entrada rápida de demostración</span>
+          <button name="rol" value="alumno">Alumno</button>
+          <button name="rol" value="docente">Profesor</button>
+          <button name="rol" value="escolar">Control escolar</button>
+        </form>
+        {% endif %}
+      </div>
       <p class="legal">Propuesta estudiantil. No es un sistema oficial de la UNRC.</p>
     </div>
   </div>
   <div class="cenefa-vertical" aria-hidden="true"></div>
 </main>
+
+<dialog class="hoja-info" id="que-es" aria-labelledby="que-es-titulo">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">×</button></form>
+  <h2 id="que-es-titulo">¿Qué es SIDARC?</h2>
+  <p>Una propuesta estudiantil de sistema escolar para la Universidad Nacional Rosario Castellanos: horario, calificaciones, kárdex y actas en un solo lugar.</p>
+  <dl>
+    <dt>Alumno</dt><dd>Consulta su horario, calificaciones, kárdex y avance del plan, y actualiza sus datos de emergencia.</dd>
+    <dt>Profesor</dt><dd>Pasa lista, sube calificaciones (también pegadas desde Excel), cierra actas y publica avisos.</dd>
+    <dt>Control escolar</dt><dd>Revisa el estado de sus unidades, resuelve correcciones de calificación y ajusta las reglas académicas.</dd>
+  </dl>
+  <p class="nota-info">No es un sistema oficial. Todos los datos que ves son ficticios.</p>
+</dialog>
+<dialog class="hoja-info" id="la-idea" aria-labelledby="la-idea-titulo">
+  <form method="dialog"><button class="cerrar" aria-label="Cerrar">×</button></form>
+  <h2 id="la-idea-titulo">La idea detrás</h2>
+  <p>Que la vida escolar no dependa de correos sueltos ni de preguntar en ventanilla, y que cada persona vea con claridad en qué va.</p>
+  <dl>
+    <dt>Claro para el alumno</dt><dd>El promedio y el avance se calculan una sola vez, así coinciden en todas las pantallas.</dd>
+    <dt>Sencillo para el profesor</dt><dd>Cada quien conserva su forma de calificar; al sistema solo llega el resultado.</dd>
+    <dt>Confiable</dt><dd>Cada persona ve solo lo que le toca y las correcciones quedan registradas.</dd>
+    <dt>Lo que sigue</dt><dd>Reinscripción, movimientos escolares, documentos en PDF y administración de grupos.</dd>
+  </dl>
+  <p class="nota-info">Algunas reglas de evaluación están por confirmar con la universidad.</p>
+</dialog>
 <script src="{% static 'js/login.js' %}"></script>
 {% endblock %}
