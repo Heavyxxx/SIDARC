@@ -1,0 +1,50 @@
+from django.conf import settings
+from django.db import models
+
+
+class MovimientoEscolar(models.Model):
+    class Tipo(models.TextChoices):
+        CARRERA = "cambio_carrera", "Cambio de carrera"
+        MODALIDAD = "cambio_modalidad", "Cambio de modalidad"
+        TURNO = "cambio_turno", "Cambio de turno"
+        GRUPO = "cambio_grupo", "Cambio de grupo"
+        UNIDAD = "cambio_unidad", "Cambio de unidad académica"
+        RECURSAMIENTO_TOTAL = "recursamiento_total", "Recursamiento total"
+        RECURSAMIENTO_PARCIAL = "recursamiento_parcial", "Recursamiento parcial"
+        BAJA_TEMPORAL = "baja_temporal", "Baja temporal"
+        REINCORPORACION = "reincorporacion", "Reincorporación"
+        BAJA_DEFINITIVA = "baja_definitiva", "Baja definitiva"
+
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "En revisión"
+        APROBADO = "aprobado", "Aprobado"
+        RECHAZADO = "rechazado", "Rechazado"
+
+    alumno = models.ForeignKey("cuentas.Alumno", on_delete=models.CASCADE, related_name="movimientos")
+    periodo = models.ForeignKey("oferta.Periodo", on_delete=models.PROTECT)
+    tipo = models.CharField(max_length=30, choices=Tipo.choices)
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE)
+    motivo = models.TextField()
+    solicitado = models.DateField()
+
+
+class Documento(models.Model):
+    alumno = models.ForeignKey("cuentas.Alumno", on_delete=models.CASCADE, related_name="documentos")
+    tipo = models.CharField(max_length=60)
+    folio = models.CharField(max_length=30, unique=True)
+    emitido = models.DateTimeField(auto_now_add=True)
+
+
+class Aviso(models.Model):
+    """Sin destino = para toda la unidad o universidad, según `unidad` y `rol`."""
+
+    autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    titulo = models.CharField(max_length=120)
+    cuerpo = models.TextField()
+    publicado = models.DateField()
+    rol = models.CharField(max_length=10, blank=True)
+    unidad = models.ForeignKey("institucion.UnidadAcademica", null=True, blank=True, on_delete=models.CASCADE)
+    grupo = models.ForeignKey("oferta.Grupo", null=True, blank=True, on_delete=models.CASCADE)
+
+    class Meta:
+        ordering = ["-publicado"]
