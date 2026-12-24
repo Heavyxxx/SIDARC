@@ -214,3 +214,33 @@ body.pagina-acceso { --vino: #4f001b; --crema: #fbf3ea; --oro: #d9b67f; --suave:
 .entrada.viva:focus-within .hilo rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .75s cubic-bezier(.4,0,.2,1), opacity .1s; }
 /* El foco lo marca el campo completo, no un segundo recuadro sobre el texto. */
 .pagina-acceso .entrada input:focus-visible { outline: none; }
+
+/* ---------- entrada correcta: los datos se encienden y se abre la bienvenida ---------- */
+.entrada.encendido { box-shadow: 0 0 0 2px var(--oro), 0 0 26px 4px rgb(217 182 127 / .55); background: #fff8ea; }
+.entrada.encendido .signo { stroke: #4f001b; transform: scale(1.14); }
+.entrada.encendido .bien path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .45s ease; }
+.entrada.encendido button { visibility: hidden; position: absolute; }
+.entrada:has(#password) .bien { display: none; }
+.entrada.encendido:has(#password) .bien { display: block; }
+.entrada.encendido:has(#password) .bien path { animation: trazar .45s ease both; }
+@keyframes trazar { from { stroke-dashoffset: 1; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.entrar.lista, .entrar.lista:disabled { opacity: 1; box-shadow: 0 0 30px 4px rgb(217 182 127 / .5); }
+.entrar.lista::before { display: none; }
+
+.bienvenida { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: var(--vino); text-align: center; cursor: pointer; outline: none; animation: abrir .7s cubic-bezier(.6,0,.2,1) both; }
+.bienvenida[hidden] { display: none; }
+.bienvenida::before, .bienvenida::after { content: ""; position: absolute; left: 0; right: 0; height: 34px; background: url(../img/greca.svg) center / auto 30px repeat-x; animation: coser 1.4s .35s cubic-bezier(.4,0,.2,1) both; }
+.bienvenida::before { top: 0; }
+.bienvenida::after { bottom: 0; }
+.bienvenida img { width: auto; height: 7.5rem; animation: aparecer .7s .4s ease both; }
+.bienvenida .saludo { margin: 1.6rem 0 .3rem; font: 500 clamp(1.5rem, 5vw, 2.2rem)/1.25 "Lora", Georgia, serif; animation: aparecer .7s .58s ease both; }
+.bienvenida .preparando { margin: 0; color: var(--suave); font-size: .95rem; animation: aparecer .7s .72s ease both; }
+.bienvenida .avance { width: min(15rem, 60vw); height: 2px; margin-top: 1.8rem; background: rgb(217 182 127 / .25); position: relative; overflow: hidden; animation: aparecer .5s .72s ease both; }
+.bienvenida .avance::after { content: ""; position: absolute; inset: 0; background: var(--oro); transform-origin: left; animation: llenar .95s .72s cubic-bezier(.5,0,.3,1) both; }
+@keyframes abrir { from { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); } to { clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%)); } }
+@keyframes coser { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+@keyframes llenar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida, .bienvenida *, .bienvenida::before, .bienvenida::after, .bienvenida .avance::after, .entrada .bien path { animation: none !important; }
+}

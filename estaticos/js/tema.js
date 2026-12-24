@@ -5,6 +5,13 @@
   try { guardado = localStorage.getItem("sidarc-tema"); } catch (e) {}
   var oscuro = window.matchMedia("(prefers-color-scheme: dark)").matches;
   raiz.dataset.tema = guardado || (oscuro ? "oscuro" : "claro");
+  // Recién salido del acceso: la página se descubre desde el guinda, sin corte.
+  try {
+    if (sessionStorage.getItem("sidarc-llegando") && location.pathname !== "/entrar/") {
+      sessionStorage.removeItem("sidarc-llegando");
+      raiz.classList.add("llegando");
+    }
+  } catch (e) {}
 
   function rotular() {
     var texto = raiz.dataset.tema === "oscuro" ? "Modo claro" : "Modo oscuro";

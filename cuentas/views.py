@@ -2,8 +2,9 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
@@ -20,6 +21,19 @@ def _inicio_de(usuario):
     if usuario.rol in Usuario.Rol.values and hasattr(usuario, usuario.rol):
         return f"{usuario.rol}:inicio"
     return None
+
+
+def _con_animacion(request):
+    """La pantalla de acceso pide JSON para saludar antes de cambiar de página."""
+    return request.headers.get("X-Requested-With") == "sidarc-entrada"
+
+
+def _bienvenida(request, usuario):
+    destino = _inicio_de(usuario)
+    if not _con_animacion(request):
+        return redirect(destino)
+    nombre = usuario.first_name.split()[0] if usuario.first_name else ""
+    return JsonResponse({"destino": reverse(destino), "nombre": nombre, "rol": usuario.rol})
 
 
 def raiz(request):
@@ -50,10 +64,12 @@ def entrar(request):
             if usuario and _inicio_de(usuario):
                 intento.delete()
                 login(request, usuario)
-                return redirect(_inicio_de(usuario))
+                return _bienvenida(request, usuario)
             intento.fallos += 1
             intento.save()
             error = ERROR_ACCESO
+    if error and _con_animacion(request):
+        return JsonResponse({"error": error})
     return render(request, "cuentas/entrar.html", {"error": error, "correo": correo, "acceso_demo": settings.ACCESO_DEMO})
 
 
@@ -67,7 +83,7 @@ def entrar_demo(request):
     if not usuario or not _inicio_de(usuario):
         raise Http404
     login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
-    return redirect(_inicio_de(usuario))
+    return _bienvenida(request, usuario)
 
 
 @require_POST

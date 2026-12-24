@@ -172,3 +172,26 @@ class PermisosTests(Base):
         r = self.client.post("/escolar/parametros/", {**datos, "minima_aprobatoria": "7"})
         self.assertRedirects(r, "/escolar/parametros/")
         self.assertEqual(Bitacora.objects.get().valor_nuevo, "7.00")
+
+
+class EntradaAnimadaTests(Base):
+    CABECERA = {"X-Requested-With": "sidarc-entrada"}
+
+    def pedir(self, correo, clave):
+        return self.client.post("/entrar/", {"correo": correo, "password": clave}, headers=self.CABECERA)
+
+    def test_datos_correctos_devuelven_destino_y_abren_sesion(self):
+        r = self.pedir("docente-uno@example.com", CLAVE)
+        self.assertEqual(r.json(), {"destino": "/docente/", "nombre": "Docenteuno", "rol": "docente"})
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_datos_incorrectos_no_abren_sesion(self):
+        r = self.pedir("docente-uno@example.com", "mala")
+        self.assertEqual(r.json(), {"error": "Correo o contraseña incorrectos."})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_el_bloqueo_tambien_aplica(self):
+        for _ in range(settings.INTENTOS_MAXIMOS):
+            self.pedir("docente-uno@example.com", "mala")
+        self.assertIn("Demasiados intentos", self.pedir("docente-uno@example.com", CLAVE).json()["error"])
+        self.assertNotIn("_auth_user_id", self.client.session)

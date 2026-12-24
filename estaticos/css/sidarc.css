@@ -246,3 +246,8 @@ progress::-moz-progress-bar { background: var(--boton); }
   .cifras { grid-template-columns: 1fr 1fr; }
   .cifras > div:nth-child(odd) { border-left: 0; padding-left: 0; }
 }
+
+/* llegada desde el acceso */
+.llegando::after { content: ""; position: fixed; inset: 0; z-index: 99; background: #4f001b; pointer-events: none; animation: descubrir .7s .1s ease forwards; }
+@keyframes descubrir { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .llegando::after { display: none; } }
