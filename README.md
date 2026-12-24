@@ -36,15 +36,41 @@ Contraseña de las tres: `Sidarc-Demo-2027` (o la de `DEMO_PASSWORD` en `.env`).
 | Docente | `docente@example.com` | Grupos en Gustavo A. Madero |
 | Control escolar | `escolar@example.com` | Gustavo A. Madero y Licenciaturas a Distancia; puede editar parámetros |
 
-En el login hay **entrada rápida** sin contraseña a las tres. Solo existe con `DEBUG=1` y se quita con `ACCESO_DEMO=0` en `.env`.
+En el login hay **entrada rápida** sin contraseña a las tres. Se controla con `ACCESO_DEMO`: en tu equipo viene activa; publicado, solo si vale `1`. Con `0` se quitan la entrada rápida y los botones para rellenar o reiniciar calificaciones.
 
 Las demás cuentas sintéticas no tienen contraseña utilizable.
 
 ## Qué se puede hacer
 
-- **Alumno:** inicio, horario semanal, calificaciones del semestre, kárdex, mapa del plan y perfil con datos de emergencia.
-- **Docente:** grupos, lista (descargable para Excel), asistencia, captura y cierre de actas, solicitud de correcciones, horario y avisos.
-- **Control escolar:** resumen de sus unidades, resolución de correcciones y parámetros académicos.
+- **Alumno:** inicio, horario, calificaciones del semestre, kárdex, mapa del plan, documentos en PDF y perfil con datos de emergencia.
+- **Docente:** grupos, listas, asistencia, captura y cierre de actas, actas en PDF, seguimiento, correcciones, horario, calendario, avisos y perfil.
+- **Control escolar:** alumnos y expedientes, docentes, grupos y cupos, solicitudes, correcciones, calendario, avisos, reportes, bitácora y parámetros.
+
+## Publicarlo en internet (GitHub y Render)
+
+El proyecto ya trae lo necesario: `render.yaml`, `build.sh`, `.python-version`, gunicorn y WhiteNoise.
+
+**1. Subirlo a GitHub.** Crea en GitHub un repositorio vacío (sin README ni .gitignore) y ejecuta, con tu usuario:
+
+```powershell
+git remote add origin https://github.com/TU-USUARIO/sidarc.git
+git push -u origin main
+```
+
+Usa `git push`, no arrastres la carpeta a la página de GitHub: así se subiría tu `.env`.
+
+**2. Crear el sitio en Render.** Entra a <https://dashboard.render.com>, elige **New > Blueprint** (no "Web Service"), conecta el repositorio y confirma. Render lee `render.yaml`, genera la clave secreta y construye todo. No hay que escribir variables.
+
+Cuando termine, la dirección `https://….onrender.com` se abre desde cualquier celular o computadora.
+
+Si prefieres crearlo como **Web Service** a mano: lenguaje Python 3, Build Command `bash build.sh`, Start Command `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`, y las variables que aparecen en `render.yaml` (en `SECRET_KEY` usa **Generate**).
+
+### Lo que hay que saber del plan gratis
+
+- Tras 15 minutos sin visitas se apaga; la siguiente tarda alrededor de un minuto. Antes de presentar, ábrelo unos minutos antes.
+- Al apagarse, reiniciarse o volver a publicar, **los datos regresan a como se construyeron**: lo que capturaste en línea se borra. Para una demo conviene; para uso real haría falta una base PostgreSQL.
+- Con `ACCESO_DEMO=1`, quien tenga el enlace puede entrar con cualquier rol, también control escolar. Todos los datos son ficticios. Para cerrarlo, pon `0` en Render > Environment y cambia `DEMO_PASSWORD`, porque la de este archivo es pública (surte efecto al volver a construir).
+- Para publicar un cambio: `git push`. Render reconstruye solo.
 
 ## Guion rápido para la demo
 
@@ -88,4 +114,4 @@ La base queda en `%LOCALAPPDATA%\SIDARC\db.sqlite3` cuando el proyecto está en 
 - En híbrida el docente captura la final, o su evaluación (70%) y el problema prototípico (30%); a distancia son tres módulos.
 - Menos de 80% de asistencia registrada impide acreditar (se puede desactivar en Parámetros). Ver `docs/INVESTIGACION_UNRC.md`, sección 11.
 - Lo POR CONFIRMAR de evaluación se edita en Control escolar > Parámetros.
-- No usa Patria: los títulos van en Noto Serif.
+- No usa Patria: los títulos van en Lora y el texto en Inter.
