@@ -3,7 +3,7 @@
 {% block contenido %}
 {% include "docente/cabecera_grupo.html" %}
 <p class="botones"><a class="boton secundario" href="{% url 'docente:lista_csv' grupo.pk %}" data-bajar data-documento="Lista del grupo {{ grupo.clave }}" data-tipo="Excel"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Lista para Excel</a></p>
-<table class="tabla">
+<table class="tabla lista-grupo">
   <thead><tr><th>Alumno</th><th>Matrícula</th><th>Correo</th><th class="num">Asistencia</th></tr></thead>
   <tbody>{% for f in filas %}<tr>
     <td data-titulo="Alumno">{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}</td>

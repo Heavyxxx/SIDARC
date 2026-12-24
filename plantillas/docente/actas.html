@@ -7,7 +7,7 @@
   <button type="submit" class="boton secundario">Ver</button>
 </form>{% endif %}
 <section class="seccion"><h2>{{ periodo|default:"Sin grupos" }}</h2>
-{% if grupos %}<table class="tabla">
+{% if grupos %}<table class="tabla lista-actas">
   <thead><tr><th>Grupo</th><th>Materia</th><th class="num">Alumnos</th><th class="num">Capturadas</th><th class="num">Acreditan</th><th>Acta</th><th>Abrir</th></tr></thead>
   <tbody>{% for g in grupos %}<tr>
     <td data-titulo="Grupo">{{ g.clave }}</td>

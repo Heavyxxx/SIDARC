@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block clase %}rol-{{ user.rol }} interfaz{% endblock %}
-{% block cabeza %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script><script src="{% static 'js/listas.js' %}" defer></script>{% endblock %}
 {% block cuerpo %}
 <a class="saltar" href="#principal">Saltar al contenido</a>
 {% include "componentes/menu_desplegable.html" %}

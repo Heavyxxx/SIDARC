@@ -765,3 +765,133 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
 }
 /* en ventanas angostas de computadora el nombre no alcanza sin tocar el logotipo */
 @media (min-width: 901px) and (max-width: 1100px) { .identidad > span:first-child { display: none; } }
+
+/* ==========================================================================
+   Listas desplegables propias
+   ========================================================================== */
+.lista-propia { position: relative; display: inline-block; max-width: 100%; min-width: 0; vertical-align: middle; }
+.campo > .lista-propia { justify-self: start; }
+.lista-boton { display: flex; align-items: center; justify-content: space-between; gap: .9rem; width: 100%; min-width: 11rem; min-height: 2.35rem; padding: .25rem .3rem .25rem .85rem; border: 1px solid var(--campo); border-radius: 99px; background: var(--superficie); color: var(--texto); font: 500 .84rem "Inter", sans-serif; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .25s; }
+.campo .lista-boton { min-width: 13rem; }
+.lista-boton > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* la flecha va en su propio círculo: se ve que hay algo que desplegar */
+.lista-boton > i { position: relative; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--boton); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.lista-boton > i::after { content: ""; position: absolute; top: 50%; left: 50%; width: .36rem; height: .36rem; border: solid var(--sobre-boton); border-width: 0 1.5px 1.5px 0; transform: translate(-50%, -70%) rotate(45deg); }
+.lista-boton:hover, .lista-boton[aria-expanded="true"] { border-color: var(--acento); box-shadow: 0 6px 16px -10px rgb(79 0 27 / .6); }
+.lista-boton[aria-expanded="true"] > i { transform: rotate(180deg); }
+.lista-boton:disabled { opacity: .55; cursor: default; box-shadow: none; }
+.lista-boton:disabled > i { background: var(--borde-campo); }
+
+.lista-panel { position: fixed; z-index: 60; margin: 0; padding: .3rem; list-style: none; overflow-y: auto; overscroll-behavior: contain; max-width: min(24rem, calc(100vw - 16px)); border: 1px solid var(--raya); border-radius: 14px; background: color-mix(in srgb, var(--superficie) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -14px rgb(30 0 10 / .45); color: var(--texto); scrollbar-width: thin; outline: none; opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.9,.3,1.1); }
+.lista-panel.hacia-arriba { transform: translateY(6px) scale(.98); transform-origin: bottom; }
+.lista-panel.a-la-vista { opacity: 1; transform: none; }
+.lista-panel li { position: relative; padding: .5rem 2rem .5rem .75rem; border-radius: 9px; font: 500 .84rem/1.35 "Inter", sans-serif; cursor: pointer; }
+.lista-panel li.activa { background: var(--suave); }
+.lista-panel li[aria-selected="true"] { color: var(--acento); font-weight: 600; }
+.lista-panel li[aria-selected="true"]::after { content: ""; position: absolute; right: .8rem; top: calc(50% - .22rem); width: .44rem; height: .44rem; background: var(--oro); transform: rotate(45deg); }
+
+/* ==========================================================================
+   Celular compacto: cada renglón se ocupa y ninguna caja crece de más
+   ========================================================================== */
+@media (max-width: 720px) {
+  .interfaz .contenido main { padding: .75rem .6rem 1.6rem; }
+  .interfaz main section, .interfaz main .encabezado, .interfaz main > form { padding: .75rem .85rem; }
+  .interfaz main .encabezado, .interfaz .portada { padding-left: 1.35rem; }
+  .interfaz main > .encabezado, .interfaz main > section, .interfaz main > .cifras, .interfaz main > form, .interfaz main > .pestanas, .interfaz main .alerta, .pliego section { margin-bottom: .6rem; }
+  .pliego, .interfaz .columnas, .interfaz .columnas > div { gap: .6rem; }
+  .interfaz .encabezado { gap: .5rem; }
+  .interfaz .encabezado h1 { font-size: 1.2rem; }
+  .interfaz .encabezado .tenue { font-size: .74rem; }
+  .interfaz main .alerta { padding: .6rem .8rem; font-size: .76rem; line-height: 1.45; }
+  .interfaz .lista-propia { flex: 1 1 10rem; }
+  .interfaz .campo > .lista-propia { justify-self: stretch; }
+  .interfaz .campo .lista-boton { min-width: 0; }
+  .lista-boton { min-width: 0; }
+
+  /* capturar: etiqueta arriba, lista y botón en el mismo renglón */
+  .interfaz main > form.botones { row-gap: .45rem; }
+  .interfaz main > form.botones > label { flex: 1 1 100%; font-size: .76rem; }
+  .interfaz main > form.botones .tenue { font-size: .72rem; }
+
+  .interfaz main > .pestanas { padding: .2rem; }
+
+  /* fichas: título en un renglón y los datos seguidos, cada uno con su ancho */
+  .interfaz .tabla tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .4rem 1.1rem; padding: .6rem 0; }
+  .interfaz main > .tabla tr { padding-inline: .85rem; }
+  .interfaz .tabla td, .interfaz main > .tabla td { flex: 0 1 auto; padding: 0; }
+  .interfaz .tabla td::before { font-size: .62rem; line-height: 1.2; }
+  .interfaz .tabla td:first-child, .interfaz .tabla td[data-titulo="Alumno"], .interfaz .tabla td[data-titulo="Materia"], .interfaz .tabla td[data-titulo="Qué"] { flex: 1 1 100%; }
+  .interfaz .tabla td[data-titulo="Alumno"] br { display: none; }
+  .interfaz .tabla td[data-titulo="Alumno"] .tenue { margin-left: .4rem; font-weight: 400; font-size: .72rem; }
+  .interfaz .tabla td[data-titulo="Abrir"] { margin-left: auto; }
+  .interfaz .tabla td[data-titulo="Abrir"]::before { content: none; }
+
+  /* captura: todas las casillas de una persona en una sola fila */
+  .interfaz [data-captura] .tabla tr { flex-wrap: wrap; column-gap: .5rem; }
+  .interfaz [data-captura] .tabla td:not(:first-child) { flex: 1 1 0; text-align: center; }
+  .interfaz [data-captura] .tabla td[data-titulo="Asistencia"], .interfaz [data-captura] .tabla td[data-titulo="Final"], .interfaz [data-captura] .tabla td[data-titulo="NP"] { flex: 0 0 2.5rem; }
+  .interfaz [data-captura] .tabla td::before { text-align: center; }
+  .interfaz [data-captura] .tabla td[data-titulo="Asistencia"], .interfaz [data-captura] .tabla td[data-titulo="Final"] { line-height: 2.2rem; }
+  .interfaz [data-captura] .tabla td[data-titulo="Asistencia"]::before, .interfaz [data-captura] .tabla td[data-titulo="Final"]::before { line-height: 1.2; }
+  .interfaz [data-captura] .tabla td[data-titulo="NP"] input { margin: .5rem 0 .45rem; }
+  .interfaz [data-captura] .tabla input.nota { width: 100%; max-width: 5.5rem; min-height: 2.2rem; padding-inline: .3rem; text-align: center; }
+
+  /* pasar lista: nombre a la izquierda, casilla a la derecha */
+  .interfaz .tabla.pasa-lista tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .8rem; padding-block: .45rem; }
+  .interfaz .tabla.pasa-lista td { grid-column: 1; order: 0; margin: 0; }
+  .interfaz .tabla.pasa-lista td::before { content: none; }
+  .interfaz .tabla.pasa-lista td[data-titulo="Matrícula"] { font-size: .72rem; }
+  .interfaz .tabla.pasa-lista td[data-titulo="Presente"] { grid-column: 2; grid-row: 1 / span 2; }
+
+  /* lista del grupo: dos renglones por persona */
+  .interfaz .tabla.lista-grupo tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .8rem; padding-block: .5rem; }
+  .interfaz .tabla.lista-grupo td { order: 0; margin: 0; }
+  .interfaz .tabla.lista-grupo td::before { content: none; }
+  .interfaz .tabla.lista-grupo td[data-titulo="Alumno"] { grid-area: 1 / 1; }
+  .interfaz .tabla.lista-grupo td[data-titulo="Asistencia"] { grid-area: 1 / 2; text-align: right; }
+  .interfaz .tabla.lista-grupo td[data-titulo="Matrícula"] { grid-area: 2 / 1; font-size: .72rem; color: var(--tenue); }
+  .interfaz .tabla.lista-grupo td[data-titulo="Correo"] { grid-area: 2 / 2; font-size: .72rem; text-align: right; }
+
+  /* los conteos caben en una sola fila */
+  .interfaz main > .cifras, .interfaz .seccion .cifras { display: flex; }
+  .interfaz .cifras > div, .interfaz .cifras > div:first-child { flex: 1 1 0; min-width: 0; padding: .55rem .4rem; border: 0; border-left: 1px solid var(--raya); text-align: center; }
+  .interfaz .cifras > div:first-child { border-left: 0; }
+  .interfaz .cifras strong { font-size: 1.15rem; }
+  .interfaz .cifras span { display: block; font-size: .62rem; line-height: 1.25; }
+
+  .interfaz .ficha-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .9rem; }
+  .interfaz main > .registro { padding: .1rem .85rem; }
+  .interfaz .registro > li { padding-block: .6rem; }
+  .interfaz .registro .botones { gap: .5rem; }
+  .interfaz .registro .botones .marca-estado { flex: 1 1 auto; }
+  .interfaz .registro .botones .boton { flex: 0 0 auto; }
+}
+@media (max-width: 720px) {
+  .interfaz [data-captura] .tabla td[data-titulo="Asistencia"] { flex-basis: 3.3rem; }
+  .interfaz .tabla.pasa-lista tr { grid-template-rows: auto auto; row-gap: 0; }
+  .interfaz .tabla.pasa-lista td { min-height: 0; padding: 0; border: 0; line-height: 1.35; }
+  .interfaz .tabla.pasa-lista td label { display: block; margin: 0; min-height: 0; }
+  .interfaz .tabla.pasa-lista td[data-titulo="Presente"] { align-self: center; line-height: 1; }
+  .interfaz .ficha-datos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .interfaz .ficha-datos dd { font-size: .82rem; }
+  .interfaz .tabla td:first-child:has(+ td[data-titulo="Materia"]) { margin-bottom: -.3rem; font-size: .72rem; color: var(--tenue); }
+  .interfaz main > .filtros:not(:has(.campo ~ .campo)) { display: flex; flex-wrap: wrap; align-items: flex-end; }
+  .interfaz main > .filtros:not(:has(.campo ~ .campo)) .campo { flex: 1 1 9rem; }
+  .interfaz main > .filtros:not(:has(.campo ~ .campo)) > .boton { flex: 0 0 auto; width: auto; }
+}
+@media (max-width: 720px) {
+  /* actas: clave y estado arriba, materia, y las cifras junto a los botones */
+  .interfaz .tabla.lista-actas tr { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: end; gap: .2rem .8rem; }
+  .interfaz .tabla.lista-actas td { margin: 0; text-align: left; }
+  .interfaz .tabla.lista-actas td[data-titulo="Grupo"] { grid-area: 1 / 1 / 2 / 4; font-size: .7rem; color: var(--tenue); }
+  .interfaz .tabla.lista-actas td[data-titulo="Acta"] { grid-area: 1 / 4; justify-self: end; font-size: .74rem; }
+  .interfaz .tabla.lista-actas td[data-titulo="Acta"]::before { content: none; }
+  .interfaz .tabla.lista-actas td[data-titulo="Materia"] { grid-area: 2 / 1 / 3 / -1; margin-bottom: .15rem; }
+  .interfaz .tabla.lista-actas td[data-titulo="Alumnos"] { grid-area: 3 / 1; }
+  .interfaz .tabla.lista-actas td[data-titulo="Capturadas"] { grid-area: 3 / 2; }
+  .interfaz .tabla.lista-actas td[data-titulo="Acreditan"] { grid-area: 3 / 3; }
+  .interfaz .tabla.lista-actas td[data-titulo="Abrir"] { grid-area: 3 / 4; justify-self: end; margin: 0; }
+}
+@media (max-width: 720px) {
+  .interfaz .tabla td[data-titulo="Cupo"] input { width: 4.2rem; min-height: 2.1rem; padding-block: .25rem; }
+}

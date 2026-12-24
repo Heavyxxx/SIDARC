@@ -12,7 +12,7 @@
 <form method="post" data-cargando="Guardando…">
   {% csrf_token %}<input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
   {% if grupo.acta == "abierta" %}<p class="botones"><button type="button" class="boton secundario" data-marcar="todos">Marcar todos</button><button type="button" class="boton secundario" data-marcar="ninguno">Quitar todos</button></p>{% endif %}
-  <table class="tabla">
+  <table class="tabla pasa-lista">
     <thead><tr><th>Alumno</th><th>Matrícula</th><th class="num">Presente</th></tr></thead>
     <tbody>{% for f in filas %}<tr>
       <td data-titulo="Alumno"><label for="p{{ f.inscripcion.pk }}">{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}</label></td>
