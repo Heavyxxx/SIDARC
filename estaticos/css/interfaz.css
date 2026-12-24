@@ -231,7 +231,7 @@ html:not(.js) .lado { position: static; width: auto; transform: none; visibility
 }
 
 /* entrada escalonada, una sola vez */
-.interfaz main > * { animation: subir .55s cubic-bezier(.2,.7,.2,1) both; }
+.interfaz main > * { animation: subir .55s cubic-bezier(.2,.7,.2,1) backwards; }
 .interfaz main > :nth-child(2) { animation-delay: .08s; }
 .interfaz main > :nth-child(3) { animation-delay: .16s; }
 .interfaz main > :nth-child(n+4) { animation-delay: .22s; }
@@ -300,3 +300,74 @@ html:not(.js) .lado { position: static; width: auto; transform: none; visibility
 .firma .solo-oscuro, [data-tema="oscuro"] .firma .solo-claro { display: none; }
 [data-tema="oscuro"] .firma .solo-oscuro { display: block; }
 @media (max-width: 900px) { .lado { padding-left: 0; } .lado::before { display: none; } }
+
+/* ==========================================================================
+   El plantel de fondo y el contenido en cristal
+   ========================================================================== */
+body.interfaz { --cristal: rgb(255 250 243 / .76); --cristal-borde: rgb(255 255 255 / .7); --filo: var(--vino); --sombra: 0 14px 36px rgb(42 7 17 / .18); --tenue: #573b42; --linea: rgb(79 0 27 / .16); background: #2b3a55; }
+[data-tema="oscuro"] body.interfaz { --cristal: rgb(17 5 11 / .72); --cristal-borde: rgb(217 182 127 / .26); --filo: var(--oro); --sombra: 0 14px 40px rgb(0 0 0 / .5), 0 0 24px rgb(217 182 127 / .07); --tenue: #cdb8ba; --linea: rgb(217 182 127 / .18); background: #070a18; }
+body.interfaz::before, body.interfaz::after { content: ""; position: fixed; inset: 0; z-index: -1; background: url(../img/fondos/pc-dia.jpg) center / cover no-repeat; pointer-events: none; }
+body.interfaz::after { background-image: url(../img/fondos/pc-noche.jpg); opacity: 0; transition: opacity .9s ease; }
+[data-tema="oscuro"] body.interfaz::after { opacity: 1; }
+
+.interfaz .portada, .interfaz main section, .interfaz main .encabezado, .interfaz main > .cifras, .interfaz main > .tabla, .interfaz main > .semana {
+  background: var(--cristal); border: 1px solid var(--cristal-borde); border-radius: 18px; box-shadow: var(--sombra);
+  backdrop-filter: blur(9px) saturate(1.25); -webkit-backdrop-filter: blur(9px) saturate(1.25); }
+.interfaz main section, .interfaz main .encabezado { padding: 1.3rem 1.5rem; }
+.interfaz main section, .interfaz .portada, .interfaz main .encabezado { border-top: 3px solid var(--filo); }
+
+.interfaz .contenido main { max-width: 70rem; }
+.portada { width: fit-content; max-width: 40rem; margin-bottom: 1.2rem; padding: 1.6rem 1.9rem 1.5rem; }
+.portada h1 { font-size: clamp(2.1rem, 1.4rem + 2.4vw, 3.2rem); }
+.interfaz main .dia { background: rgb(79 0 27 / .82); border-color: rgb(217 182 127 / .4); border-top-color: var(--oro); }
+.pliego { gap: 1.2rem; margin-top: 1.2rem; }
+.pliego section { margin-bottom: 1.2rem; }
+.interfaz main > .pliego { margin-top: 0; }
+.interfaz main > .dia + .pliego { margin-top: 1.2rem; }
+
+.interfaz main .encabezado { margin-bottom: 1.2rem; }
+.interfaz .encabezado h1 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem); }
+.interfaz main > .seccion, .interfaz main > section { margin-bottom: 1.2rem; }
+.interfaz main > .cifras { margin-bottom: 1.2rem; }
+.interfaz .cifras > div, .interfaz .cifras > div:first-child { padding: 1rem 1.4rem; }
+.interfaz main > .tabla { border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.interfaz main > .tabla th, .interfaz main > .tabla td { padding-left: 1.1rem; padding-right: 1.1rem; }
+.interfaz .tabla tbody tr:hover, .interfaz .materias li:hover, .interfaz .carpeta a:hover { background: rgb(217 182 127 / .18); }
+.interfaz main > .semana { border-spacing: 6px; }
+.interfaz .columnas > div { gap: 1.2rem; }
+.interfaz .columnas { gap: 1.2rem; }
+.interfaz .mapa { gap: 1rem; }
+.interfaz main .mapa > section { padding: 1rem; }
+.interfaz .uca { background-color: var(--superficie); }
+.interfaz .uca.lograda { background: var(--exito-fondo); }
+.interfaz .uca.curso { background: var(--info-fondo); }
+.interfaz .uca.debe { background: var(--error-fondo); }
+.interfaz .vacio { border: 0; }
+/* textos sueltos: nunca directamente sobre la foto */
+.interfaz main > p, .interfaz main > progress, .interfaz .aviso-vivo { width: fit-content; max-width: 100%; padding: .5rem 1rem; border-radius: 99px; background: var(--cristal); backdrop-filter: blur(9px); }
+.interfaz main > progress { width: 100%; height: 1.5rem; }
+.interfaz main > .aviso-vivo { margin: 0 0 1rem; }
+.interfaz main > .aviso-vivo:empty { display: none; }
+.interfaz .pie { width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto 1rem; padding: .4rem 1.1rem; border-radius: 99px; background: var(--cristal); color: var(--texto); }
+
+.barra { background: var(--cristal); border-bottom-color: var(--cristal-borde); }
+.lado { background: rgb(79 0 27 / .93); backdrop-filter: blur(12px); }
+
+.derecha { justify-self: end; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.cielo { position: relative; flex: none; width: 2.7rem; height: 2.7rem; overflow: hidden; border: 1px solid var(--linea); border-radius: 50%; background: var(--superficie); color: #8a5a00; cursor: pointer; transition: transform .25s, box-shadow .3s; }
+.cielo:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(217 182 127 / .5); }
+.cielo svg { position: absolute; top: 50%; left: 50%; margin: -.6rem 0 0 -.6rem; transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.cielo .luna, [data-tema="oscuro"] .cielo .sol { opacity: 0; transform: translateY(1.6rem) rotate(-60deg); }
+[data-tema="oscuro"] .cielo { color: var(--oro); }
+[data-tema="oscuro"] .cielo .luna { opacity: 1; transform: none; }
+
+@media (max-width: 1150px) { .pliego { gap: 0; } }
+@media (max-width: 900px) {
+  .derecha { grid-column: 3; gap: .5rem; }
+  .cielo { width: 2.4rem; height: 2.4rem; }
+  .firma span { display: none; }
+  .portada { width: auto; padding: 1.3rem 1.2rem; }
+  .interfaz main section, .interfaz main .encabezado { padding: 1.1rem 1rem; }
+  .lado { background: var(--vino); }
+}
+@media print { body.interfaz::before, body.interfaz::after { display: none; } .interfaz main * { background: none !important; box-shadow: none !important; } }

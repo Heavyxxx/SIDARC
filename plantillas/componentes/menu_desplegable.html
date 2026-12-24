@@ -25,10 +25,15 @@
     <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
     <span>SIDARC</span>
   </a>
+  <div class="derecha">
+  <button type="button" class="cielo" data-cambiar-tema aria-label="Cambiar entre modo de día y de noche">
+    <svg class="icono sol" aria-hidden="true"><use href="#i-sol"/></svg><svg class="icono luna" aria-hidden="true"><use href="#i-luna"/></svg>
+  </button>
   <a class="identidad" href="{% url 'alumno:perfil' %}">
     <span><strong>{{ yo.completo }}</strong><small>{{ yo.carrera }}</small></span>
     <span class="anillo" style="--a: {{ yo.avance }}%" title="{{ yo.avance }}% de tu carrera"><b>{{ yo.iniciales }}</b></span>
   </a>
+  </div>
 </header>
 
 <nav class="muelle" aria-label="Accesos rápidos">
