@@ -1,0 +1,204 @@
+/* SIDARC · interfaz interna. Continúa el acceso: guinda del logo, crema, oro, Lora e Inter.
+   Se activa con la clase .interfaz (por ahora, alumnos). */
+@font-face { font-family: "Lora"; font-weight: 500; font-display: swap; src: url(../fuentes/lora-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(../fuentes/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(../fuentes/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url(../fuentes/inter-latin-700-normal.woff2) format("woff2"); }
+
+body.interfaz {
+  --vino: #4f001b; --crema: #fbf3ea; --oro: #d9b67f;
+  --fondo: #fbf7f1; --superficie: #fff; --hundido: #f1e8dd; --linea: #e8dbcd; --borde-campo: #8d777a;
+  --texto: #2a0711; --tenue: #6f5359; --acento: #4f001b; --boton: #4f001b; --sobre-boton: #fbf3ea;
+  --lomo: #4f001b; --sobre-lomo: #fbf3ea; --m0: #4f001b;
+  --serif: "Lora", Georgia, serif; --lateral: 16rem;
+  font-family: "Inter", system-ui, sans-serif; line-height: 1.55;
+}
+[data-tema="oscuro"] body.interfaz {
+  --fondo: #100508; --superficie: #1a0a10; --hundido: #28121a; --linea: #38202a; --borde-campo: #93797f;
+  --texto: #f6ebe3; --tenue: #bfa7a9; --acento: #e3c493; --boton: #d9b67f; --sobre-boton: #3e0015; --m0: #e3c493;
+}
+.interfaz h1, .interfaz h2, .interfaz h3 { font-family: var(--serif); font-weight: 500; }
+
+/* ---------- menú: un panel guinda que flota, con la cenefa del acceso ---------- */
+.interfaz .lateral { inset: .75rem auto .75rem .75rem; width: calc(var(--lateral) - .75rem); padding-left: 16px; border-radius: 18px; overflow: hidden auto; }
+.interfaz .lateral::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 16px; background: #3e0015 url(../img/cenefa-login.svg) center top / 16px repeat-y; }
+.interfaz .greca { display: none; }
+.interfaz .lateral .marca { padding: 1.5rem 1.1rem .1rem; font: 500 1.25rem var(--serif); letter-spacing: .22em; }
+.interfaz .lateral .marca img { height: 2.6rem; }
+.interfaz .lateral .rol { padding: 0 1.1rem 1.6rem; opacity: .65; font-size: .75rem; }
+.interfaz .lateral nav { position: relative; gap: .15rem; padding: 0 .7rem; }
+.interfaz .lateral nav .enlace { position: relative; z-index: 1; border-radius: 10px; padding: .4rem .8rem; font-size: .9rem; box-shadow: none; transition: color .25s, padding .25s; }
+.interfaz .lateral nav .enlace:hover { padding-left: 1.05rem; background: none; }
+.interfaz .lateral nav .enlace[aria-current="page"] { background: rgb(251 243 234 / .13); font-weight: 600; }
+.interfaz .lateral nav:not(.con-marcador) .enlace:hover { background: rgb(251 243 234 / .08); }
+.marcador { position: absolute; top: 0; left: .7rem; right: .7rem; border-radius: 10px; background: rgb(217 182 127 / .14); box-shadow: inset 2px 0 0 var(--oro); pointer-events: none; transition: transform .38s cubic-bezier(.3,1.3,.5,1), height .25s, opacity .2s; }
+.interfaz .pie-lateral { margin: auto .7rem 0; padding: .8rem 0; border-top-color: rgb(251 243 234 / .16); }
+.interfaz .pie-lateral > p { padding: 0 .8rem; font-weight: 600; opacity: 1; }
+.interfaz .pie-lateral .enlace { min-height: 2.4rem; padding: .3rem .8rem; border-radius: 10px; font-size: .85rem; opacity: .85; }
+.interfaz .pie-lateral .enlace:hover { background: rgb(251 243 234 / .1); opacity: 1; }
+.interfaz .lomo :focus-visible { outline-color: var(--oro); }
+
+.interfaz .contenido main { max-width: 74rem; padding: 2.4rem clamp(1.1rem, 4vw, 3.5rem) 3rem; }
+.interfaz .pie { border: 0; font-size: .75rem; }
+
+/* ---------- portada del inicio ---------- */
+.portada { padding-bottom: 2.2rem; }
+.portada .sobre { margin: 0 0 .7rem; font-size: .85rem; font-weight: 600; color: var(--tenue); }
+.portada .sobre::first-letter { text-transform: uppercase; }
+.portada .sobre::after { content: ""; display: block; width: 3rem; height: 2px; margin-top: .8rem; background: var(--oro); }
+.portada h1 { margin: 0 0 .8rem; font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4.1rem); line-height: 1.04; letter-spacing: -.02em; }
+.portada h1 span { color: var(--acento); }
+.portada .resumen-dia { max-width: 36rem; margin: 0 0 1rem; font: 500 clamp(1.1rem, 1rem + .5vw, 1.4rem)/1.5 var(--serif); }
+.portada .resumen-dia strong { font-weight: 500; background: linear-gradient(transparent 68%, rgb(217 182 127 / .45) 0); }
+.portada .ficha { margin: 0; font-size: .8rem; color: var(--tenue); }
+
+/* ---------- el hilo del día ---------- */
+.dia { padding: 1.6rem 1.8rem 1.8rem; border-radius: 18px; background: var(--vino); color: var(--crema); }
+.dia h2 { margin: 0 0 1.3rem; font-size: 1.15rem; }
+.hilo-dia { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.4rem; margin: 0; padding: 0; list-style: none; }
+.hilo-dia li { position: relative; padding-top: 1.7rem; }
+.hilo-dia li::before { content: ""; position: absolute; top: .38rem; left: 0; right: -1.4rem; border-top: 2px dashed rgb(217 182 127 / .55); transform-origin: left; animation: tender .9s .3s ease both; }
+.hilo-dia li:last-child::before { right: 0; }
+.hilo-dia li::after { content: ""; position: absolute; top: 0; left: 0; width: .8rem; height: .8rem; background: var(--vino); border: 2px solid var(--oro); transform: rotate(45deg); }
+.hilo-dia li.hecha::after { background: var(--oro); }
+.hilo-dia li.ahora::after { background: var(--crema); box-shadow: 0 0 0 6px rgb(217 182 127 / .35); }
+.hilo-dia p { margin: 0; }
+.hilo-dia .hora { font: 500 1.7rem/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.hilo-dia .hora span { font: 400 .8rem "Inter", sans-serif; opacity: .75; }
+.hilo-dia h3 { margin: .4rem 0 .15rem; font: 600 .98rem/1.35 "Inter", sans-serif; }
+.hilo-dia .donde { font-size: .83rem; color: #ebd3cf; }
+.hilo-dia .momento { margin-top: .6rem; font-size: .75rem; font-weight: 600; color: var(--oro); }
+@keyframes tender { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- el pliego: dos columnas desiguales, sin tarjetas ---------- */
+.pliego { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 3.5rem; margin-top: 2.6rem; align-items: start; }
+.pliego section { margin-bottom: 2.6rem; }
+.pliego h2 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .6rem; padding-bottom: .7rem; border-bottom: 1px solid var(--texto); font-size: 1.3rem; }
+.pliego h2 a { font: 600 .8rem "Inter", sans-serif; }
+.cuenta { margin-right: auto; min-width: 1.5rem; padding: 0 .45rem; border-radius: 99px; background: var(--oro); color: #3e0015; font: 700 .75rem/1.5rem "Inter", sans-serif; text-align: center; }
+
+.notas { margin: 0; padding: 0; list-style: none; }
+.notas li { position: relative; padding: .8rem 0 .8rem 1.6rem; border-bottom: 1px solid var(--linea); }
+.notas li::before { content: ""; position: absolute; left: .15rem; top: 1.25rem; width: .5rem; height: .5rem; background: var(--error); transform: rotate(45deg); }
+.al-dia { display: flex; align-items: center; gap: .6rem; padding: .6rem 0; color: var(--exito); font-weight: 600; }
+
+.materias { margin: 0; padding: 0; list-style: none; }
+.materias li { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 1.5rem; align-items: center; padding: 1rem .8rem; margin: 0 -.8rem; border-bottom: 1px solid var(--linea); border-radius: 10px; transition: background .25s; }
+.materias li:hover { background: var(--superficie); }
+.materias h3 { margin: 0; font-size: 1.02rem; line-height: 1.35; }
+.materias p { margin: .15rem 0 0; font-size: .8rem; color: var(--tenue); }
+.materias .sin-dato { text-align: right; }
+.asistencia p { text-align: right; }
+.asistencia strong { font: 500 1.05rem var(--serif); color: var(--texto); }
+/* hilo de asistencia; la puntada vertical marca el mínimo de 80% */
+.medida { position: relative; display: block; height: 4px; border-radius: 4px; background: var(--hundido); }
+.medida i { position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 4px; background: var(--acento); transform-origin: left; animation: tender .9s .35s cubic-bezier(.2,.7,.2,1) both; }
+.medida::after { content: ""; position: absolute; left: 80%; top: -4px; bottom: -4px; width: 2px; background: var(--oro); }
+.riesgo .medida i { background: var(--error); }
+.interfaz .riesgo .asistencia p, .interfaz .riesgo .asistencia strong { color: var(--error); }
+
+.avisos article { padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.avisos h3 { margin: .1rem 0 .3rem; font-size: 1.05rem; }
+.avisos p { margin: 0; }
+.avisos .cuando { font-size: .76rem; font-weight: 600; color: var(--tenue); }
+
+/* ---------- la carrera, bordada ---------- */
+.avance { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1rem 0; }
+.avance p { margin: 0; font-size: .82rem; color: var(--tenue); }
+.avance .grande { font: 500 1.6rem var(--serif); color: var(--acento); }
+.avance .grande strong { font-weight: 500; font-size: 3.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.bordado { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.bordado > div { flex: 1; display: grid; gap: 4px; justify-items: stretch; }
+.bordado b { font: 600 .68rem "Inter", sans-serif; color: var(--tenue); text-align: center; }
+.bordado i, .leyenda span::before { aspect-ratio: 1; max-width: 1.9rem; width: 100%; justify-self: center; border-radius: 3px; border: 1px solid var(--linea); background: var(--superficie); }
+.bordado i { animation: puntada .4s ease both; transition: transform .2s; }
+.bordado i:hover { transform: scale(1.25); }
+.bordado > div:nth-child(2) i { animation-delay: .06s; } .bordado > div:nth-child(3) i { animation-delay: .12s; }
+.bordado > div:nth-child(4) i { animation-delay: .18s; } .bordado > div:nth-child(5) i { animation-delay: .24s; }
+.bordado > div:nth-child(6) i { animation-delay: .3s; } .bordado > div:nth-child(7) i { animation-delay: .36s; }
+.bordado > div:nth-child(8) i { animation-delay: .42s; }
+@keyframes puntada { from { opacity: 0; transform: scale(.4); } }
+/* cada materia acreditada es una puntada en cruz */
+.bordado i.lograda, .leyenda .lograda::before { border-color: var(--vino); background: linear-gradient(45deg, transparent 42%, var(--oro) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--oro) 42% 58%, transparent 58%), var(--vino); }
+.bordado i.curso, .leyenda .curso::before { border: 2px dashed var(--oro); background: var(--superficie); }
+.bordado i.debe, .leyenda .debe::before { border: 2px solid var(--error); background: var(--error-fondo); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 1rem 0; font-size: .75rem; color: var(--tenue); }
+.leyenda span { display: inline-flex; align-items: center; gap: .35rem; }
+.leyenda span::before { content: ""; width: .8rem; height: .8rem; flex: none; }
+.promedio { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .8rem; padding: .8rem 0; border-block: 1px solid var(--linea); }
+.promedio dt { font-size: .85rem; color: var(--tenue); }
+.promedio dd { margin: 0; font: 500 2rem var(--serif); color: var(--acento); }
+.liga { font-size: .85rem; font-weight: 600; }
+
+.fechas { margin: 0; padding: 0; list-style: none; }
+.fechas li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--linea); }
+.fechas p { margin: 0; font-size: .9rem; }
+.fechas .hoja { text-align: center; line-height: 1.1; }
+.fechas .hoja strong { display: block; font: 500 1.7rem var(--serif); color: var(--acento); }
+.fechas .hoja span { font-size: .72rem; color: var(--tenue); }
+.fechas small { display: block; font-size: .76rem; color: var(--tenue); }
+.fechas small.confirmar { color: var(--aviso); font-weight: 600; }
+
+/* ---------- las demás pantallas heredan el mismo trazo ---------- */
+.interfaz .encabezado { border: 0; padding: 0; margin-bottom: 2rem; }
+.interfaz .encabezado h1 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); letter-spacing: -.02em; }
+.interfaz .encabezado h1::after { content: ""; display: block; width: 3rem; height: 2px; margin-top: .7rem; background: var(--oro); }
+.interfaz .seccion > h2 { font-size: 1.3rem; }
+.interfaz .boton { border-radius: 8px; font-family: "Inter", sans-serif; transition: transform .2s, box-shadow .3s; }
+.interfaz .boton:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgb(79 0 27 / .22); }
+.interfaz .boton.secundario { color: var(--texto); }
+.interfaz input, .interfaz select, .interfaz textarea { border-radius: 8px; transition: box-shadow .3s; }
+.interfaz input:focus-visible, .interfaz select:focus-visible, .interfaz textarea:focus-visible { outline: 2px solid var(--oro); border-color: var(--acento); box-shadow: 0 8px 24px rgb(217 182 127 / .3); }
+.interfaz .marca-estado { border: 0; border-radius: 99px; padding: .15rem .7rem; }
+.interfaz .cifras { border-color: var(--linea); border-top: 1px solid var(--texto); }
+.interfaz .cifras strong { font: 500 2.4rem/1.2 var(--serif); }
+.interfaz .tabla th { border-bottom: 1px solid var(--texto); }
+.interfaz .tabla .grande { font: 500 1.3rem var(--serif); }
+.interfaz .tabla tbody tr { transition: background .2s; }
+.interfaz .semana { border-collapse: separate; border-spacing: 4px; }
+.interfaz .semana th, .interfaz .semana td { border: 0; }
+.interfaz .semana thead th { font: 500 .95rem var(--serif); border-bottom: 1px solid var(--linea); }
+.interfaz .semana thead th.es-hoy { border-radius: 10px; }
+.interfaz .semana td { padding: 0; border-radius: 10px; background: var(--hundido); }
+.interfaz .clase { border: 0; border-left: 3px solid var(--c); border-radius: 10px; background: color-mix(in srgb, var(--c) 10%, var(--superficie)); }
+.interfaz .uca { border-radius: 10px; }
+.interfaz .vacio { border-color: var(--linea); }
+
+/* entrada escalonada, una sola vez */
+.interfaz main > * { animation: subir .55s cubic-bezier(.2,.7,.2,1) both; }
+.interfaz main > :nth-child(2) { animation-delay: .08s; }
+.interfaz main > :nth-child(3) { animation-delay: .16s; }
+.interfaz main > :nth-child(n+4) { animation-delay: .22s; }
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 1150px) { .pliego { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+@media (max-width: 900px) {
+  .interfaz .lateral { position: static; inset: auto; width: auto; padding: 0; border-radius: 0 0 16px 16px; overflow: visible; }
+  .interfaz .lateral::before { display: none; }
+  .interfaz .lateral .marca { justify-content: center; padding: .65rem 1rem; font-size: 1.05rem; }
+  .interfaz .lateral .marca img { height: 2.1rem; }
+  .interfaz .contenido { margin-left: 0; padding-bottom: 5.5rem; }
+  .interfaz .contenido main { padding-top: 1.5rem; }
+  .interfaz .movil { inset: auto .6rem calc(.6rem + env(safe-area-inset-bottom)) .6rem; border: 0; border-radius: 16px; padding: .3rem; box-shadow: 0 10px 30px rgb(30 0 10 / .35); }
+  .interfaz .movil .enlace { min-height: 3.4rem; border-radius: 12px; box-shadow: none; }
+  .interfaz .movil > .enlace[aria-current="page"], .interfaz .movil summary.activo { background: rgb(251 243 234 / .14); color: var(--oro); box-shadow: none; }
+  .interfaz .movil .hoja { bottom: calc(100% + .6rem); border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgb(30 0 10 / .35); }
+}
+@media (max-width: 720px) {
+  .dia { padding: 1.3rem 1.2rem; }
+  .hilo-dia { grid-auto-flow: row; gap: 0; }
+  .hilo-dia li { padding: 0 0 1.4rem 2rem; }
+  .hilo-dia li:last-child { padding-bottom: 0; }
+  .hilo-dia li::before { top: .5rem; bottom: -.5rem; left: .38rem; right: auto; border-top: 0; border-left: 2px dashed rgb(217 182 127 / .55); animation: none; }
+  .hilo-dia li:last-child::before { display: none; }
+  .hilo-dia li::after { top: .45rem; }
+  .hilo-dia .hora { font-size: 1.35rem; }
+  .materias li { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .asistencia p, .materias .sin-dato { text-align: left; }
+  .interfaz .tabla tr { border-bottom-width: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interfaz *, .interfaz *::before, .interfaz *::after { animation: none !important; transition: none !important; }
+}
+@media print { .interfaz main > * { animation: none; } }

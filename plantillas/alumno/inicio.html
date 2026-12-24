@@ -1,43 +1,91 @@
 {% extends "entorno.html" %}
 {% block contenido %}
-<div class="encabezado"><div>
-  <h1>¿Qué tienes hoy, {{ user.first_name }}?</h1>
-  <p class="tenue">{{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
-</div><div class="fecha-hoy" aria-label="Fecha"><strong>{{ hoy|date:"j" }}</strong><span>{{ hoy|date:"l"|lower }}, {{ hoy|date:"F"|lower }}</span></div></div>
-<div class="columnas">
+<header class="portada">
+  <p class="sobre">{{ hoy|date:"l j \d\e F"|lower }} · Periodo {{ periodo }}</p>
+  <h1>{{ saludo }}, <span>{{ user.first_name }}</span>.</h1>
+  <p class="resumen-dia">
+    {% if not proxima %}No tienes clases programadas en los próximos días.
+    {% elif proxima_fecha == hoy %}Sigue <strong>{{ proxima.grupo.asignatura }}</strong> a las {{ proxima.hora_inicio|time:"H:i" }}, {% if proxima.en_linea %}en línea{% else %}en {{ proxima.aula }}{% endif %}.
+    {% else %}{% if clases_hoy %}Terminaste por hoy.{% else %}Hoy no tienes clases.{% endif %} {% if proxima_fecha == manana %}Mañana{% else %}El {{ proxima_fecha|date:"l j"|lower }}{% endif %} abres con <strong>{{ proxima.grupo.asignatura }}</strong> a las {{ proxima.hora_inicio|time:"H:i" }}, {% if proxima.en_linea %}en línea{% else %}en {{ proxima.aula }}{% endif %}.{% endif %}
+  </p>
+  <p class="ficha">{{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }} · {{ alumno.oferta.unidad }}{% if semestre %} · Semestre {{ semestre }}{% endif %}</p>
+</header>
+
+{% if clases_hoy %}
+<section class="dia" aria-labelledby="titulo-dia">
+  <h2 id="titulo-dia">Tu día</h2>
+  <ol class="hilo-dia">
+    {% for s in clases_hoy %}
+    <li class="{{ s.momento }}">
+      <p class="hora">{{ s.hora_inicio|time:"H:i" }} <span>a {{ s.hora_fin|time:"H:i" }}</span></p>
+      <h3>{{ s.grupo.asignatura }}</h3>
+      <p class="donde">{% if s.en_linea %}En línea{% else %}Presencial · {{ s.aula }}{% endif %}</p>
+      <p class="momento">{% if s.momento == "hecha" %}Terminada{% elif s.momento == "ahora" %}En curso{% else %}Por empezar{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<div class="pliego">
   <div>
-    {% include "componentes/proxima.html" %}
-    {% include "componentes/clases.html" %}
-    <section class="seccion">
-      <h2>Pendientes</h2>
-      {% if pendientes %}<ul class="lista pendientes">{% for p in pendientes %}<li><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><span>{{ p }}</span></li>{% endfor %}</ul>
-      {% else %}<div class="alerta exito"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg>Vas al día: no tienes pendientes.</div>{% endif %}
+    <section aria-labelledby="titulo-pendientes">
+      <h2 id="titulo-pendientes">Pendientes{% if pendientes %} <span class="cuenta">{{ pendientes|length }}</span>{% endif %}</h2>
+      {% if pendientes %}<ul class="notas">{% for p in pendientes %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% else %}<p class="al-dia"><svg class="icono" aria-hidden="true"><use href="#i-ok"/></svg>Vas al día: no tienes pendientes.</p>{% endif %}
     </section>
-    <section class="seccion">
-      <h2>Tus materias {{ periodo }}</h2>
+
+    <section aria-labelledby="titulo-materias">
+      <h2 id="titulo-materias">Tus materias <a href="{% url 'alumno:calificaciones' %}">Ver calificaciones</a></h2>
       {% if materias %}
-      <table class="tabla">
-        <thead><tr><th>Materia</th><th>Docente</th><th class="num">Asistencia</th></tr></thead>
-        <tbody>{% for m in materias %}<tr>
-          <td data-titulo="Materia">{{ m.inscripcion.grupo.asignatura }}</td>
-          <td data-titulo="Docente">{{ m.inscripcion.grupo.docente }}</td>
-          <td data-titulo="Asistencia" class="num">{% if m.asistencia is not None %}<span class="marca-estado {% if m.en_riesgo %}error{% endif %}">{{ m.asistencia }}%{% if m.en_riesgo %} · en riesgo{% endif %}</span>{% else %}Sin registro{% endif %}</td>
-        </tr>{% endfor %}</tbody>
-      </table>
+      <ul class="materias">
+        {% for m in materias %}
+        <li{% if m.en_riesgo %} class="riesgo"{% endif %}>
+          <div><h3>{{ m.inscripcion.grupo.asignatura }}</h3><p>{{ m.inscripcion.grupo.docente }}</p></div>
+          {% if m.asistencia is not None %}
+          <div class="asistencia">
+            <span class="medida" aria-hidden="true"><i style="--v: {{ m.asistencia }}%"></i></span>
+            <p><strong>{{ m.asistencia }}%</strong> {% if m.en_riesgo %}en riesgo{% else %}asistencia{% endif %}</p>
+          </div>
+          {% else %}<p class="sin-dato">Sin registro de asistencia</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
       {% else %}<p class="vacio">No tienes materias inscritas en este periodo.</p>{% endif %}
     </section>
-  </div>
-  <div>
-    <section class="seccion">
-      <h2>Tu avance</h2>
-      <div class="cifras">
-        <div><strong>{{ resumen.promedio|default_if_none:"—" }}</strong><span>Promedio</span></div>
-        <div><strong>{{ resumen.creditos }}</strong><span>de {{ resumen.creditos_totales }} créditos</span></div>
-      </div>
-      <p><label for="avance">{{ resumen.avance }}% del plan acreditado</label></p>
-      <progress id="avance" max="{{ resumen.creditos_totales }}" value="{{ resumen.creditos }}">{{ resumen.avance }}%</progress>
+
+    <section aria-labelledby="titulo-avisos">
+      <h2 id="titulo-avisos">Avisos</h2>
+      {% if avisos %}<div class="avisos">{% for a in avisos %}
+        <article><p class="cuando">{{ a.publicado|date:"j \d\e F"|lower }}</p><h3>{{ a.titulo }}</h3><p>{{ a.cuerpo }}</p></article>
+      {% endfor %}</div>{% else %}<p class="vacio">No tienes avisos.</p>{% endif %}
     </section>
-    {% include "componentes/fechas_avisos.html" %}
   </div>
+
+  <aside>
+    <section aria-labelledby="titulo-avance">
+      <h2 id="titulo-avance">Tu carrera, bordada</h2>
+      <div class="avance">
+        <p class="grande"><strong data-contar>{{ resumen.avance }}</strong>%</p>
+        <p>{{ resumen.creditos }} de {{ resumen.creditos_totales }} créditos</p>
+      </div>
+      <div class="bordado" role="img" aria-label="Mapa de tu plan: {{ resumen.creditos }} de {{ resumen.creditos_totales }} créditos acreditados">
+        {% for numero, lista in bordado %}<div><b>{{ numero }}</b>{% for m in lista %}<i class="{{ m.estado }}" title="{{ m.asignatura }}: {{ m.texto }}"></i>{% endfor %}</div>{% endfor %}
+      </div>
+      <p class="leyenda"><span class="lograda">Acreditada</span><span class="curso">En curso</span><span class="debe">Por acreditar</span><span class="falta">Pendiente</span></p>
+      <dl class="promedio"><dt>Promedio general</dt><dd>{{ resumen.promedio|default_if_none:"—" }}</dd></dl>
+      <a class="liga" href="{% url 'alumno:plan' %}">Recorrer mi plan</a>
+    </section>
+
+    <section aria-labelledby="titulo-fechas">
+      <h2 id="titulo-fechas">Fechas cercanas</h2>
+      {% if fechas %}<ul class="fechas">{% for f in fechas %}
+        <li>
+          <p class="hoja"><strong>{{ f.inicio|date:"j" }}</strong><span>{{ f.inicio|date:"M"|lower }}</span></p>
+          <p>{{ f.titulo }}{% if f.fin != f.inicio %}<small>hasta el {{ f.fin|date:"j \d\e F"|lower }}</small>{% endif %}{% if f.por_confirmar %}<small class="confirmar">Por confirmar</small>{% endif %}</p>
+        </li>
+      {% endfor %}</ul>{% else %}<p class="vacio">No hay fechas próximas.</p>{% endif %}
+    </section>
+  </aside>
 </div>
 {% endblock %}

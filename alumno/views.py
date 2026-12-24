@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
@@ -14,6 +16,32 @@ from trayectoria import servicios
 from trayectoria.models import Calificacion, InscripcionAsignatura
 
 from .forms import ContactoForm
+
+
+def _mapa(alumno, inscripciones):
+    """Estado de cada UCA del plan. Lo usan el mapa curricular y el bordado del inicio."""
+    ultimo = {c.inscripcion.grupo.asignatura_id: c for c in servicios.historial(alumno)}
+    en_curso = {i.grupo.asignatura_id for i in inscripciones}
+    semestres, electivas = {}, []
+    for a in alumno.oferta.plan.asignaturas.all():
+        c = ultimo.get(a.pk)
+        if c and c.acreditada:
+            estado, texto = "lograda", f"{c.final}"
+        elif a.pk in en_curso:
+            estado, texto = "curso", "En curso"
+        elif c:
+            estado, texto = "debe", "Por acreditar"
+        else:
+            estado, texto = "falta", "Pendiente"
+        materia = {"asignatura": a, "estado": estado, "texto": texto}
+        (electivas if a.electiva else semestres.setdefault(a.semestre, [])).append(materia)
+    return sorted(semestres.items()), electivas
+
+
+def _saludo(hora):
+    if hora.hour < 12:
+        return "Buenos días"
+    return "Buenas tardes" if hora.hour < 19 else "Buenas noches"
 
 
 @solo_rol("alumno")
@@ -56,6 +84,11 @@ def inicio(request):
     )[:4]
     fechas = EventoCalendario.objects.filter(Q(unidad=None) | Q(unidad=unidad), fin__gte=hoy)[:4]
     actual = inscripciones.first()
+    ahora = reglas.ahora_hora()
+    dia = agenda(grupos, hoy, ahora)
+    for s in dia["clases_hoy"]:
+        s.momento = "hecha" if s.hora_fin <= ahora else "ahora" if s.hora_inicio <= ahora else "luego"
+    semestres, _ = _mapa(alumno, inscripciones)
     return render(request, "alumno/inicio.html", {
         "alumno": alumno,
         "periodo": periodo,
@@ -65,7 +98,10 @@ def inicio(request):
         "pendientes": pendientes,
         "avisos": avisos,
         "fechas": fechas,
-        **agenda(grupos, hoy, reglas.ahora_hora()),
+        "saludo": _saludo(ahora),
+        "bordado": semestres,
+        "manana": hoy + timedelta(days=1),
+        **dia,
     })
 
 
@@ -136,24 +172,10 @@ def kardex(request):
 @solo_rol("alumno")
 def plan(request):
     alumno = request.user.alumno
-    ultimo = {c.inscripcion.grupo.asignatura_id: c for c in servicios.historial(alumno)}
     _, inscripciones = _actuales(alumno)
-    en_curso = {i.grupo.asignatura_id for i in inscripciones}
-    semestres, electivas = {}, []
-    for a in alumno.oferta.plan.asignaturas.all():
-        c = ultimo.get(a.pk)
-        if c and c.acreditada:
-            estado, texto = "lograda", f"{c.final}"
-        elif a.pk in en_curso:
-            estado, texto = "curso", "En curso"
-        elif c:
-            estado, texto = "debe", "Por acreditar"
-        else:
-            estado, texto = "falta", "Pendiente"
-        materia = {"asignatura": a, "estado": estado, "texto": texto}
-        (electivas if a.electiva else semestres.setdefault(a.semestre, [])).append(materia)
+    semestres, electivas = _mapa(alumno, inscripciones)
     return render(request, "alumno/plan.html", {
-        "alumno": alumno, "semestres": sorted(semestres.items()), "electivas": electivas,
+        "alumno": alumno, "semestres": semestres, "electivas": electivas,
         "resumen": servicios.resumen(alumno),
     })
 
