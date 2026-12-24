@@ -17,14 +17,20 @@
   });
 })();
 
-// Menú a pantalla completa.
+// Menú en escalera.
 (function () {
   var raiz = document.documentElement;
   var boton = document.querySelector("button[data-menu][aria-controls]");
   var menu = document.getElementById("menu");
   if (!boton || !menu) return;
   var rotulo = boton.querySelector(".abrir-texto"), resto = document.querySelector(".contenido");
-  menu.querySelectorAll("nav a").forEach(function (a, i) { a.style.setProperty("--i", i); });
+  // Cada peldaño sale un poco después y queda un poco más adentro que el anterior.
+  var peldanos = menu.querySelectorAll("nav a, form button");
+  peldanos.forEach(function (p, i) {
+    p.style.setProperty("--i", i);
+    p.style.setProperty("--r", peldanos.length - 1 - i);
+  });
+  var velo = document.querySelector(".velo");
   function abierto() { return raiz.classList.contains("menu-abierto"); }
   function poner(si) {
     raiz.classList.toggle("menu-abierto", si);
@@ -35,6 +41,7 @@
     if (si) menu.scrollTop = 0;
   }
   boton.addEventListener("click", function () { poner(!abierto()); });
+  if (velo) velo.addEventListener("click", function () { poner(false); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && abierto()) { poner(false); boton.focus(); }
   });

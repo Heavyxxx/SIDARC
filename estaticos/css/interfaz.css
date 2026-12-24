@@ -609,85 +609,144 @@ body.interfaz { --cristal: rgb(255 251 246 / .84); --cristal-borde: rgb(255 255 
 .interfaz main .alerta.info .icono { color: var(--acento); }
 
 /* ==========================================================================
-   El índice: el menú ocupa toda la pantalla. Cae como dos telas, la dorada
-   un instante antes que la vino, y los nombres suben uno tras otro.
+   La escalera: el menú son peldaños sueltos que salen de la izquierda. Sin
+   panel: la página se queda a la vista. Es el mismo en computadora y celular.
    ========================================================================== */
 .barra { z-index: 30; }
-.abrir { justify-self: start; display: inline-flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: 0 1.25rem 0 1.05rem; border: 0; border-radius: 99px; background: var(--vino); color: var(--crema); font: 600 .88rem "Inter", sans-serif; cursor: pointer; transition: background .35s, color .35s; }
-.rayas { position: relative; width: 1.15rem; height: .75rem; }
-.rayas::before, .rayas::after { content: ""; position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .45s cubic-bezier(.7,0,.2,1), top .45s cubic-bezier(.7,0,.2,1); }
-.rayas::before { top: 1px; }
-.rayas::after { top: calc(100% - 3px); }
+.abrir { grid-area: 1 / 1; justify-self: start; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: 50%; background: var(--vino); color: var(--crema); cursor: pointer; transition: transform .25s, box-shadow .3s; }
+.abrir:hover { transform: scale(1.06); box-shadow: 0 6px 14px -4px rgb(79 0 27 / .55); }
+.firma { grid-area: 1 / 2; }
+.derecha { grid-area: 1 / 3; }
+.rayas { position: relative; width: 1rem; height: .62rem; }
+.rayas::before, .rayas::after { content: ""; position: absolute; left: 0; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .35s cubic-bezier(.7,0,.2,1), top .35s cubic-bezier(.7,0,.2,1), width .35s; }
+.rayas::before { top: 1px; width: 100%; }
+.rayas::after { top: calc(100% - 2.5px); width: 65%; }
+.abrir:hover .rayas::after { width: 100%; }
+.menu-abierto .rayas::before { top: calc(50% - .75px); transform: rotate(45deg); }
+.menu-abierto .rayas::after { top: calc(50% - .75px); width: 100%; transform: rotate(-45deg); }
 
-.velo, .indice { position: fixed; inset: 0; clip-path: inset(0 0 100% 0); visibility: hidden; }
-.velo { z-index: 24; background: #d9b67f; transition: clip-path .5s .16s cubic-bezier(.76,0,.24,1), visibility 0s .66s; }
-.indice { z-index: 25; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 6.5rem clamp(1.5rem, 6vw, 5rem) 0; background: #2a000e; color: #fbf3ea; transition: clip-path .55s .1s cubic-bezier(.76,0,.24,1), visibility 0s .65s; }
-.menu-abierto .velo, .menu-abierto .indice { clip-path: inset(0); visibility: visible; }
-.menu-abierto .velo { transition: clip-path .55s cubic-bezier(.76,0,.24,1), visibility 0s; }
-.menu-abierto .indice { transition: clip-path .6s .09s cubic-bezier(.76,0,.24,1), visibility 0s; }
+.velo { position: fixed; inset: 0; z-index: 8; background: rgb(24 0 10 / .34); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.menu-abierto .velo { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+
+.escalera { position: fixed; top: var(--alto-barra); left: 0; z-index: 26; max-height: calc(100vh - var(--alto-barra)); max-height: calc(100dvh - var(--alto-barra)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: .7rem 1.4rem 1.2rem .9rem; visibility: hidden; transition: visibility 0s .5s; }
+.menu-abierto .escalera { visibility: visible; transition: visibility 0s; }
+.escalera section + section { margin-top: .6rem; }
+.escalera a, .escalera button { display: flex; align-items: center; gap: .6rem; width: max-content; min-height: 2.2rem; margin: 0 0 .28rem calc(var(--i, 0) * .42rem); padding: 0 1rem 0 .8rem; border: 0; border-radius: 99px; background: #2a000e; color: #fbf3ea; box-shadow: 0 6px 16px -8px rgb(20 0 8 / .7); font: 500 .9rem var(--serif); text-decoration: none; cursor: pointer;
+  opacity: 0; transform: translateX(calc(-100% - 7rem)); transition: transform .3s calc(var(--r, 0) * .014s) cubic-bezier(.5,0,.8,.4), opacity .22s calc(var(--r, 0) * .014s), background-color .2s, color .2s, padding .25s; }
+.menu-abierto .escalera a, .menu-abierto .escalera button { opacity: 1; transform: none; transition: transform .5s calc(var(--i, 0) * .032s) cubic-bezier(.2,.9,.25,1.12), opacity .3s calc(var(--i, 0) * .032s), background-color .2s, color .2s, padding .25s; }
+.escalera .icono { width: .95rem; height: .95rem; stroke-width: 1.5; color: #d9b67f; }
+.escalera a:hover, .escalera button:hover { background: #4f001b; padding-right: 1.35rem; }
+.escalera a[aria-current="page"] { background: #fbf3ea; color: #4f001b; }
+.escalera a[aria-current="page"] .icono { color: #4f001b; }
+.escalera em { margin-left: .2rem; font: 600 .68rem "Inter", sans-serif; font-style: normal; font-variant-numeric: tabular-nums; color: #d9b67f; }
+.escalera a[aria-current="page"] em { color: #8a5a00; }
+.escalera form { margin: .6rem 0 0; }
+.escalera button { min-height: 2rem; background: rgb(251 243 234 / .94); color: #4f001b; font: 600 .76rem "Inter", sans-serif; }
+.escalera button .icono { color: #4f001b; }
+.escalera button:hover { background: #fff; }
 .menu-abierto, .menu-abierto body { overflow: hidden; }
+.menu-abierto body.interfaz .barra { background: var(--superficie); }
+html:not(.js) .escalera { position: static; visibility: visible; max-height: none; }
+html:not(.js) .escalera a, html:not(.js) .escalera button { opacity: 1; transform: none; }
+html:not(.js) .abrir { display: none; }
+@media print { .escalera, .velo { display: none !important; } }
 
-.indice nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem 3rem; width: 100%; max-width: 70rem; margin: auto; padding: 1rem 0 2rem; }
-.indice h2 { margin: 0 0 .5rem; padding: 0 0 .8rem; border-bottom: 1px solid rgb(251 243 234 / .18); font: 600 .8rem "Inter", sans-serif; color: #d9b67f; }
-.indice nav a { display: block; padding: .32rem 0; color: inherit; text-decoration: none; font: 500 clamp(1.45rem, 1rem + 1.1vw, 2rem)/1.3 var(--serif); transition: opacity .25s; }
-.indice .renglon { display: block; overflow: hidden; }
-.indice .renglon > span { display: block; transform: translateY(105%); transition: transform .25s ease, padding .35s cubic-bezier(.2,.8,.2,1); }
-.menu-abierto .indice .renglon > span { transform: none; transition: transform .7s calc(.32s + var(--i, 0) * .035s) cubic-bezier(.2,.8,.2,1), padding .35s cubic-bezier(.2,.8,.2,1); }
-.indice em { margin-left: .7rem; font: 600 .75rem "Inter", sans-serif; font-style: normal; font-variant-numeric: tabular-nums; vertical-align: super; color: #d9b67f; }
-/* al apuntar, los demás se apagan y el elegido avanza */
-@media (hover: hover) {
-  .indice nav:hover a { opacity: .38; }
-  .indice nav a:hover { opacity: 1; }
-  .indice nav a:hover .renglon > span { padding-left: .8rem; }
-}
-.indice nav a:focus-visible { opacity: 1; }
-.indice :focus-visible { outline-color: #d9b67f; }
-.indice nav a[aria-current="page"] { color: #d9b67f; }
-.indice nav a[aria-current="page"] .renglon > span { position: relative; padding-left: 1.15rem; }
-.indice nav a[aria-current="page"] .renglon > span::before { content: ""; position: absolute; left: .15rem; top: calc(50% - .24rem); width: .48rem; height: .48rem; background: currentColor; transform: rotate(45deg); }
+/* ==========================================================================
+   Escala fina: letra, cajas y controles más contenidos en toda la plataforma.
+   ========================================================================== */
+html:has(body.interfaz) { font-size: 93.75%; }
+body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 12px 28px -18px rgb(42 7 17 / .3); }
+.barra { height: var(--alto-barra); padding-inline: clamp(.8rem, 2vw, 1.4rem); }
+.firma { gap: .45rem; }
+.firma img { height: 2.15rem; }
+.firma .nombre { height: .86rem; }
+.derecha { gap: .7rem; }
+.identidad { gap: .6rem; }
+.identidad strong { font-size: .95rem; }
+.identidad small { font-size: .68rem; }
+.cielo { width: 2.2rem; height: 2.2rem; }
+.cielo .icono { width: 1rem; height: 1rem; }
+.cielo svg { margin: -.5rem 0 0 -.5rem; }
+.identidad .anillo { width: 2.3rem; height: 2.3rem; }
+.identidad .anillo b { font-size: .8rem; }
 
-.indice-pie { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; max-width: 70rem; margin: 0 auto; padding: 1.1rem 0 calc(1.3rem + env(safe-area-inset-bottom)); border-top: 1px solid rgb(251 243 234 / .18); opacity: 0; transition: opacity .2s; }
-.menu-abierto .indice-pie { opacity: 1; transition: opacity .5s .6s; }
-.quien { min-width: 0; color: inherit; text-decoration: none; }
-.quien strong { display: block; font: 500 1.05rem/1.25 var(--serif); }
-.quien small { display: block; font-size: .72rem; color: #cfb9bb; }
-.indice-pie button { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.2rem; border: 1px solid rgb(251 243 234 / .35); border-radius: 99px; background: none; color: inherit; font: 600 .82rem "Inter", sans-serif; white-space: nowrap; cursor: pointer; transition: background .25s, color .25s; }
-.indice-pie button:hover { background: #fbf3ea; color: #2a000e; }
+.interfaz .contenido { min-height: calc(100vh - var(--alto-barra)); }
+.interfaz .contenido main { max-width: 64rem; padding-top: 1.4rem; font-size: .93rem; }
+.interfaz main section, .interfaz main .encabezado, .interfaz .portada, .interfaz main > form, .interfaz main > .registro, .interfaz main > .tabla, .interfaz main > .semana, .interfaz main > .cifras { border-radius: 12px; }
+.interfaz main section, .interfaz main .encabezado, .interfaz main > form { padding: 1rem 1.25rem; }
+.interfaz main .encabezado, .interfaz .portada { padding-left: 1.6rem; background-size: 8px, 8px 100%, auto; }
+.interfaz main > .encabezado, .interfaz main > section, .interfaz main > .cifras, .interfaz main > form, .pliego section { margin-bottom: .9rem; }
+.pliego, .interfaz .columnas, .interfaz .columnas > div { gap: .9rem; }
 
-/* con el menú abierto la barra flota sobre la tela */
-.menu-abierto body.interfaz .barra { background: transparent; border-color: transparent; backdrop-filter: none; }
-.menu-abierto body.interfaz .derecha { visibility: hidden; }
-.menu-abierto body.interfaz .firma .solo-claro { display: none; }
-.menu-abierto body.interfaz .firma .solo-oscuro { display: block; }
-.menu-abierto .abrir { background: #fbf3ea; color: #2a000e; }
-.menu-abierto .rayas::before { top: calc(50% - 1px); transform: rotate(45deg); }
-.menu-abierto .rayas::after { top: calc(50% - 1px); transform: rotate(-45deg); }
+.interfaz .encabezado h1 { font-size: clamp(1.3rem, 1.15rem + .6vw, 1.65rem); }
+.interfaz .encabezado .tenue { font-size: .8rem; }
+.portada { max-width: 34rem; margin-bottom: .9rem; padding: 1.1rem 1.4rem; }
+.interfaz .portada h1 { margin-bottom: .45rem; font-size: clamp(1.5rem, 1.25rem + 1vw, 2.05rem); }
+.interfaz .portada .sobre { margin-bottom: .4rem; font-size: .76rem; }
+.interfaz .portada .resumen-dia { margin-bottom: .55rem; font-size: .98rem; }
+.portada .ficha { font-size: .72rem; }
+.pliego h2, .interfaz .seccion > h2, .papeles h2, .interfaz main section > h2 { font-size: .98rem; margin-bottom: .55rem; }
+.interfaz main section.cartel { padding-bottom: 2.6rem; }
+.interfaz main section.cartel > h2 { font-size: clamp(1.15rem, 1rem + .6vw, 1.4rem); margin-bottom: .5rem; }
+.cartel::after { height: 22px; background-size: auto 22px; }
+.fecha-hoy strong { font-size: 1.7rem; }
+
+.interfaz main .dia { padding: 1.1rem 1.3rem 1.2rem; }
+.dia h2 { margin-bottom: .9rem; font-size: .95rem; }
+.hilo-dia .hora { font-size: 1.15rem; }
+.hilo-dia h3 { font-size: .86rem; }
+.hilo-dia .donde { font-size: .76rem; }
+
+.interfaz .cifras > div, .interfaz .cifras > div:first-child { padding: .7rem 1.2rem; }
+.interfaz .cifras strong { font-size: 1.45rem; }
+.interfaz .cifras span { font-size: .72rem; }
+.interfaz .avance .grande strong { font-size: 2.2rem; }
+.avance .grande { font-size: 1.1rem; }
+.promedio dd { font-size: 1.35rem; }
+.fechas .hoja strong { font-size: 1.2rem; }
+.bordado i { max-width: 1.35rem; }
+
+.interfaz .tabla { font-size: .83rem; }
+.interfaz .tabla th { font-size: .68rem; }
+.interfaz .tabla th, .interfaz .tabla td { padding-block: .48rem; }
+.interfaz .tabla .grande { font-size: 1.05rem; }
+.materias li { padding-block: .7rem; }
+.materias h3, .registro h2, .interfaz .registro h2, .avisos h3, .rastro h3 { font-size: .93rem; }
+.registro > li { padding-block: .75rem; }
+.registro .clave { font-size: .9rem; }
+.interfaz .semana td { height: 5.6rem; }
+.interfaz .semana thead th { font-size: .8rem; padding: .4rem; }
+.interfaz .clase { padding: .5rem .55rem; font-size: .74rem; }
+
+.interfaz .boton { min-height: 2.25rem; padding: .3rem 1rem; gap: .4rem; font-size: .78rem; font-weight: 500; letter-spacing: .01em; }
+.interfaz .boton .icono { width: .9rem; height: .9rem; }
+.interfaz .boton.redondo { width: 2.2rem; min-height: 2.2rem; padding: 0; }
+.interfaz input:not([type="checkbox"]), .interfaz select, .interfaz textarea { min-height: 2.35rem; border-radius: 9px; padding-inline: .75rem; font-size: .86rem; }
+.interfaz textarea { min-height: 6rem; }
+.interfaz input[type="checkbox"] { width: 1.15rem; height: 1.15rem; border-radius: 5px; }
+.interfaz .tabla input.nota { width: 4.6rem; }
+.interfaz main > .pestanas a { padding: .3rem .95rem; font-size: .78rem; }
+.sello-doc { width: 2.1rem; height: 2.1rem; }
+.sello-doc .icono { width: 1rem; height: 1rem; }
+.papeles h3 { font-size: .93rem; }
+.papeles p { font-size: .76rem; }
+.papeles li { padding: .65rem 0; }
+.carpeta strong { font-size: .86rem; }
+.interfaz .vacio { padding-block: 1.2rem; font-size: .84rem; }
+.vacio::before { width: 4.5rem; height: 2.8rem; background-size: 4.5rem; }
 
 @media (max-width: 900px) {
-  /* el logotipo queda al centro exacto */
-  .barra { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .abrir { grid-area: 1 / 1; width: 2.75rem; justify-content: center; padding: 0; gap: 0; }
-  .abrir-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .firma { grid-area: 1 / 2; justify-self: center; }
-  .derecha { grid-area: 1 / 3; }
-  .indice { padding: 4.6rem 1.6rem 0; }
-  .indice nav { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin: 0; padding: .5rem 0 1.2rem; }
-  .indice h2 { margin-bottom: .25rem; padding-bottom: .4rem; font-size: .72rem; }
-  .indice nav a { padding: .2rem 0; font-size: 1.5rem; }
-  .indice-pie { margin-top: auto; }
+  body.interfaz { --alto-barra: 3.4rem; }
+  .barra { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .4rem; padding-inline: .7rem; }
+  .firma { justify-self: center; }
+  .firma img { height: 1.9rem; }
+  .firma .nombre { height: .78rem; }
+  .derecha { gap: .35rem; }
+  .cielo, .identidad .anillo, .abrir { width: 2.15rem; height: 2.15rem; }
+  .interfaz .contenido main { padding-top: 1rem; }
+  /* con menos de 16px reales, iPhone acerca la pantalla al tocar un campo */
+  .interfaz input:not([type="checkbox"]), .interfaz select, .interfaz textarea { font-size: 16px; }
+  .escalera a { min-height: 2.3rem; }
 }
-@media (max-width: 380px) {
-  .barra { gap: .35rem; padding-inline: .65rem; }
-  .firma img { height: 2.1rem; }
-  .firma .nombre { height: .9rem; }
-  .derecha { gap: .3rem; }
-  .cielo, .identidad .anillo { width: 2.25rem; height: 2.25rem; }
-}
-/* sin JavaScript el índice se lee como una lista normal */
-html:not(.js) .indice { position: static; clip-path: none; visibility: visible; }
-html:not(.js) .indice .renglon > span { transform: none; }
-html:not(.js) .indice-pie { opacity: 1; }
-html:not(.js) .abrir { display: none; }
-@media print { .indice, .velo { display: none !important; } }
 /* en ventanas angostas de computadora el nombre no alcanza sin tocar el logotipo */
 @media (min-width: 901px) and (max-width: 1100px) { .identidad > span:first-child { display: none; } }

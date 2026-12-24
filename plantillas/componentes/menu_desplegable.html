@@ -1,6 +1,6 @@
 {% load static %}
 <header class="barra">
-  <button type="button" class="abrir" data-menu aria-controls="menu" aria-expanded="false"><span class="rayas" aria-hidden="true"></span><span class="abrir-texto">Menú</span></button>
+  <button type="button" class="abrir" data-menu aria-controls="menu" aria-expanded="false"><span class="rayas" aria-hidden="true"></span><span class="solo-lector abrir-texto">Menú</span></button>
   <a class="firma" href="{{ yo.inicio }}">
     <img class="solo-claro" src="{% static 'img/logo/emblema-guinda.png' %}" width="334" height="333" alt="">
     <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
@@ -19,18 +19,15 @@
 </header>
 
 <div class="velo" aria-hidden="true"></div>
-<div class="indice" id="menu" aria-label="Menú">
+<div class="escalera" id="menu" aria-label="Menú">
   <nav aria-label="Principal">
     {% regroup menu|dictsort:"grupo" by grupo as grupos %}
     {% for g in grupos %}
     <section>
-      <h2>{{ g.grouper }}</h2>
-      {% for m in g.list %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><span class="renglon"><span>{{ m.texto }}{% if m.pista %}<em>{{ m.pista }}</em>{% endif %}</span></span></a>{% endfor %}
+      <h2 class="solo-lector">{{ g.grouper }}</h2>
+      {% for m in g.list %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span>{% if m.pista %}<em>{{ m.pista }}</em>{% endif %}</a>{% endfor %}
     </section>
     {% endfor %}
   </nav>
-  <div class="indice-pie">
-    <a class="quien" href="{{ yo.url }}"><strong>{{ yo.completo }}</strong><small>{{ yo.clave }}</small></a>
-    <form method="post" action="{% url 'cuentas:salir' %}" data-salir>{% csrf_token %}<button type="submit"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></form>
-  </div>
+  <form method="post" action="{% url 'cuentas:salir' %}" data-salir>{% csrf_token %}<button type="submit"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></form>
 </div>
