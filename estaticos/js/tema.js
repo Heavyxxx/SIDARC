@@ -16,6 +16,10 @@
   } catch (e) {}
 
   raiz.classList.add("js");
+  // En computadora el menú sigue como lo dejaste; se aplica antes de pintar para que no parpadee.
+  try {
+    if (localStorage.getItem("sidarc-menu") === "abierto" && window.innerWidth > 900) raiz.classList.add("menu-abierto");
+  } catch (e) {}
 
   function rotular() {
     var texto = raiz.dataset.tema === "oscuro" ? "Modo claro" : "Modo oscuro";

@@ -31,22 +31,36 @@
     p.style.setProperty("--r", peldanos.length - 1 - i);
   });
   var velo = document.querySelector(".velo");
+  // En celular el menú tapa la página; en computadora convive con ella.
+  var chico = window.matchMedia("(max-width: 900px)");
   function abierto() { return raiz.classList.contains("menu-abierto"); }
   function poner(si) {
     raiz.classList.toggle("menu-abierto", si);
     boton.setAttribute("aria-expanded", si);
-    rotulo.textContent = si ? "Cerrar" : "Menú";
-    // Lo que queda detrás no se puede tocar ni recorrer con el teclado.
-    if (resto) resto.inert = si;
-    if (si) menu.scrollTop = 0;
+    rotulo.textContent = si ? "Ocultar menú" : "Mostrar menú";
+    // Lo que queda detrás del velo no se puede tocar ni recorrer con el teclado.
+    if (resto) resto.inert = si && chico.matches;
   }
-  boton.addEventListener("click", function () { poner(!abierto()); });
-  if (velo) velo.addEventListener("click", function () { poner(false); });
+  // Solo en computadora se recuerda cómo lo dejaste.
+  function recordado() {
+    try { return !chico.matches && localStorage.getItem("sidarc-menu") === "abierto"; } catch (e) { return false; }
+  }
+  function pedir(si) {
+    poner(si);
+    if (!chico.matches) { try { localStorage.setItem("sidarc-menu", si ? "abierto" : "cerrado"); } catch (e) {} }
+  }
+  boton.addEventListener("click", function () { pedir(!abierto()); });
+  if (velo) velo.addEventListener("click", function () { pedir(false); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && abierto()) { poner(false); boton.focus(); }
+    if (e.key !== "Escape" || !abierto()) return;
+    if (chico.matches || menu.contains(e.target)) { pedir(false); boton.focus(); }
   });
-  // Al volver con "Atrás" el menú no debe seguir abierto.
-  window.addEventListener("pageshow", function () { poner(false); });
+  // Al volver con "Atrás" o al cambiar de tamaño, se respeta lo que toca.
+  window.addEventListener("pageshow", function () { poner(recordado()); });
+  chico.addEventListener("change", function () { poner(recordado()); });
+  poner(recordado());
+  // Las animaciones se activan después de pintar: al cambiar de sección el menú ya está puesto.
+  requestAnimationFrame(function () { requestAnimationFrame(function () { raiz.classList.add("listo"); }); });
 })();
 
 // Descargas: se prepara, se entrega y se avisa. Sin JavaScript el archivo baja igual.

@@ -609,8 +609,9 @@ body.interfaz { --cristal: rgb(255 251 246 / .84); --cristal-borde: rgb(255 255 
 .interfaz main .alerta.info .icono { color: var(--acento); }
 
 /* ==========================================================================
-   La escalera: el menú son peldaños sueltos que salen de la izquierda. Sin
-   panel: la página se queda a la vista. Es el mismo en computadora y celular.
+   El menú son peldaños alineados que entran uno tras otro desde la izquierda.
+   En computadora se quedan al lado y la página se recorre; en celular flotan
+   sobre la página desenfocada.
    ========================================================================== */
 .barra { z-index: 30; }
 .abrir { grid-area: 1 / 1; justify-self: start; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: 50%; background: var(--vino); color: var(--crema); cursor: pointer; transition: transform .25s, box-shadow .3s; }
@@ -625,31 +626,45 @@ body.interfaz { --cristal: rgb(255 251 246 / .84); --cristal-borde: rgb(255 255 
 .menu-abierto .rayas::before { top: calc(50% - .75px); transform: rotate(45deg); }
 .menu-abierto .rayas::after { top: calc(50% - .75px); width: 100%; transform: rotate(-45deg); }
 
-.velo { position: fixed; inset: 0; z-index: 8; background: rgb(24 0 10 / .34); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
-.menu-abierto .velo { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+.velo { display: none; }
 
-.escalera { position: fixed; top: var(--alto-barra); left: 0; z-index: 26; max-height: calc(100vh - var(--alto-barra)); max-height: calc(100dvh - var(--alto-barra)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: .7rem 1.4rem 1.2rem .9rem; visibility: hidden; transition: visibility 0s .5s; }
-.menu-abierto .escalera { visibility: visible; transition: visibility 0s; }
+.escalera { --orilla: clamp(.8rem, 2vw, 1.4rem); position: fixed; top: var(--alto-barra); left: 0; z-index: 26; max-height: calc(100vh - var(--alto-barra)); max-height: calc(100dvh - var(--alto-barra)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: .8rem 1.2rem 1.2rem var(--orilla); visibility: hidden; }
+.menu-abierto .escalera { visibility: visible; }
+.listo .escalera { transition: visibility 0s .5s; }
+.listo.menu-abierto .escalera { transition: visibility 0s; }
 .escalera section + section { margin-top: .6rem; }
-.escalera a, .escalera button { display: flex; align-items: center; gap: .6rem; width: max-content; min-height: 2.2rem; margin: 0 0 .28rem calc(var(--i, 0) * .42rem); padding: 0 1rem 0 .8rem; border: 0; border-radius: 99px; background: #2a000e; color: #fbf3ea; box-shadow: 0 6px 16px -8px rgb(20 0 8 / .7); font: 500 .9rem var(--serif); text-decoration: none; cursor: pointer;
-  opacity: 0; transform: translateX(calc(-100% - 7rem)); transition: transform .3s calc(var(--r, 0) * .014s) cubic-bezier(.5,0,.8,.4), opacity .22s calc(var(--r, 0) * .014s), background-color .2s, color .2s, padding .25s; }
-.menu-abierto .escalera a, .menu-abierto .escalera button { opacity: 1; transform: none; transition: transform .5s calc(var(--i, 0) * .032s) cubic-bezier(.2,.9,.25,1.12), opacity .3s calc(var(--i, 0) * .032s), background-color .2s, color .2s, padding .25s; }
+.escalera a, .escalera button { display: flex; align-items: center; gap: .6rem; width: 12.4rem; min-height: 2.2rem; margin: 0 0 .28rem; padding: 0 .9rem; border: 0; border-radius: 99px; background: #2a000e; color: #fbf3ea; box-shadow: 0 6px 16px -8px rgb(20 0 8 / .7); font: 500 .9rem var(--serif); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; opacity: 0; transform: translateX(calc(-100% - 7rem)); }
+.menu-abierto .escalera a, .menu-abierto .escalera button { opacity: 1; transform: none; }
+.listo .escalera a, .listo .escalera button { transition: transform .3s calc(var(--r, 0) * .014s) cubic-bezier(.5,0,.8,.4), opacity .22s calc(var(--r, 0) * .014s), background-color .2s, color .2s; }
+.listo.menu-abierto .escalera a, .listo.menu-abierto .escalera button { transition: transform .5s calc(var(--i, 0) * .032s) cubic-bezier(.2,.9,.25,1.12), opacity .3s calc(var(--i, 0) * .032s), background-color .2s, color .2s; }
 .escalera .icono { width: .95rem; height: .95rem; stroke-width: 1.5; color: #d9b67f; }
-.escalera a:hover, .escalera button:hover { background: #4f001b; padding-right: 1.35rem; }
+.escalera a:hover, .escalera button:hover { background: #4f001b; }
 .escalera a[aria-current="page"] { background: #fbf3ea; color: #4f001b; }
 .escalera a[aria-current="page"] .icono { color: #4f001b; }
-.escalera em { margin-left: .2rem; font: 600 .68rem "Inter", sans-serif; font-style: normal; font-variant-numeric: tabular-nums; color: #d9b67f; }
+.escalera em { margin-left: auto; font: 600 .68rem "Inter", sans-serif; font-style: normal; font-variant-numeric: tabular-nums; color: #d9b67f; }
 .escalera a[aria-current="page"] em { color: #8a5a00; }
 .escalera form { margin: .6rem 0 0; }
 .escalera button { min-height: 2rem; background: rgb(251 243 234 / .94); color: #4f001b; font: 600 .76rem "Inter", sans-serif; }
 .escalera button .icono { color: #4f001b; }
 .escalera button:hover { background: #fff; }
-.menu-abierto, .menu-abierto body { overflow: hidden; }
-.menu-abierto body.interfaz .barra { background: var(--superficie); }
+
+/* computadora: la página hace lugar y el menú se queda hasta que lo ocultes */
+@media (min-width: 901px) {
+  .escalera { view-transition-name: menu; }
+  .listo body.interfaz .contenido { transition: margin-left .45s cubic-bezier(.2,.8,.2,1); }
+  .menu-abierto body.interfaz .contenido { margin-left: 14.2rem; }
+}
+@media (max-width: 900px) {
+  .velo { display: block; position: fixed; inset: 0; z-index: 8; background: rgb(24 0 10 / .34); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+  .menu-abierto .velo { opacity: 1; visibility: visible; transition: opacity .35s, visibility 0s; }
+  .escalera { --orilla: .7rem; }
+  .menu-abierto, .menu-abierto body { overflow: hidden; }
+  .menu-abierto body.interfaz .barra { background: var(--superficie); }
+}
 html:not(.js) .escalera { position: static; visibility: visible; max-height: none; }
 html:not(.js) .escalera a, html:not(.js) .escalera button { opacity: 1; transform: none; }
 html:not(.js) .abrir { display: none; }
-@media print { .escalera, .velo { display: none !important; } }
+@media print { .escalera, .velo { display: none !important; } .menu-abierto body.interfaz .contenido { margin-left: 0; } }
 
 /* ==========================================================================
    Escala fina: letra, cajas y controles más contenidos en toda la plataforma.
