@@ -23,6 +23,16 @@ def _inicio_de(usuario):
     return None
 
 
+def _direccion(request):
+    """En Render todas las peticiones llegan desde su intermediario: la del visitante viene aparte."""
+    if settings.EN_RENDER:
+        reenviada = (request.META.get("HTTP_CF_CONNECTING_IP")
+                     or request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip())
+        if reenviada:
+            return reenviada[:45]
+    return request.META.get("REMOTE_ADDR", "")
+
+
 def _con_animacion(request):
     """La pantalla de acceso pide JSON para saludar antes de cambiar de página."""
     return request.headers.get("X-Requested-With") == "sidarc-entrada"
@@ -52,7 +62,7 @@ def entrar(request):
     correo = ""
     if request.method == "POST":
         correo = request.POST.get("correo", "").strip().lower()[:254]
-        llave = f"{correo}|{request.META.get('REMOTE_ADDR', '')}"
+        llave = f"{correo}|{_direccion(request)}"
         intento, _ = IntentoAcceso.objects.get_or_create(llave=llave)
         ventana = timedelta(minutes=settings.BLOQUEO_MINUTOS)
         if timezone.now() - intento.ultimo > ventana:
@@ -75,7 +85,7 @@ def entrar(request):
 
 @require_POST
 def entrar_demo(request):
-    """Solo en desarrollo y solo a las tres cuentas de demostración."""
+    """Solo con ACCESO_DEMO y solo a las tres cuentas de demostración."""
     rol = request.POST.get("rol")
     if not settings.ACCESO_DEMO or rol not in Usuario.Rol.values:
         raise Http404

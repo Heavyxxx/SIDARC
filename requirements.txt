@@ -2,8 +2,10 @@ asgiref==3.14.0
 charset-normalizer==3.5.3
 Django==5.2.20
 Faker==40.83.0
+gunicorn==27.0.1
 pillow==13.0.0
 python-dotenv==1.2.4
 reportlab==5.2.0
 sqlparse==0.6.1
 tzdata==2026.6
+whitenoise==6.12.0

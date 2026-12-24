@@ -1,0 +1,21 @@
+# Render lee este archivo y configura todo solo (New > Blueprint).
+services:
+  - type: web
+    name: sidarc
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      # Entrada rápida sin contraseña. Con "0" solo se entra con correo y contraseña.
+      - key: ACCESO_DEMO
+        value: "1"
+      # Fecha en la que "vive" la demo (hay clases que mostrar).
+      - key: FECHA_SIMULADA
+        value: "2026-12-16"
+      - key: WEB_CONCURRENCY
+        value: "1"

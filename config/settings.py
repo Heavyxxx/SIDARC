@@ -11,6 +11,15 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.getenv("DEBUG", "0") == "1"
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
+# Publicado en Render: él mismo pone estas variables, no hay que escribirlas.
+EN_RENDER = os.getenv("RENDER") == "true"
+CSRF_TRUSTED_ORIGINS = []
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+    CSRF_TRUSTED_ORIGINS.append(f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}")
+if EN_RENDER:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 
 def _ruta_base_datos():
     """OneDrive bloquea SQLite al sincronizar: en ese caso la base va fuera."""
@@ -41,6 +50,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -71,7 +81,12 @@ TEMPLATES = [
 ]
 
 DATABASES = {
-    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": _ruta_base_datos()}
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": _ruta_base_datos(),
+        # Con varias personas a la vez, cada escritura espera su turno en lugar de fallar.
+        "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
+    }
 }
 
 AUTH_USER_MODEL = "cuentas.Usuario"
@@ -105,11 +120,21 @@ STATICFILES_DIRS = [BASE_DIR / "estaticos"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "cuentas.estaticos.Versionados"},
+    # Publicado: WhiteNoise sirve los archivos comprimidos y con huella en el nombre.
+    "staticfiles": {"BACKEND": "cuentas.estaticos.Versionados" if DEBUG
+                    else "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+# Sin esto, con DEBUG=0 los errores del servidor no aparecen en el registro.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"consola": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["consola"], "level": "ERROR", "propagate": False}},
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 FECHA_SIMULADA = date.fromisoformat(os.environ["FECHA_SIMULADA"]) if os.getenv("FECHA_SIMULADA") else None
-# Botones de entrada sin contraseña a las tres cuentas de prueba. Nunca fuera de DEBUG.
-ACCESO_DEMO = DEBUG and os.getenv("ACCESO_DEMO", "1") == "1"
+# Botones de entrada sin contraseña a las tres cuentas de prueba y de repetir la demo.
+# En desarrollo vienen activos; publicado solo si se pide con ACCESO_DEMO=1.
+ACCESO_DEMO = os.getenv("ACCESO_DEMO", "1" if DEBUG else "0") == "1"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "Sidarc-Demo-2027")
