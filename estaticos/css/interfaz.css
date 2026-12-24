@@ -23,7 +23,6 @@ body.interfaz {
 @view-transition { navigation: auto; }
 body.interfaz { --lado: 17.5rem; }
 .lado { position: fixed; inset: 0 auto 0 0; z-index: 25; display: flex; flex-direction: column; width: var(--lado); padding-left: 14px; overflow: hidden auto; background: var(--vino); color: var(--crema); transform: translateX(-100%); visibility: hidden; view-transition-name: lado; }
-.lado::before { content: ""; position: fixed; top: 0; bottom: 0; left: 0; width: 14px; background: #3e0015 url(../img/cenefa-login.svg) center top / 14px repeat-y; }
 .menu-abierto .lado { transform: none; visibility: visible; }
 .menu-abierto body.interfaz .contenido, .menu-abierto body.interfaz .barra { margin-left: var(--lado); }
 .listo .lado { transition: transform .42s cubic-bezier(.2,.8,.2,1), visibility .42s; }
@@ -299,15 +298,15 @@ html:not(.js) .lado { position: static; width: auto; transform: none; visibility
 .firma img { display: block; width: auto; }
 .firma .solo-oscuro, [data-tema="oscuro"] .firma .solo-claro { display: none; }
 [data-tema="oscuro"] .firma .solo-oscuro { display: block; }
-@media (max-width: 900px) { .lado { padding-left: 0; } .lado::before { display: none; } }
+@media (max-width: 900px) { .lado { padding-left: 0; } }
 
 /* ==========================================================================
    El plantel de fondo y el contenido en cristal
    ========================================================================== */
 body.interfaz { --cristal: rgb(255 250 243 / .76); --cristal-borde: rgb(255 255 255 / .7); --filo: var(--vino); --sombra: 0 14px 36px rgb(42 7 17 / .18); --tenue: #573b42; --linea: rgb(79 0 27 / .16); background: #2b3a55; }
 [data-tema="oscuro"] body.interfaz { --cristal: rgb(17 5 11 / .72); --cristal-borde: rgb(217 182 127 / .26); --filo: var(--oro); --sombra: 0 14px 40px rgb(0 0 0 / .5), 0 0 24px rgb(217 182 127 / .07); --tenue: #cdb8ba; --linea: rgb(217 182 127 / .18); background: #070a18; }
-body.interfaz::before, body.interfaz::after { content: ""; position: fixed; inset: 0; z-index: -1; background: url(../img/fondos/pc-dia.jpg) center / cover no-repeat; pointer-events: none; }
-body.interfaz::after { background-image: url(../img/fondos/pc-noche.jpg); opacity: 0; transition: opacity .9s ease; }
+body.interfaz::before, body.interfaz::after { content: ""; position: fixed; inset: 0; z-index: -1; background: url(../img/fondos/unrc-dia.jpg) center / cover no-repeat; pointer-events: none; }
+body.interfaz::after { background-image: url(../img/fondos/unrc-noche.jpg); opacity: 0; transition: opacity .9s ease; }
 [data-tema="oscuro"] body.interfaz::after { opacity: 1; }
 
 .interfaz .portada, .interfaz main section, .interfaz main .encabezado, .interfaz main > .cifras, .interfaz main > .tabla, .interfaz main > .semana {
@@ -351,7 +350,6 @@ body.interfaz::after { background-image: url(../img/fondos/pc-noche.jpg); opacit
 .interfaz .pie { width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto 1rem; padding: .4rem 1.1rem; border-radius: 99px; background: var(--cristal); color: var(--texto); }
 
 .barra { background: var(--cristal); border-bottom-color: var(--cristal-borde); }
-.lado { background: rgb(79 0 27 / .93); backdrop-filter: blur(12px); }
 
 .derecha { justify-self: end; display: flex; align-items: center; gap: 1rem; min-width: 0; }
 .cielo { position: relative; flex: none; width: 2.7rem; height: 2.7rem; overflow: hidden; border: 1px solid var(--linea); border-radius: 50%; background: var(--superficie); color: #8a5a00; cursor: pointer; transition: transform .25s, box-shadow .3s; }
@@ -368,6 +366,35 @@ body.interfaz::after { background-image: url(../img/fondos/pc-noche.jpg); opacit
   .firma span { display: none; }
   .portada { width: auto; padding: 1.3rem 1.2rem; }
   .interfaz main section, .interfaz main .encabezado { padding: 1.1rem 1rem; }
-  .lado { background: var(--vino); }
 }
 @media print { body.interfaz::before, body.interfaz::after { display: none; } .interfaz main * { background: none !important; box-shadow: none !important; } }
+
+/* ==========================================================================
+   Menú flotante (computadora): despegado de los bordes, con la pestaña actual
+   abierta como una ventana a la foto. Se mueve con "left" y sin transform ni
+   desenfoque, porque cualquiera de los dos desalinearía esa ventana.
+   ========================================================================== */
+@media (min-width: 901px) {
+  .lado { inset: .8rem auto .8rem calc(-1 * var(--lado) - 2rem); width: calc(var(--lado) - .8rem); transform: none; view-transition-name: lado;
+    border-radius: 28px; scrollbar-width: none; box-shadow: 0 18px 44px rgb(20 0 8 / .38), inset 0 0 0 1px rgb(217 182 127 / .24);
+    background: url(../img/cenefa-login.svg) left top / 14px repeat-y, linear-gradient(#3e0015, #3e0015) left / 14px 100% no-repeat, var(--vino); }
+  .menu-abierto .lado { left: .8rem; }
+  .listo .lado { transition: left .42s cubic-bezier(.2,.8,.2,1), visibility .42s; }
+  .menu-abierto body.interfaz .barra { margin-left: calc(var(--lado) + .8rem); border-bottom-left-radius: 18px; }
+  .yo { margin: 1.5rem .4rem .8rem .7rem; gap: .7rem; }
+  .yo small { white-space: nowrap; font-size: .69rem; letter-spacing: -.01em; }
+  .lado nav a[aria-current="page"], .lado nav a[aria-current="page"]:hover,
+  .lado nav a[aria-current="page"]::before, .lado nav a[aria-current="page"]::after {
+    background: linear-gradient(var(--vidrio), var(--vidrio)), url(../img/fondos/unrc-dia.jpg) center / cover no-repeat fixed; }
+  [data-tema="oscuro"] .lado nav a[aria-current="page"], [data-tema="oscuro"] .lado nav a[aria-current="page"]:hover,
+  [data-tema="oscuro"] .lado nav a[aria-current="page"]::before, [data-tema="oscuro"] .lado nav a[aria-current="page"]::after {
+    background-image: linear-gradient(var(--vidrio), var(--vidrio)), url(../img/fondos/unrc-noche.jpg); }
+  .lado nav a[aria-current="page"]::before { -webkit-mask: radial-gradient(circle at 0 0, transparent 17.5px, #000 18px); mask: radial-gradient(circle at 0 0, transparent 17.5px, #000 18px); }
+  .lado nav a[aria-current="page"]::after { -webkit-mask: radial-gradient(circle at 0 100%, transparent 17.5px, #000 18px); mask: radial-gradient(circle at 0 100%, transparent 17.5px, #000 18px); }
+  .lado-pie { margin: auto 1.1rem 0; padding: .7rem 0 1rem; border-top: 1px solid rgb(217 182 127 / .22); }
+}
+.lado { --vidrio: rgb(255 250 243 / .76); }
+.lado.repintar { --vidrio: rgb(255 250 243 / .761); }
+[data-tema="oscuro"] .lado { --vidrio: rgb(17 5 11 / .34); }
+[data-tema="oscuro"] .lado.repintar { --vidrio: rgb(17 5 11 / .341); }
+

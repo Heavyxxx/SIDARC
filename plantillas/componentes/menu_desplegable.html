@@ -14,7 +14,9 @@
     </section>
     {% endfor %}
   </nav>
-  <div class="lado-pie">{% include "componentes/acciones.html" %}</div>
+  <div class="lado-pie">
+    <form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button type="submit" class="enlace"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></form>
+  </div>
 </aside>
 <div class="velo" data-menu></div>
 

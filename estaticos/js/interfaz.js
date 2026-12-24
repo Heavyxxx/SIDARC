@@ -38,6 +38,12 @@
       if (botones[0]) botones[0].focus();
     }
   });
+  // La pestaña actual deja ver la foto; al terminar de deslizarse hay que
+  // pedir que se pinte de nuevo para que quede alineada con el fondo.
+  var lado = document.getElementById("menu");
+  if (lado) lado.addEventListener("transitionend", function (e) {
+    if (e.target === lado && e.propertyName === "left") lado.classList.toggle("repintar");
+  });
   marcar();
   requestAnimationFrame(function () { raiz.classList.add("listo"); });
 })();
