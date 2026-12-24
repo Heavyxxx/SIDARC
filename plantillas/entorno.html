@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static %}
 {% block clase %}rol-{{ user.rol }}{% if user.rol == "alumno" %} interfaz{% endif %}{% endblock %}
+{% block cabeza %}{% if user.rol == "alumno" %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endif %}{% endblock %}
 {% block cuerpo %}
-{% if user.rol == "alumno" %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endif %}
 <a class="saltar" href="#principal">Saltar al contenido</a>
 {% if user.rol == "alumno" %}{% include "componentes/menu_desplegable.html" %}{% else %}
 <header class="lateral lomo">

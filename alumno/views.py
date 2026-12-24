@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import Http404, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from cuentas.models import DatosEmergencia
@@ -203,14 +203,22 @@ def perfil(request):
     return render(request, "alumno/perfil.html", {"alumno": alumno, "form": form})
 
 
+def _emitidos(alumno):
+    lista = list(alumno.documentos.exclude(archivo=None).defer("archivo")[:6])
+    for d in lista:
+        d.nombre = papeles.INMEDIATOS.get(d.tipo, ("", d.tipo, ""))[1]
+    return lista
+
+
 @solo_rol("alumno")
 def documentos(request):
     alumno = request.user.alumno
     error, elegido, motivo = None, "", ""
+    bloqueos = papeles.bloqueos_solicitud(alumno)
     if request.method == "POST":
         elegido = request.POST.get("tipo", "")
         motivo = request.POST.get("motivo", "").strip()[:300]
-        if elegido not in SolicitudDocumento.Tipo.values or not motivo:
+        if elegido not in SolicitudDocumento.Tipo.values or elegido in bloqueos or not motivo:
             error = "Elige el documento y escribe para qué lo necesitas."
         else:
             try:
@@ -223,7 +231,9 @@ def documentos(request):
                 return redirect("alumno:documentos")
     return render(request, "alumno/documentos.html", {
         "inmediatos": papeles.catalogo(alumno),
-        "tipos": SolicitudDocumento.Tipo.choices,
+        "tipos": [(v, n) for v, n in SolicitudDocumento.Tipo.choices if v not in bloqueos],
+        "bloqueados": [(n, bloqueos[v]) for v, n in SolicitudDocumento.Tipo.choices if v in bloqueos],
+        "emitidos": _emitidos(alumno),
         "solicitudes": alumno.solicitudes.all()[:10],
         "error": error, "elegido": elegido, "motivo": motivo,
     })
@@ -240,4 +250,13 @@ def descargar(request):
     nombre, pdf = papeles.emitir(alumno, clave, reglas.hoy())
     respuesta = HttpResponse(pdf, content_type="application/pdf")
     respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
+    return respuesta
+
+
+@solo_rol("alumno")
+def documento(request, pk):
+    """Vuelve a entregar la copia guardada; la de otra persona no existe para quien pregunta."""
+    doc = get_object_or_404(request.user.alumno.documentos.exclude(archivo=None), pk=pk)
+    respuesta = HttpResponse(bytes(doc.archivo), content_type="application/pdf")
+    respuesta["Content-Disposition"] = f'attachment; filename="{doc.tipo}-{doc.folio}-SIMULACION.pdf"'
     return respuesta

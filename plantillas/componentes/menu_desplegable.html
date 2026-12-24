@@ -1,33 +1,37 @@
 {% load static %}
-<header class="barra">
-  <button type="button" class="abrir" popovertarget="menu"><span class="rayas" aria-hidden="true"></span>Menú</button>
-  <a class="firma" href="{% url 'alumno:inicio' %}">
-    <img class="solo-claro" src="{% static 'img/logo/emblema-guinda.png' %}" width="334" height="333" alt="">
-    <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
-    <span>SIDARC</span>
+<aside class="lado" id="menu" aria-label="Menú">
+  <button type="button" class="lado-cerrar" data-menu aria-label="Cerrar menú"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  <a class="yo" href="{% url 'alumno:perfil' %}">
+    <span class="anillo" style="--a: {{ yo.avance }}%" aria-hidden="true"><b>{{ yo.iniciales }}</b></span>
+    <span><strong>{{ yo.completo }}</strong><small>{{ yo.matricula }}{% if yo.semestre %} · {{ yo.semestre }}º semestre{% endif %}</small></span>
   </a>
-  <p class="quien">{{ user.get_full_name }}</p>
-</header>
-
-<div id="menu" class="desplegable" popover>
-  <div class="cabeza">
-    <img src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
-    <p><strong>{{ user.get_full_name }}</strong><span>{{ user.alumno.matricula }}</span></p>
-    <button type="button" class="quitar" popovertarget="menu" popovertargetaction="hide" aria-label="Cerrar menú"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
-  </div>
   <nav aria-label="Principal">
     {% regroup menu|dictsort:"grupo" by grupo as grupos %}
     {% for g in grupos %}
     <section>
       <h2>{{ g.grouper }}</h2>
-      {% for m in g.list %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page" autofocus{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span><b>{{ m.texto }}</b><small>{{ m.detalle }}</small></span></a>{% endfor %}
+      {% for m in g.list %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span>{% if m.pista %}<em>{{ m.pista }}</em>{% endif %}</a>{% endfor %}
     </section>
     {% endfor %}
   </nav>
-  <div class="pie-menu">{% include "componentes/acciones.html" %}</div>
-</div>
+  <div class="lado-pie">{% include "componentes/acciones.html" %}</div>
+</aside>
+<div class="velo" data-menu></div>
+
+<header class="barra">
+  <button type="button" class="abrir" data-menu aria-controls="menu" aria-expanded="false"><span class="rayas" aria-hidden="true"></span>Menú</button>
+  <a class="firma" href="{% url 'alumno:inicio' %}">
+    <img class="solo-claro" src="{% static 'img/logo/emblema-guinda.png' %}" width="334" height="333" alt="">
+    <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
+    <span>SIDARC</span>
+  </a>
+  <a class="identidad" href="{% url 'alumno:perfil' %}">
+    <span><strong>{{ yo.completo }}</strong><small>{{ yo.carrera }}</small></span>
+    <span class="anillo" style="--a: {{ yo.avance }}%" title="{{ yo.avance }}% de tu carrera"><b>{{ yo.iniciales }}</b></span>
+  </a>
+</header>
 
 <nav class="muelle" aria-label="Accesos rápidos">
   {% for m in menu_barra %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
-  <button type="button" popovertarget="menu"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Menú</span></button>
+  <button type="button" data-menu aria-controls="menu"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Menú</span></button>
 </nav>

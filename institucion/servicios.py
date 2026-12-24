@@ -24,6 +24,10 @@ PARAMETROS = {
     "asistencia_minima": ("Asistencia mínima (%)", 80, 0, 100, False, "Lineamientos 2025, art. 26"),
     "max_adeudos": ("Máximo de UCA adeudadas para reinscribirse", 3, 0, 20, False, "Lineamientos 2025, art. 61"),
     "max_recursamiento_parcial": ("UCA en recursamiento parcial", 2, 0, 10, False, "Lineamientos 2025, art. 62"),
+    "ss_creditos_minimos": ("Servicio social: créditos mínimos (%)", 70, 0, 100, False,
+                            "rcastellanos.cdmx.gob.mx/servicio-social, consultada el 23/12/2026"),
+    "ss_semestre_minimo": ("Servicio social: semestre mínimo", 7, 1, 12, False,
+                           "rcastellanos.cdmx.gob.mx/servicio-social, consultada el 23/12/2026"),
     "cupo_minimo_grupo": ("Estudiantes mínimos por grupo", 15, 1, 100, False, "Lineamientos 2025, art. 20"),
 }
 

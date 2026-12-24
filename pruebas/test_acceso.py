@@ -10,7 +10,7 @@ from cuentas.models import Alumno, Docente, IntentoAcceso, PersonalEscolar, Usua
 from institucion.models import Bitacora, Modalidad, ParametroAcademico, Turno, UnidadAcademica
 from institucion.servicios import PARAMETROS
 from oferta.models import (Asignatura, Grupo, Licenciatura, OfertaAcademica, Periodo, PlanEstudios)
-from tramites.models import Aviso, MovimientoEscolar, SolicitudDocumento
+from tramites.models import Aviso, Documento, MovimientoEscolar, SolicitudDocumento
 from trayectoria.models import InscripcionAsignatura, InscripcionPeriodo
 
 CLAVE = "Clave-de-Prueba-91"
@@ -251,3 +251,28 @@ class DocumentosTests(Base):
         solicitud.refresh_from_db()
         self.assertEqual(solicitud.estado, "lista")
         self.assertTrue(Bitacora.objects.filter(accion="resolvió").exists())
+
+
+class CarpetaTests(DocumentosTests):
+    # reutiliza la preparación sin repetir las pruebas de la clase base
+    test_descarga_pdf_marcado_como_simulacion = test_solo_alumnos_y_solo_por_post = None
+    test_solicitud_y_resolucion_solo_en_la_unidad_propia = None
+
+    def test_queda_guardado_y_nadie_mas_lo_descarga(self):
+        self.entrar("alumno-uno@example.com")
+        original = self.client.post("/alumno/documentos/descargar/", {"documento": "estudios"}).content
+        doc = Documento.objects.get()
+        self.assertEqual(self.client.get(f"/alumno/documentos/{doc.pk}/").content, original)
+        self.assertContains(self.client.get("/alumno/documentos/"), doc.folio)
+        self.entrar("alumno-dos@example.com")
+        self.assertEqual(self.client.get(f"/alumno/documentos/{doc.pk}/").status_code, 404)
+
+    def test_servicio_social_respeta_la_regla(self):
+        self.entrar("alumno-uno@example.com")
+        datos = {"documento": "ss_presentacion"}
+        self.assertEqual(self.client.post("/alumno/documentos/descargar/", datos).status_code, 404)
+        r = self.client.post("/alumno/documentos/", {"tipo": "ss_termino", "motivo": "x"})
+        self.assertContains(r, "Elige el documento")
+        ParametroAcademico.objects.filter(clave="ss_creditos_minimos").update(valor=0)
+        ParametroAcademico.objects.filter(clave="ss_semestre_minimo").update(valor=1)
+        self.assertEqual(self.client.post("/alumno/documentos/descargar/", datos).status_code, 200)

@@ -13,6 +13,12 @@
     }
   } catch (e) {}
 
+  // El menú se queda como lo dejaste. Se aplica antes de pintar para que no parpadee.
+  raiz.classList.add("js");
+  try {
+    if (localStorage.getItem("sidarc-menu") === "abierto" && window.innerWidth > 900) raiz.classList.add("menu-abierto");
+  } catch (e) {}
+
   function rotular() {
     var texto = raiz.dataset.tema === "oscuro" ? "Modo claro" : "Modo oscuro";
     document.querySelectorAll("[data-tema-texto]").forEach(function (e) { e.textContent = texto; });

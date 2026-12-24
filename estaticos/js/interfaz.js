@@ -16,3 +16,63 @@
     requestAnimationFrame(paso);
   });
 })();
+
+// Menú lateral: solo se cierra cuando la persona lo pide.
+(function () {
+  var raiz = document.documentElement;
+  var chico = window.matchMedia("(max-width: 900px)");
+  var botones = document.querySelectorAll("button[data-menu][aria-controls]");
+  function abierto() { return raiz.classList.contains(chico.matches ? "menu-movil" : "menu-abierto"); }
+  function marcar() { botones.forEach(function (b) { b.setAttribute("aria-expanded", abierto()); }); }
+  function poner(si) {
+    raiz.classList.toggle(chico.matches ? "menu-movil" : "menu-abierto", si);
+    if (!chico.matches) { try { localStorage.setItem("sidarc-menu", si ? "abierto" : "cerrado"); } catch (e) {} }
+    marcar();
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-menu]")) poner(!abierto());
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && abierto() && e.target.closest("#menu")) {
+      poner(false);
+      if (botones[0]) botones[0].focus();
+    }
+  });
+  marcar();
+  requestAnimationFrame(function () { raiz.classList.add("listo"); });
+})();
+
+// Obtener un documento: se descarga y aparece en la carpeta sin recargar la página.
+(function () {
+  if (!window.fetch) return;
+  document.querySelectorAll("form[data-descarga]").forEach(function (form) {
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var boton = form.querySelector("button"), antes = boton.innerHTML;
+      var aviso = document.querySelector(".aviso-vivo");
+      boton.disabled = true;
+      boton.textContent = "Preparando…";
+      try {
+        var res = await fetch(form.action, { method: "POST", body: new FormData(form), credentials: "same-origin" });
+        if (!res.ok || (res.headers.get("content-type") || "").indexOf("pdf") === -1) throw new Error();
+        var nombre = (/filename="([^"]+)"/.exec(res.headers.get("content-disposition")) || [])[1] || "documento.pdf";
+        var liga = document.createElement("a");
+        liga.href = URL.createObjectURL(await res.blob());
+        liga.download = nombre;
+        document.body.appendChild(liga);
+        liga.click();
+        liga.remove();
+        var pagina = new DOMParser().parseFromString(await (await fetch(location.href)).text(), "text/html");
+        var carpeta = document.getElementById("emitidos");
+        carpeta.innerHTML = pagina.getElementById("emitidos").innerHTML;
+        var primero = carpeta.querySelector("li");
+        if (primero) primero.classList.add("nuevo");
+        aviso.textContent = "Listo. Se descargó y quedó en tu carpeta.";
+      } catch (err) {
+        aviso.textContent = "No se pudo generar. Recarga la página e inténtalo de nuevo.";
+      }
+      boton.disabled = false;
+      boton.innerHTML = antes;
+    });
+  });
+})();

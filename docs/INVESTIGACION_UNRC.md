@@ -304,3 +304,16 @@ sin porcentajes. Reddit no se puede consultar con las herramientas usadas y los 
 - C. Lineamientos de evaluación docente: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/Normativa%202025/lineamientos-de-evaluacion-docente-urc.pdf
 - D. Estructura didáctica de las licenciaturas a distancia híbridas: https://dialnet.unirioja.es/descarga/articulo/9481340.pdf
 - E. Reglamento de Titulación: https://www.rcastellanos.cdmx.gob.mx/storage/app/media/reglamento-de-titulacion-de-estudios-de-pregrado.pdf
+
+## 12. Servicio social y documentos (consultado el 23 de diciembre de 2026)
+
+Fuente: https://rcastellanos.cdmx.gob.mx/servicio-social (la página no muestra fecha de actualización).
+
+- Requisito: ser estudiante de 7º u 8º semestre y tener al menos 70% de créditos (67.88% en Contaduría y Finanzas).
+- Duración: 480 horas, en no menos de 6 meses ni más de 2 años (art. 55).
+- Documentos para iniciar: historial académico, constancia de créditos y promedio, y formato de solicitud con datos para la carta de presentación.
+- Durante y al final: carta de aceptación, registros de asistencia, reportes mensuales, reporte global y carta de término (la página también la llama carta de liberación).
+- Las cartas y reportes piden firma autógrafa y sello original.
+- Las prácticas profesionales cuentan como una materia con créditos.
+
+POR CONFIRMAR: qué documentos puede emitir el sistema sin firma, cuáles requieren revisión y cuánto tardan. La división que usa SIDARC es una propuesta.

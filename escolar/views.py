@@ -60,6 +60,10 @@ def inicio(request):
 def parametros(request):
     if not request.user.has_perm("institucion.editar_parametros"):
         raise PermissionDenied
+    for clave, (nombre, inicial, minimo, maximo, pc, origen) in reglas.PARAMETROS.items():
+        ParametroAcademico.objects.get_or_create(clave=clave, defaults={
+            "nombre": nombre, "valor": inicial, "minimo": minimo, "maximo": maximo,
+            "por_confirmar": pc, "origen": origen})
     registros = list(ParametroAcademico.objects.all())
     errores = []
     if request.method == "POST":

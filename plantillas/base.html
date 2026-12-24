@@ -7,6 +7,7 @@
   <link rel="icon" href="{% static 'img/logo/icono.png' %}" type="image/png">
   <link rel="stylesheet" href="{% static 'css/sidarc.css' %}">
   <script src="{% static 'js/tema.js' %}"></script>
+  {% block cabeza %}{% endblock %}
 </head>
 <body class="{% block clase %}{% endblock %}">
   {% include "componentes/iconos.html" %}

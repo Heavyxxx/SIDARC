@@ -1,27 +1,58 @@
 {% extends "entorno.html" %}
 {% block titulo %}Documentos{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Tus documentos</h1><p class="tenue">Lo que el sistema puede armar con tus datos se descarga al momento. Lo demás se solicita y se sigue desde aquí.</p></div></div>
-
-<section class="papeles" aria-labelledby="ya">
-  <h2 id="ya">Descarga inmediata</h2>
-  <ul>
-    {% for d in inmediatos %}
-    <li{% if d.motivo %} class="cerrado"{% endif %}>
-      <span class="folio-doblado" aria-hidden="true">PDF</span>
-      <div><h3>{{ d.nombre }}</h3><p>{{ d.detalle }}</p>{% if d.motivo %}<p class="porque">{{ d.motivo }}</p>{% endif %}</div>
-      {% if not d.motivo %}
-      <form method="post" action="{% url 'alumno:descargar' %}">{% csrf_token %}
-        <button type="submit" class="boton" name="documento" value="{{ d.clave }}">Descargar<span class="solo-lector"> {{ d.nombre }}</span></button></form>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  <p class="tenue">Cada PDF lleva folio y la marca «Simulación, sin validez oficial».</p>
-</section>
+<div class="encabezado"><div><h1>Tus documentos</h1><p class="tenue">Pídelos y quedan en tu carpeta al momento. Solo lo que necesita revisión se solicita.</p></div></div>
+<p class="aviso-vivo" role="status"></p>
 
 <div class="pliego">
   <div>
+    {% regroup inmediatos by grupo as familias %}
+    {% for f in familias %}
+    <section class="papeles">
+      <h2>{{ f.grouper }}</h2>
+      <ul>
+        {% for d in f.list %}
+        <li{% if d.motivo %} class="cerrado"{% endif %}>
+          <span class="folio-doblado" aria-hidden="true">PDF</span>
+          <div><h3>{{ d.nombre }}</h3><p>{{ d.detalle }}</p>{% if d.motivo %}<p class="porque">{{ d.motivo }}</p>{% endif %}</div>
+          {% if not d.motivo %}
+          <form method="post" action="{% url 'alumno:descargar' %}" data-descarga>{% csrf_token %}<input type="hidden" name="documento" value="{{ d.clave }}">
+            <button type="submit" class="boton">Obtener<span class="solo-lector"> {{ d.nombre }}</span></button></form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside>
+    <section class="carpeta" id="emitidos" aria-labelledby="titulo-carpeta">
+      <h2 id="titulo-carpeta">Tu carpeta</h2>
+      {% if emitidos %}<ul>{% for d in emitidos %}
+        <li><a href="{% url 'alumno:documento' d.pk %}"><strong>{{ d.nombre }}</strong><span>Folio {{ d.folio }} · volver a descargar</span></a></li>
+      {% endfor %}</ul>
+      {% else %}<p class="vacio">Lo que obtengas se guarda aquí.</p>{% endif %}
+    </section>
+  </aside>
+</div>
+
+<div class="pliego">
+  <div>
+    <section aria-labelledby="pedir">
+      <h2 id="pedir">Solicitar con revisión</h2>
+      {% if error %}<div class="alerta error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" data-cargando="Enviando…">
+        {% csrf_token %}
+        <div class="campo"><label for="tipo">Documento</label>
+          <select id="tipo" name="tipo" required>{% for valor, texto in tipos %}<option value="{{ valor }}"{% if valor == elegido %} selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="motivo">¿Para qué lo necesitas?</label><textarea id="motivo" name="motivo" maxlength="300" required>{{ motivo }}</textarea></div>
+        <button type="submit" class="boton">Enviar solicitud</button>
+      </form>
+      {% if bloqueados %}<ul class="despues">{% for nombre, cuando in bloqueados %}<li>{{ nombre }}: disponible {{ cuando }}.</li>{% endfor %}</ul>{% endif %}
+    </section>
+  </div>
+  <aside>
     <section aria-labelledby="mias">
       <h2 id="mias">Tus solicitudes</h2>
       {% if solicitudes %}
@@ -36,19 +67,6 @@
         {% endfor %}
       </ol>
       {% else %}<p class="vacio">No has enviado solicitudes.</p>{% endif %}
-    </section>
-  </div>
-  <aside>
-    <section aria-labelledby="pedir">
-      <h2 id="pedir">Solicitar otro</h2>
-      {% if error %}<div class="alerta error" role="alert">{{ error }}</div>{% endif %}
-      <form method="post" data-cargando="Enviando…">
-        {% csrf_token %}
-        <div class="campo"><label for="tipo">Documento</label>
-          <select id="tipo" name="tipo" required>{% for valor, texto in tipos %}<option value="{{ valor }}"{% if valor == elegido %} selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
-        <div class="campo"><label for="motivo">¿Para qué lo necesitas?</label><textarea id="motivo" name="motivo" maxlength="300" required>{{ motivo }}</textarea></div>
-        <button type="submit" class="boton">Enviar solicitud</button>
-      </form>
       <p class="tenue">El tiempo de respuesta está por confirmar con control escolar.</p>
     </section>
   </aside>

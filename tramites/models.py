@@ -33,6 +33,10 @@ class Documento(models.Model):
     tipo = models.CharField(max_length=60)
     folio = models.CharField(max_length=30, unique=True)
     emitido = models.DateTimeField(auto_now_add=True)
+    archivo = models.BinaryField(null=True)  # copia exacta de lo entregado
+
+    class Meta:
+        ordering = ["-emitido", "-pk"]
 
 
 class SolicitudDocumento(models.Model):
@@ -41,7 +45,9 @@ class SolicitudDocumento(models.Model):
     class Tipo(models.TextChoices):
         CERTIFICADO = "certificado_parcial", "Certificado parcial de estudios"
         CREDENCIAL = "credencial", "Reposición de credencial"
-        PRESENTACION = "carta_presentacion", "Carta de presentación"
+        PRESENTACION = "carta_presentacion", "Carta de presentación de prácticas profesionales"
+        PRACTICAS_TERMINO = "practicas_termino", "Constancia de prácticas profesionales"
+        SS_TERMINO = "ss_termino", "Carta de término de servicio social"
 
     class Estado(models.TextChoices):
         PENDIENTE = "pendiente", "En revisión"
