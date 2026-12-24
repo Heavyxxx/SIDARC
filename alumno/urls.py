@@ -9,5 +9,7 @@ urlpatterns = [
     path("calificaciones/", views.calificaciones, name="calificaciones"),
     path("kardex/", views.kardex, name="kardex"),
     path("plan/", views.plan, name="plan"),
+    path("documentos/", views.documentos, name="documentos"),
+    path("documentos/descargar/", views.descargar, name="descargar"),
     path("perfil/", views.perfil, name="perfil"),
 ]

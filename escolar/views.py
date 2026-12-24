@@ -11,7 +11,7 @@ from cuentas.permisos import solo_rol
 from institucion import servicios as reglas
 from institucion.models import Bitacora, ParametroAcademico
 from oferta.models import EventoCalendario, Grupo, Periodo
-from tramites.models import MovimientoEscolar
+from tramites.models import MovimientoEscolar, SolicitudDocumento
 from trayectoria import evaluacion
 from trayectoria.models import CorreccionCalificacion
 
@@ -122,4 +122,30 @@ def correcciones(request):
     return render(request, "escolar/correcciones.html", {
         "pendientes": propias.filter(estado="pendiente").order_by("creada"),
         "resueltas": propias.exclude(estado="pendiente").order_by("-creada")[:10],
+    })
+
+
+@solo_rol("escolar")
+def solicitudes(request):
+    propias = SolicitudDocumento.objects.filter(
+        alumno__oferta__unidad__in=request.user.escolar.unidades.all()
+    ).select_related("alumno__usuario", "alumno__oferta__unidad")
+    if request.method == "POST":
+        identificador = request.POST.get("id", "")
+        solicitud = get_object_or_404(propias, pk=identificador if identificador.isdigit() else 0, estado="pendiente")
+        decision = request.POST.get("decision")
+        respuesta = request.POST.get("respuesta", "").strip()[:300]
+        if decision not in ("lista", "rechazada") or (decision == "rechazada" and not respuesta):
+            messages.error(request, "Para rechazar escribe el motivo.")
+        else:
+            with transaction.atomic():
+                solicitud.estado, solicitud.respuesta, solicitud.resuelto = decision, respuesta, reglas.hoy()
+                solicitud.save()
+                Bitacora.objects.create(usuario=request.user, objeto=f"Solicitud de documento {solicitud.pk}",
+                                        accion="resolvió", valor_anterior="pendiente", valor_nuevo=decision)
+            messages.success(request, "Solicitud resuelta. El alumno ya puede verla.")
+        return redirect("escolar:solicitudes")
+    return render(request, "escolar/solicitudes.html", {
+        "pendientes": propias.filter(estado="pendiente").order_by("solicitado", "pk"),
+        "resueltas": propias.exclude(estado="pendiente")[:10],
     })

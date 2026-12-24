@@ -1,9 +1,11 @@
 from datetime import timedelta
 
 from django.contrib import messages
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from cuentas.models import DatosEmergencia
 from cuentas.permisos import solo_rol
@@ -11,7 +13,8 @@ from institucion import servicios as reglas
 from institucion.models import Bitacora
 from oferta.agenda import agenda, semana
 from oferta.models import EventoCalendario, Grupo, Periodo
-from tramites.models import Aviso
+from tramites import documentos as papeles
+from tramites.models import Aviso, SolicitudDocumento
 from trayectoria import servicios
 from trayectoria.models import Calificacion, InscripcionAsignatura
 
@@ -71,6 +74,8 @@ def inicio(request):
             )
     for a in resumen["adeudos"]:
         pendientes.append(f"Adeudas {a}.")
+    for doc in alumno.solicitudes.filter(estado="lista"):
+        pendientes.append(f"{doc.get_tipo_display()}: ya puedes recogerlo en control escolar.")
     for mov in alumno.movimientos.filter(estado="pendiente"):
         pendientes.append(f"Tu solicitud de {mov.get_tipo_display().lower()} está en revisión.")
     if alumno.estatus in ("inactivo", "baja_temporal", "baja_definitiva"):
@@ -196,3 +201,43 @@ def perfil(request):
         messages.success(request, "Tus datos se guardaron.")
         return redirect("alumno:perfil")
     return render(request, "alumno/perfil.html", {"alumno": alumno, "form": form})
+
+
+@solo_rol("alumno")
+def documentos(request):
+    alumno = request.user.alumno
+    error, elegido, motivo = None, "", ""
+    if request.method == "POST":
+        elegido = request.POST.get("tipo", "")
+        motivo = request.POST.get("motivo", "").strip()[:300]
+        if elegido not in SolicitudDocumento.Tipo.values or not motivo:
+            error = "Elige el documento y escribe para qué lo necesitas."
+        else:
+            try:
+                with transaction.atomic():
+                    SolicitudDocumento.objects.create(alumno=alumno, tipo=elegido, motivo=motivo, solicitado=reglas.hoy())
+            except IntegrityError:
+                error = "Ya tienes una solicitud de ese documento en revisión."
+            else:
+                messages.success(request, "Solicitud enviada. Aquí verás en qué va.")
+                return redirect("alumno:documentos")
+    return render(request, "alumno/documentos.html", {
+        "inmediatos": papeles.catalogo(alumno),
+        "tipos": SolicitudDocumento.Tipo.choices,
+        "solicitudes": alumno.solicitudes.all()[:10],
+        "error": error, "elegido": elegido, "motivo": motivo,
+    })
+
+
+@require_POST
+@solo_rol("alumno")
+def descargar(request):
+    # El alumno sale de la sesión: no hay forma de pedir el documento de otra persona.
+    alumno = request.user.alumno
+    clave = request.POST.get("documento", "")
+    if clave not in {d["clave"] for d in papeles.catalogo(alumno) if not d["motivo"]}:
+        raise Http404
+    nombre, pdf = papeles.emitir(alumno, clave, reglas.hoy())
+    respuesta = HttpResponse(pdf, content_type="application/pdf")
+    respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
+    return respuesta

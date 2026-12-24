@@ -35,6 +35,33 @@ class Documento(models.Model):
     emitido = models.DateTimeField(auto_now_add=True)
 
 
+class SolicitudDocumento(models.Model):
+    """Documentos que necesitan revisión de control escolar."""
+
+    class Tipo(models.TextChoices):
+        CERTIFICADO = "certificado_parcial", "Certificado parcial de estudios"
+        CREDENCIAL = "credencial", "Reposición de credencial"
+        PRESENTACION = "carta_presentacion", "Carta de presentación"
+
+    class Estado(models.TextChoices):
+        PENDIENTE = "pendiente", "En revisión"
+        LISTA = "lista", "Lista para recoger"
+        RECHAZADA = "rechazada", "Rechazada"
+
+    alumno = models.ForeignKey("cuentas.Alumno", on_delete=models.CASCADE, related_name="solicitudes")
+    tipo = models.CharField(max_length=30, choices=Tipo.choices)
+    motivo = models.CharField(max_length=300)
+    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE)
+    respuesta = models.CharField(max_length=300, blank=True)
+    solicitado = models.DateField()
+    resuelto = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-solicitado", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["alumno", "tipo"], condition=models.Q(estado="pendiente"),
+                                               name="una_solicitud_pendiente_por_tipo")]
+
+
 class Aviso(models.Model):
     """Sin destino = para toda la unidad o universidad, según `unidad` y `rol`."""
 

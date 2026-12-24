@@ -10,7 +10,8 @@ from cuentas.models import Alumno, Docente, IntentoAcceso, PersonalEscolar, Usua
 from institucion.models import Bitacora, Modalidad, ParametroAcademico, Turno, UnidadAcademica
 from institucion.servicios import PARAMETROS
 from oferta.models import (Asignatura, Grupo, Licenciatura, OfertaAcademica, Periodo, PlanEstudios)
-from tramites.models import Aviso, MovimientoEscolar
+from tramites.models import Aviso, MovimientoEscolar, SolicitudDocumento
+from trayectoria.models import InscripcionAsignatura, InscripcionPeriodo
 
 CLAVE = "Clave-de-Prueba-91"
 
@@ -209,3 +210,44 @@ class ReinicioTests(Base):
 
     def test_los_archivos_llevan_version(self):
         self.assertRegex(self.client.get("/entrar/").content.decode(), r"js/login\.js\?v=\d+")
+
+
+class DocumentosTests(Base):
+    def setUp(self):
+        for lado in self.lados.values():
+            inscripcion = InscripcionPeriodo.objects.create(alumno=lado["alumno"].alumno, periodo=self.periodo,
+                                                            semestre=1)
+            InscripcionAsignatura.objects.create(inscripcion=inscripcion, grupo=lado["grupo"])
+
+    def entrar(self, correo, clave=CLAVE):
+        self.client.logout()
+        return super().entrar(correo, clave)
+
+    def test_descarga_pdf_marcado_como_simulacion(self):
+        self.entrar("alumno-uno@example.com")
+        r = self.client.post("/alumno/documentos/descargar/", {"documento": "estudios"})
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertTrue(r.content.startswith(b"%PDF"))
+        self.assertIn(b"SIMULACION SIN VALIDEZ OFICIAL", r.content)
+
+    def test_solo_alumnos_y_solo_por_post(self):
+        self.entrar("docente-uno@example.com")
+        self.assertEqual(self.client.post("/alumno/documentos/descargar/", {"documento": "estudios"}).status_code, 403)
+        self.entrar("alumno-uno@example.com")
+        self.assertEqual(self.client.get("/alumno/documentos/descargar/").status_code, 405)
+        self.assertEqual(self.client.post("/alumno/documentos/descargar/", {"documento": "otro"}).status_code, 404)
+
+    def test_solicitud_y_resolucion_solo_en_la_unidad_propia(self):
+        self.entrar("alumno-dos@example.com")
+        datos = {"tipo": "credencial", "motivo": "La perdí"}
+        self.client.post("/alumno/documentos/", datos)
+        self.assertContains(self.client.post("/alumno/documentos/", datos), "Ya tienes una solicitud")
+        solicitud = SolicitudDocumento.objects.get()
+        self.entrar("escolar-uno@example.com")
+        r = self.client.post("/escolar/solicitudes/", {"id": solicitud.pk, "decision": "lista"})
+        self.assertEqual(r.status_code, 404)
+        self.entrar("escolar-dos@example.com")
+        self.client.post("/escolar/solicitudes/", {"id": solicitud.pk, "decision": "lista"})
+        solicitud.refresh_from_db()
+        self.assertEqual(solicitud.estado, "lista")
+        self.assertTrue(Bitacora.objects.filter(accion="resolvió").exists())

@@ -1,0 +1,33 @@
+{% load static %}
+<header class="barra">
+  <button type="button" class="abrir" popovertarget="menu"><span class="rayas" aria-hidden="true"></span>Menú</button>
+  <a class="firma" href="{% url 'alumno:inicio' %}">
+    <img class="solo-claro" src="{% static 'img/logo/emblema-guinda.png' %}" width="334" height="333" alt="">
+    <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
+    <span>SIDARC</span>
+  </a>
+  <p class="quien">{{ user.get_full_name }}</p>
+</header>
+
+<div id="menu" class="desplegable" popover>
+  <div class="cabeza">
+    <img src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
+    <p><strong>{{ user.get_full_name }}</strong><span>{{ user.alumno.matricula }}</span></p>
+    <button type="button" class="quitar" popovertarget="menu" popovertargetaction="hide" aria-label="Cerrar menú"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  </div>
+  <nav aria-label="Principal">
+    {% regroup menu|dictsort:"grupo" by grupo as grupos %}
+    {% for g in grupos %}
+    <section>
+      <h2>{{ g.grouper }}</h2>
+      {% for m in g.list %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page" autofocus{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span><b>{{ m.texto }}</b><small>{{ m.detalle }}</small></span></a>{% endfor %}
+    </section>
+    {% endfor %}
+  </nav>
+  <div class="pie-menu">{% include "componentes/acciones.html" %}</div>
+</div>
+
+<nav class="muelle" aria-label="Accesos rápidos">
+  {% for m in menu_barra %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
+  <button type="button" popovertarget="menu"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Menú</span></button>
+</nav>

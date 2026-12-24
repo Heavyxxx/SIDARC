@@ -1,0 +1,56 @@
+{% extends "entorno.html" %}
+{% block titulo %}Documentos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Tus documentos</h1><p class="tenue">Lo que el sistema puede armar con tus datos se descarga al momento. Lo demás se solicita y se sigue desde aquí.</p></div></div>
+
+<section class="papeles" aria-labelledby="ya">
+  <h2 id="ya">Descarga inmediata</h2>
+  <ul>
+    {% for d in inmediatos %}
+    <li{% if d.motivo %} class="cerrado"{% endif %}>
+      <span class="folio-doblado" aria-hidden="true">PDF</span>
+      <div><h3>{{ d.nombre }}</h3><p>{{ d.detalle }}</p>{% if d.motivo %}<p class="porque">{{ d.motivo }}</p>{% endif %}</div>
+      {% if not d.motivo %}
+      <form method="post" action="{% url 'alumno:descargar' %}">{% csrf_token %}
+        <button type="submit" class="boton" name="documento" value="{{ d.clave }}">Descargar<span class="solo-lector"> {{ d.nombre }}</span></button></form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="tenue">Cada PDF lleva folio y la marca «Simulación, sin validez oficial».</p>
+</section>
+
+<div class="pliego">
+  <div>
+    <section aria-labelledby="mias">
+      <h2 id="mias">Tus solicitudes</h2>
+      {% if solicitudes %}
+      <ol class="rastro">
+        {% for s in solicitudes %}
+        <li class="{{ s.estado }}">
+          <h3>{{ s.get_tipo_display }}</h3>
+          <p class="estado">{{ s.get_estado_display }}</p>
+          <p class="tenue">Enviada el {{ s.solicitado|date:"j \d\e F"|lower }}{% if s.resuelto %} · resuelta el {{ s.resuelto|date:"j \d\e F"|lower }}{% endif %}</p>
+          {% if s.respuesta %}<p>{{ s.respuesta }}</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="vacio">No has enviado solicitudes.</p>{% endif %}
+    </section>
+  </div>
+  <aside>
+    <section aria-labelledby="pedir">
+      <h2 id="pedir">Solicitar otro</h2>
+      {% if error %}<div class="alerta error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" data-cargando="Enviando…">
+        {% csrf_token %}
+        <div class="campo"><label for="tipo">Documento</label>
+          <select id="tipo" name="tipo" required>{% for valor, texto in tipos %}<option value="{{ valor }}"{% if valor == elegido %} selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="motivo">¿Para qué lo necesitas?</label><textarea id="motivo" name="motivo" maxlength="300" required>{{ motivo }}</textarea></div>
+        <button type="submit" class="boton">Enviar solicitud</button>
+      </form>
+      <p class="tenue">El tiempo de respuesta está por confirmar con control escolar.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

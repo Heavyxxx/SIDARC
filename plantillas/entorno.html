@@ -3,6 +3,7 @@
 {% block cuerpo %}
 {% if user.rol == "alumno" %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endif %}
 <a class="saltar" href="#principal">Saltar al contenido</a>
+{% if user.rol == "alumno" %}{% include "componentes/menu_desplegable.html" %}{% else %}
 <header class="lateral lomo">
   <div class="greca" aria-hidden="true"></div>
   <div class="marca"><img src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt=""> SIDARC</div>
@@ -23,6 +24,7 @@
     </div>
   </details>
 </nav>
+{% endif %}
 <div class="contenido">
   <main id="principal">
     {% for m in messages %}<div class="alerta {% if m.tags == 'error' %}error{% else %}exito{% endif %}" role="status"><svg class="icono" aria-hidden="true"><use href="#i-{% if m.tags == 'error' %}alerta{% else %}ok{% endif %}"/></svg>{{ m }}</div>{% endfor %}
