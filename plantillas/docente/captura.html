@@ -41,5 +41,15 @@
   </div>
   {% endif %}
 </form>
+{% if reiniciable %}
+<details class="reinicio">
+  <summary class="boton secundario">Reiniciar calificaciones (demo)</summary>
+  <form method="post" action="{% url 'docente:reiniciar' grupo.pk %}" data-reiniciar data-cargando="Reiniciando…">
+    {% csrf_token %}
+    <p>Se borran las calificaciones y correcciones de este grupo, y el acta vuelve a quedar abierta. Los alumnos dejan de verlas. Solo existe en la demostración.</p>
+    <button type="submit" class="boton peligro">Sí, reiniciar este grupo</button>
+  </form>
+</details>
+{% endif %}
 <script src="{% static 'js/captura.js' %}"></script>
 {% endblock %}

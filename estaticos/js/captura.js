@@ -101,6 +101,8 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   form.addEventListener("submit", function () { cambios = false; });
+  var reinicio = document.querySelector("[data-reiniciar]");
+  if (reinicio) reinicio.addEventListener("submit", function () { cambios = false; });
   window.addEventListener("beforeunload", function (e) { if (cambios) e.preventDefault(); });
   filas.forEach(refrescar);
   contar();

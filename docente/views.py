@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from cuentas.permisos import solo_rol
 from institucion import servicios as reglas
@@ -186,6 +187,8 @@ def captura(request, pk):
         "por_modulos": evaluacion.es_por_modulos(g), "formas": Grupo.Captura.choices,
         "bloqueada": any(f["calificacion"] for f in filas),
         "demo": settings.ACCESO_DEMO,
+        "reiniciable": settings.ACCESO_DEMO and g.periodo.actual and (
+            g.acta == "cerrada" or any(f["calificacion"] for f in filas)),
         "escala": reglas.valor("escala_maxima"), "aprobatoria": reglas.valor("minima_aprobatoria"),
     })
 
@@ -229,6 +232,19 @@ def cerrar(request, pk):
         "grupo": g, "r": evaluacion.resumen_cierre(g), "pestana": "captura",
         "asistencia_minima": reglas.valor("asistencia_minima"),
     })
+
+
+@solo_rol("docente")
+@require_POST
+def reiniciar(request, pk):
+    g = _grupo(request, pk)
+    try:
+        evaluacion.reiniciar_acta(g, request.user)
+    except ValidationError as e:
+        messages.error(request, e.message)
+    else:
+        messages.success(request, "Calificaciones reiniciadas. El acta está abierta otra vez.")
+    return redirect("docente:captura", pk=g.pk)
 
 
 @solo_rol("docente")

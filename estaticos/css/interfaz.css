@@ -460,3 +460,33 @@ body.interfaz::after { background-image: url(../img/fondos/unrc-noche.jpg); opac
   .interfaz .en-linea { flex-direction: column; align-items: stretch; }
   .interfaz .en-linea input, .interfaz .en-linea .boton { width: 5.4rem; min-width: 0; padding-inline: .4rem; }
 }
+
+.interfaz .reinicio { margin-top: 1.2rem; }
+.interfaz .reinicio summary { width: fit-content; list-style: none; background: var(--cristal); backdrop-filter: blur(9px); }
+.interfaz .reinicio summary::-webkit-details-marker { display: none; }
+.interfaz .reinicio form { max-width: 36rem; margin-top: .8rem; padding: 1.1rem 1.3rem; background: var(--cristal); border: 1px solid var(--cristal-borde); border-radius: 18px; box-shadow: var(--sombra); backdrop-filter: blur(9px); }
+
+/* ---------- celular ---------- */
+@media (max-width: 900px) {
+  /* con menos de 16px, iPhone acerca la pantalla al tocar un campo */
+  .interfaz input:not([type="checkbox"]), .interfaz select, .interfaz textarea { font-size: 1rem; }
+  .interfaz select { width: 100%; min-width: 0; }
+  .interfaz .en-linea input { width: 5.5rem; }
+  /* la equis se queda a la vista aunque el menú sea largo */
+  .lado-cerrar { position: sticky; top: .8rem; align-self: flex-end; flex: none; z-index: 2; margin: .8rem .8rem -3.4rem 0; background: #6d1731; }
+  .lado { overscroll-behavior: contain; }
+  .yo { margin-right: 4rem; }
+}
+@media (max-width: 900px) {
+  /* dvh descuenta la barra del navegador del teléfono */
+  .lado { max-height: 92dvh; }
+  .lado-pie { padding-bottom: calc(1.4rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 720px) {
+  .interfaz main > .filtros .campo { flex: 1 1 100%; min-width: 0; }
+  .interfaz .filtros input { width: 100%; }
+  .interfaz .filtros .boton, .interfaz .formulario-corto .boton { flex: 1; justify-self: stretch; width: 100%; }
+  .interfaz main > .pestanas { width: 100%; flex-wrap: nowrap; padding: 0 .2rem; }
+  .interfaz main > .pestanas a { flex: 1; padding-inline: .3rem; text-align: center; font-size: .92rem; }
+  .interfaz .relleno-demo .boton, .interfaz .reinicio summary, .interfaz .reinicio .boton { width: 100%; }
+}

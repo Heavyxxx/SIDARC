@@ -2,6 +2,7 @@
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -126,6 +127,28 @@ def actualizar_estatus(alumno):
         if nuevo != alumno.estatus:
             alumno.estatus = nuevo
             alumno.save(update_fields=["estatus"])
+
+
+@transaction.atomic
+def reiniciar_acta(grupo, usuario):
+    """Solo para demostrar: deja el acta abierta y sin calificaciones. En producción no existe."""
+    _exigir_docente(grupo, usuario)
+    if not settings.ACCESO_DEMO:
+        raise ValidationError("El reinicio solo existe en modo demostración.")
+    if not grupo.periodo.actual:
+        raise ValidationError("Los periodos anteriores no se reinician: son el historial.")
+    propias = Calificacion.objects.filter(inscripcion__grupo=grupo)
+    total = propias.count()
+    CorreccionCalificacion.objects.filter(calificacion__in=propias).delete()
+    propias.delete()
+    anterior = grupo.acta
+    grupo.acta = Grupo.Acta.ABIERTA
+    grupo.save(update_fields=["acta"])
+    for i in grupo.inscritos.select_related("inscripcion__alumno"):
+        actualizar_estatus(i.inscripcion.alumno)
+    Bitacora.objects.create(usuario=usuario, unidad=grupo.oferta.unidad,
+                            objeto=f"Acta {grupo.clave} {grupo.asignatura.clave}", accion="reinicio (demo)",
+                            valor_anterior=f"{anterior}, {total} calificaciones", valor_nuevo="abierta, sin calificaciones")
 
 
 def resumen_cierre(grupo):

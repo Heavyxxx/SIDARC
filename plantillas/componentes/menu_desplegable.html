@@ -39,6 +39,6 @@
 </header>
 
 <nav class="muelle" aria-label="Accesos rápidos">
-  {% for m in menu_barra %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
+  {% for m in menu_barra %}<a href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.corto }}</span></a>{% endfor %}
   <button type="button" data-menu aria-controls="menu"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Menú</span></button>
 </nav>

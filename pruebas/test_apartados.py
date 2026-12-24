@@ -2,12 +2,14 @@
 from datetime import date
 
 from django.contrib.auth.models import Permission
+from django.test import override_settings
 from django.urls import reverse
 
 from cuentas.models import Alumno, DatosEmergencia
 from institucion.models import Bitacora
 from oferta.models import EventoCalendario
 from tramites.models import Aviso, MovimientoEscolar
+from trayectoria.models import Calificacion, InscripcionAsignatura, InscripcionPeriodo
 
 from .test_acceso import Base
 
@@ -108,3 +110,26 @@ class ApartadosTests(Base):
         self.assertIn(b"SIMULACION SIN VALIDEZ OFICIAL", r.content)
         self.como("docente", "dos")
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    @override_settings(ACCESO_DEMO=True)
+    def test_reiniciar_acta_en_demo(self):
+        g = self.lados["uno"]["grupo"]
+        ins = InscripcionPeriodo.objects.create(alumno=Alumno.objects.get(matricula="MAT-uno"), periodo=g.periodo,
+                                                semestre=1)
+        ia = InscripcionAsignatura.objects.create(inscripcion=ins, grupo=g)
+        Calificacion.objects.create(inscripcion=ia, final=8, acreditada=True, estado="cerrada")
+        g.acta = "cerrada"
+        g.save()
+        url = reverse("docente:reiniciar", args=[g.pk])
+        self.como("docente", "dos")
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.como("docente")
+        self.assertEqual(self.client.get(url).status_code, 405)
+        with override_settings(ACCESO_DEMO=False):
+            self.client.post(url)
+        self.assertTrue(Calificacion.objects.exists())
+        self.client.post(url)
+        g.refresh_from_db()
+        self.assertEqual(g.acta, "abierta")
+        self.assertFalse(Calificacion.objects.exists())
+        self.assertTrue(Bitacora.objects.filter(accion="reinicio (demo)").exists())
