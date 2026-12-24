@@ -1,30 +1,9 @@
 {% extends "base.html" %}{% load static %}
-{% block clase %}rol-{{ user.rol }}{% if user.rol == "alumno" %} interfaz{% endif %}{% endblock %}
-{% block cabeza %}{% if user.rol == "alumno" %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endif %}{% endblock %}
+{% block clase %}rol-{{ user.rol }} interfaz{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="{% static 'css/interfaz.css' %}"><script src="{% static 'js/interfaz.js' %}" defer></script>{% endblock %}
 {% block cuerpo %}
 <a class="saltar" href="#principal">Saltar al contenido</a>
-{% if user.rol == "alumno" %}{% include "componentes/menu_desplegable.html" %}{% else %}
-<header class="lateral lomo">
-  <div class="greca" aria-hidden="true"></div>
-  <div class="marca"><img src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt=""> SIDARC</div>
-  <div class="rol">{{ user.get_rol_display }}</div>
-  <nav aria-label="Principal">{% include "componentes/menu.html" %}</nav>
-  <div class="pie-lateral">
-    <p>{{ user.get_full_name }}</p>
-    {% include "componentes/acciones.html" %}
-  </div>
-</header>
-<nav class="movil lomo" aria-label="Principal (celular)">
-  {% for m in menu_barra %}<a class="enlace" href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
-  <details>
-    <summary class="enlace{% if mas_activo %} activo{% endif %}"><svg class="icono" aria-hidden="true"><use href="#i-mas"/></svg><span>Más</span></summary>
-    <div class="hoja lomo">
-      {% for m in menu_mas %}<a class="enlace" href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}
-      {% include "componentes/acciones.html" %}
-    </div>
-  </details>
-</nav>
-{% endif %}
+{% include "componentes/menu_desplegable.html" %}
 <div class="contenido">
   <main id="principal">
     {% for m in messages %}<div class="alerta {% if m.tags == 'error' %}error{% else %}exito{% endif %}" role="status"><svg class="icono" aria-hidden="true"><use href="#i-{% if m.tags == 'error' %}alerta{% else %}ok{% endif %}"/></svg>{{ m }}</div>{% endfor %}
@@ -32,4 +11,5 @@
   </main>
   {% include "componentes/pie.html" %}
 </div>
+{% include "componentes/despedida.html" %}
 {% endblock %}

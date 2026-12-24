@@ -82,3 +82,35 @@
     });
   });
 })();
+
+// Despedida: se abre desde el botón y la pantalla de acceso se descubre después.
+(function () {
+  var telon = document.querySelector(".despedida");
+  var form = document.querySelector("form[data-salir]");
+  if (!telon || !form) return;
+  var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ido = false, espera = null;
+  function irse() {
+    if (ido) return;
+    ido = true;
+    clearTimeout(espera);
+    try { sessionStorage.setItem("sidarc-saliendo", "1"); } catch (e) {}
+    form.submit();
+  }
+  form.addEventListener("submit", function (e) {
+    // Con calificaciones sin guardar, el navegador pregunta primero; sin cortina encima.
+    if (document.documentElement.dataset.sinGuardar) return;
+    e.preventDefault();
+    if (!telon.hidden) return;
+    var r = form.getBoundingClientRect();
+    telon.style.setProperty("--ox", (r.left + r.width / 2) + "px");
+    telon.style.setProperty("--oy", (r.top + r.height / 2) + "px");
+    telon.hidden = false;
+    telon.focus();
+    espera = setTimeout(irse, quieto ? 900 : 1900);
+  });
+  telon.addEventListener("click", irse);
+  telon.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Enter") irse(); });
+  // Al volver con «Atrás» no debe quedar la cortina puesta.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) window.location.reload(); });
+})();

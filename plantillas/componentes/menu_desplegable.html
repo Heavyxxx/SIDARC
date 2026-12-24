@@ -1,9 +1,9 @@
 {% load static %}
 <aside class="lado" id="menu" aria-label="Menú">
   <button type="button" class="lado-cerrar" data-menu aria-label="Cerrar menú"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
-  <a class="yo" href="{% url 'alumno:perfil' %}">
+  <a class="yo" href="{{ yo.url }}">
     <span class="anillo" style="--a: {{ yo.avance }}%" aria-hidden="true"><b>{{ yo.iniciales }}</b></span>
-    <span><strong>{{ yo.completo }}</strong><small>{{ yo.matricula }}{% if yo.semestre %} · {{ yo.semestre }}º semestre{% endif %}</small></span>
+    <span><strong>{{ yo.completo }}</strong><small>{{ yo.clave }}</small></span>
   </a>
   <nav aria-label="Principal">
     {% regroup menu|dictsort:"grupo" by grupo as grupos %}
@@ -15,14 +15,14 @@
     {% endfor %}
   </nav>
   <div class="lado-pie">
-    <form method="post" action="{% url 'cuentas:salir' %}">{% csrf_token %}<button type="submit" class="enlace"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></form>
+    <form method="post" action="{% url 'cuentas:salir' %}" data-salir>{% csrf_token %}<button type="submit" class="enlace"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg><span>Cerrar sesión</span></button></form>
   </div>
 </aside>
 <div class="velo" data-menu></div>
 
 <header class="barra">
   <button type="button" class="abrir" data-menu aria-controls="menu" aria-expanded="false"><span class="rayas" aria-hidden="true"></span>Menú</button>
-  <a class="firma" href="{% url 'alumno:inicio' %}">
+  <a class="firma" href="{{ yo.inicio }}">
     <img class="solo-claro" src="{% static 'img/logo/emblema-guinda.png' %}" width="334" height="333" alt="">
     <img class="solo-oscuro" src="{% static 'img/logo/emblema-claro.png' %}" width="330" height="333" alt="">
     <span>SIDARC</span>
@@ -31,9 +31,9 @@
   <button type="button" class="cielo" data-cambiar-tema aria-label="Cambiar entre modo de día y de noche">
     <svg class="icono sol" aria-hidden="true"><use href="#i-sol"/></svg><svg class="icono luna" aria-hidden="true"><use href="#i-luna"/></svg>
   </button>
-  <a class="identidad" href="{% url 'alumno:perfil' %}">
-    <span><strong>{{ yo.completo }}</strong><small>{{ yo.carrera }}</small></span>
-    <span class="anillo" style="--a: {{ yo.avance }}%" title="{{ yo.avance }}% de tu carrera"><b>{{ yo.iniciales }}</b></span>
+  <a class="identidad" href="{{ yo.url }}">
+    <span><strong>{{ yo.completo }}</strong><small>{{ yo.detalle }}</small></span>
+    <span class="anillo" style="--a: {{ yo.avance }}%" {% if yo.matricula %}title="{{ yo.avance }}% de tu carrera"{% endif %}><b>{{ yo.iniciales }}</b></span>
   </a>
   </div>
 </header>

@@ -7,8 +7,10 @@
   raiz.dataset.tema = guardado || (oscuro ? "oscuro" : "claro");
   // Recién salido del acceso: la página se descubre desde el guinda, sin corte.
   try {
-    if (sessionStorage.getItem("sidarc-llegando") && location.pathname !== "/entrar/") {
-      sessionStorage.removeItem("sidarc-llegando");
+    var enAcceso = location.pathname === "/entrar/";
+    var marca = enAcceso ? "sidarc-saliendo" : "sidarc-llegando";
+    if (sessionStorage.getItem(marca)) {
+      sessionStorage.removeItem(marca);
       raiz.classList.add("llegando");
     }
   } catch (e) {}

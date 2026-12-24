@@ -1,1 +1,0 @@
-{% for m in menu %}<a class="enlace" href="{{ m.url }}"{% if m.activo %} aria-current="page"{% endif %}><svg class="icono" aria-hidden="true"><use href="#i-{{ m.icono }}"/></svg><span>{{ m.texto }}</span></a>{% endfor %}

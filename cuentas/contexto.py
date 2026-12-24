@@ -16,30 +16,49 @@ MENUS = {
         ("alumno:perfil", "Perfil", "perfil", "Trámites", "Datos y emergencia"),
     ],
     "docente": [
-        ("docente:inicio", "Inicio", "inicio"), ("docente:grupos", "Mis grupos", "grupos"),
-        ("docente:horario", "Horario", "horario"), ("docente:avisos", "Avisos", "aviso"),
+        ("docente:inicio", "Inicio", "inicio", "Mi día", "Clases y actas"),
+        ("docente:horario", "Horario", "horario", "Mi día", "Tu semana"),
+        ("docente:grupos", "Mis grupos", "grupos", "Mis clases", "Listas y calificaciones"),
+        ("docente:avisos", "Avisos", "aviso", "Mis clases", "Mensajes a tus grupos"),
     ],
     "escolar": [
-        ("escolar:inicio", "Inicio", "inicio"), ("escolar:correcciones", "Correcciones", "notas"), ("escolar:solicitudes", "Documentos", "documento"),
-        ("escolar:parametros", "Parámetros", "ajustes"),
+        ("escolar:inicio", "Inicio", "inicio", "Panorama", "Tus unidades"),
+        ("escolar:correcciones", "Correcciones", "notas", "Por resolver", "Calificaciones"),
+        ("escolar:solicitudes", "Documentos", "documento", "Por resolver", "Solicitudes"),
+        ("escolar:parametros", "Parámetros", "ajustes", "Universidad", "Reglas académicas"),
     ],
 }
 
 
 def _yo(usuario):
-    """Identidad y avance del alumno, para que se sienta en su propio espacio."""
-    alumno = getattr(usuario, "alumno", None)
-    if not alumno:
+    """Identidad de quien entró, para el menú, la barra y la despedida."""
+    perfil = getattr(usuario, usuario.rol, None) if usuario.rol in MENUS else None
+    if not perfil:
         return None
-    resumen = servicios.resumen(alumno)
-    inscripcion = alumno.inscripciones.filter(periodo__actual=True).first()
-    listas = alumno.solicitudes.filter(estado="lista").count()
-    return {
-        "nombre": usuario.first_name, "completo": usuario.get_full_name(), "matricula": alumno.matricula,
+    inicio = reverse(f"{usuario.rol}:inicio")
+    yo = {
+        "nombre": usuario.first_name, "completo": usuario.get_full_name(),
         "iniciales": f"{usuario.first_name[:1]}{usuario.last_name[:1]}".upper(),
-        "carrera": alumno.oferta.plan.licenciatura, "semestre": inscripcion.semestre if inscripcion else None,
-        "avance": resumen["avance"], "promedio": resumen["promedio"], "listas": listas or None,
+        "inicio": inicio, "url": inicio, "avance": 100,
     }
+    if usuario.rol != "alumno":
+        unidades = ", ".join(str(u) for u in perfil.unidades.all())
+        if usuario.rol == "docente":
+            yo.update(clave=f"{perfil.numero} · Docente", detalle=unidades)
+        else:
+            yo.update(clave="Control escolar", detalle=unidades)
+        return yo
+    resumen = servicios.resumen(perfil)
+    inscripcion = perfil.inscripciones.filter(periodo__actual=True).first()
+    semestre = inscripcion.semestre if inscripcion else None
+    listas = perfil.solicitudes.filter(estado="lista").count()
+    yo.update(
+        url=reverse("alumno:perfil"), matricula=perfil.matricula,
+        clave=f"{perfil.matricula} · {semestre}º semestre" if semestre else perfil.matricula,
+        detalle=perfil.oferta.plan.licenciatura,
+        avance=resumen["avance"], promedio=resumen["promedio"], listas=listas or None,
+    )
+    return yo
 
 
 def entorno(request):
@@ -55,11 +74,10 @@ def entorno(request):
         activo = request.path == url if inicio else request.path.startswith(url)
         grupo, detalle = resto or ("", "")
         menu[n] = {"url": url, "texto": texto, "icono": icono, "activo": activo, "grupo": grupo, "detalle": detalle}
-    yo = _yo(usuario) if usuario and usuario.is_authenticated and usuario.rol == "alumno" else None
-    if yo:
+    yo = _yo(usuario) if usuario and usuario.is_authenticated else None
+    if yo and usuario.rol == "alumno":
         pistas = {reverse("alumno:kardex"): yo["promedio"], reverse("alumno:plan"): f"{yo['avance']}%",
                   reverse("alumno:documentos"): yo["listas"]}
         for m in menu:
             m["pista"] = pistas.get(m["url"])
-    mas = menu[4:]
-    return {"yo": yo,"menu": menu, "menu_barra": menu[:4], "menu_mas": mas, "mas_activo": any(m["activo"] for m in mas), "hoy": hoy(), "fecha_simulada": settings.FECHA_SIMULADA}
+    return {"yo": yo, "menu": menu, "menu_barra": menu[:4], "hoy": hoy(), "fecha_simulada": settings.FECHA_SIMULADA}

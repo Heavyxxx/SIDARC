@@ -2,6 +2,7 @@
 {% block titulo %}Cerrar acta{% endblock %}
 {% block contenido %}
 {% include "docente/cabecera_grupo.html" %}
+<section class="seccion">
 <h2>Revisa antes de cerrar</h2>
 <div class="cifras">
   <div><strong>{{ r.inscritos }}</strong><span>Inscritos</span></div>
@@ -18,4 +19,5 @@
   <a class="boton secundario" href="{% url 'docente:captura' grupo.pk %}">Volver a la captura</a>
   {% if not r.faltan and r.inscritos %}<button type="submit" class="boton">Cerrar acta</button>{% endif %}
 </form>
+</section>
 {% endblock %}

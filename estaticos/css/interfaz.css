@@ -1,5 +1,5 @@
 /* SIDARC · interfaz interna. Continúa el acceso: guinda del logo, crema, oro, Lora e Inter.
-   Se activa con la clase .interfaz (por ahora, alumnos). */
+   Se activa con la clase .interfaz, en los tres roles. */
 @font-face { font-family: "Lora"; font-weight: 500; font-display: swap; src: url(../fuentes/lora-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(../fuentes/inter-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(../fuentes/inter-latin-600-normal.woff2) format("woff2"); }
@@ -398,3 +398,34 @@ body.interfaz::after { background-image: url(../img/fondos/unrc-noche.jpg); opac
 [data-tema="oscuro"] .lado { --vidrio: rgb(17 5 11 / .34); }
 [data-tema="oscuro"] .lado.repintar { --vidrio: rgb(17 5 11 / .341); }
 
+/* ---------- docente y control escolar: las mismas cajas sobre la foto ---------- */
+.interfaz main > form, .interfaz main > .registro, .interfaz main > .pestanas, .interfaz main > .vacio {
+  background: var(--cristal); border: 1px solid var(--cristal-borde); border-radius: 18px; box-shadow: var(--sombra);
+  backdrop-filter: blur(9px) saturate(1.25); -webkit-backdrop-filter: blur(9px) saturate(1.25); }
+.interfaz main > form { padding: 1.3rem 1.5rem; margin-bottom: 1.2rem; }
+.interfaz main > .registro { padding: .3rem 1.5rem; }
+.interfaz main > .registro > li:last-child { border-bottom: 0; }
+.interfaz .registro .clave { font-family: var(--serif); font-weight: 500; }
+.interfaz main > .pestanas { width: fit-content; max-width: 100%; margin: 0 0 1.2rem; padding: 0 .6rem; border-radius: 14px; }
+.interfaz main > .alerta { border-radius: 12px; box-shadow: var(--sombra); }
+.interfaz main .cartel { position: relative; overflow: hidden; background: rgb(79 0 27 / .84); color: var(--crema); border-color: rgb(217 182 127 / .4); border-top-color: var(--oro); padding-bottom: 3.4rem; }
+.interfaz .seccion .cifras { margin-bottom: 1.2rem; }
+
+/* ---------- despedida: el reflejo de la bienvenida ---------- */
+.despedida { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: #4f001b; color: #fbf3ea; text-align: center; cursor: pointer; outline: none; animation: despedir .7s cubic-bezier(.6,0,.2,1) both; }
+.despedida[hidden] { display: none; }
+.despedida::before, .despedida::after { content: ""; position: absolute; left: 0; right: 0; height: 34px; background: url(../img/greca.svg) center / auto 30px repeat-x; animation: coser-orilla 1.4s .3s cubic-bezier(.4,0,.2,1) both; }
+.despedida::before { top: 0; }
+.despedida::after { bottom: 0; }
+.despedida img { width: auto; height: 7.5rem; animation: asomar .6s .3s ease both; }
+.despedida .saludo { margin: 1.6rem 0 .3rem; font: 500 clamp(1.5rem, 5vw, 2.2rem)/1.25 "Lora", Georgia, serif; animation: asomar .6s .46s ease both; }
+.despedida .preparando { margin: 0; color: #ebd3cf; font-size: .95rem; animation: asomar .6s .6s ease both; }
+/* el hilo se recoge desde las dos puntas */
+.despedida .hebra { width: min(15rem, 60vw); height: 2px; margin-top: 1.8rem; background: #d9b67f; animation: recoger 1.1s .7s cubic-bezier(.5,0,.3,1) both; }
+@keyframes despedir { from { clip-path: circle(0 at var(--ox, 0) var(--oy, 100%)); } to { clip-path: circle(150% at var(--ox, 0) var(--oy, 100%)); } }
+@keyframes coser-orilla { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+@keyframes asomar { from { opacity: 0; transform: translateY(10px); } }
+@keyframes recoger { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .despedida, .despedida *, .despedida::before, .despedida::after { animation: none !important; } }
+.interfaz .parametros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0 2rem; align-content: start; }
+.interfaz .parametros > .boton { grid-column: 1 / -1; justify-self: start; }

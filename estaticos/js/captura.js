@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   form.addEventListener("input", function (e) {
     var fila = e.target.closest("tr[data-matricula]");
-    if (fila) { cambios = true; refrescar(fila); contar(); }
+    if (fila) { cambios = true; document.documentElement.dataset.sinGuardar = "1"; refrescar(fila); contar(); }
   });
 
   // Enter baja a la misma columna del siguiente alumno.
@@ -70,6 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
       refrescar(fila);
     });
     cambios = true;
+    document.documentElement.dataset.sinGuardar = "1";
     contar();
     var aviso = document.querySelector("[data-pegado]");
     if (aviso) aviso.textContent = "Se llenaron " + puestos + " filas de " + renglones.length + " pegadas. Revisa y guarda.";
