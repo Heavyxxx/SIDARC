@@ -1,4 +1,5 @@
 from datetime import date, time
+from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
@@ -195,3 +196,16 @@ class EntradaAnimadaTests(Base):
             self.pedir("docente-uno@example.com", "mala")
         self.assertIn("Demasiados intentos", self.pedir("docente-uno@example.com", CLAVE).json()["error"])
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class ReinicioTests(Base):
+    def test_al_reiniciar_el_servidor_se_vuelve_al_acceso(self):
+        with self.settings(SESION_TERMINA_AL_REINICIAR=True):
+            self.entrar("alumno-uno@example.com")
+            self.assertEqual(self.client.get("/alumno/").status_code, 200)
+            with patch("cuentas.sesiones.ARRANQUE", "otro-arranque"):
+                self.assertRedirects(self.client.get("/"), "/entrar/")
+                self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_los_archivos_llevan_version(self):
+        self.assertRegex(self.client.get("/entrar/").content.decode(), r"js/login\.js\?v=\d+")

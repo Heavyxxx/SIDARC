@@ -45,6 +45,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "cuentas.sesiones.SesionPorArranque",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "cuentas.middleware.SinCacheMiddleware",
@@ -86,6 +87,8 @@ LOGIN_URL = "cuentas:entrar"
 SESSION_COOKIE_AGE = int(os.getenv("SESION_MINUTOS", "20")) * 60
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# Solo en desarrollo: al reiniciar el servidor hay que volver a entrar.
+SESION_TERMINA_AL_REINICIAR = DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
@@ -100,6 +103,10 @@ USE_TZ = True
 STATIC_URL = "estaticos/"
 STATICFILES_DIRS = [BASE_DIR / "estaticos"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "cuentas.estaticos.Versionados"},
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 FECHA_SIMULADA = date.fromisoformat(os.environ["FECHA_SIMULADA"]) if os.getenv("FECHA_SIMULADA") else None
