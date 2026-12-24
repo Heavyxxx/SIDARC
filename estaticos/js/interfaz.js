@@ -30,8 +30,16 @@
     marcar();
   }
   document.addEventListener("click", function (e) {
-    if (e.target.closest("[data-menu]")) poner(!abierto());
+    if (!e.target.closest("[data-menu]")) return;
+    poner(!abierto());
+    // En celular el menú tapa la página: el foco entra con él y regresa al botón.
+    if (!chico.matches) return;
+    var destino = abierto() ? document.querySelector(".lado-cerrar") : botones[0];
+    // Un instante de espera: mientras sigue oculto no puede recibir el foco.
+    if (destino) setTimeout(function () { destino.focus({ preventScroll: true }); }, 60);
   });
+  // Al volver con "Atrás", el menú del celular no debe seguir abierto.
+  window.addEventListener("pageshow", function () { raiz.classList.remove("menu-movil"); marcar(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && abierto() && e.target.closest("#menu")) {
       poner(false);

@@ -86,12 +86,11 @@ def entorno(request):
         inicio = ruta.endswith(":inicio")
         activo = request.path == url if inicio else request.path.startswith(url)
         grupo, detalle = resto or ("", "")
-        corto = {"Calificaciones": "Notas", "Grupos y actas": "Grupos", "Mis grupos": "Grupos"}.get(texto, texto)
-        menu[n] = {"url": url, "texto": texto, "corto": corto, "icono": icono, "activo": activo, "grupo": grupo, "detalle": detalle}
+        menu[n] = {"url": url, "texto": texto, "icono": icono, "activo": activo, "grupo": grupo, "detalle": detalle}
     yo = _yo(usuario) if usuario and usuario.is_authenticated else None
     if yo and usuario.rol == "alumno":
         pistas = {reverse("alumno:kardex"): yo["promedio"], reverse("alumno:plan"): f"{yo['avance']}%",
                   reverse("alumno:documentos"): yo["listas"]}
         for m in menu:
             m["pista"] = pistas.get(m["url"])
-    return {"yo": yo, "menu": menu, "menu_barra": menu[:4], "hoy": hoy(), "fecha_simulada": settings.FECHA_SIMULADA}
+    return {"yo": yo, "menu": menu, "hoy": hoy(), "fecha_simulada": settings.FECHA_SIMULADA}
