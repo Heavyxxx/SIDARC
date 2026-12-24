@@ -165,7 +165,7 @@ def cerrar_acta(grupo, usuario):
     grupo.save(update_fields=["acta"])
     for i in inscritos:
         actualizar_estatus(i.inscripcion.alumno)
-    Bitacora.objects.create(usuario=usuario, objeto=f"Acta {grupo.clave} {grupo.asignatura.clave}",
+    Bitacora.objects.create(usuario=usuario, unidad=grupo.oferta.unidad, objeto=f"Acta {grupo.clave} {grupo.asignatura.clave}",
                             accion="cierre", valor_anterior="abierta", valor_nuevo="cerrada")
 
 
@@ -221,7 +221,7 @@ def resolver_correccion(correccion, aprobar, respuesta, usuario):
     correccion.resolutor = usuario
     correccion.respuesta = respuesta.strip()
     correccion.save()
-    Bitacora.objects.create(usuario=usuario, objeto=f"Calificación {c.pk} ({alumno.matricula})",
+    Bitacora.objects.create(usuario=usuario, unidad=unidad, objeto=f"Calificación {c.pk} ({alumno.matricula})",
                             accion=f"corrección {correccion.estado}", valor_anterior=anterior, valor_nuevo=_texto(c))
 
 

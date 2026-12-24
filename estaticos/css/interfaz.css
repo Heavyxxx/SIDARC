@@ -429,3 +429,34 @@ body.interfaz::after { background-image: url(../img/fondos/unrc-noche.jpg); opac
 @media (prefers-reduced-motion: reduce) { .despedida, .despedida *, .despedida::before, .despedida::after { animation: none !important; } }
 .interfaz .parametros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0 2rem; align-content: start; }
 .interfaz .parametros > .boton { grid-column: 1 / -1; justify-self: start; }
+
+/* ---------- apartados de gestión ---------- */
+.interfaz main > .filtros { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+.interfaz .filtros .campo { margin: 0; min-width: 12rem; }
+.interfaz .seccion { overflow-x: auto; }
+.interfaz .paginas { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0 0; }
+.interfaz .ficha-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .9rem 1.5rem; margin: 0; }
+.interfaz .ficha-datos dt { font-size: .76rem; font-weight: 600; color: var(--tenue); }
+.interfaz .ficha-datos dd { margin: 0; overflow-wrap: anywhere; }
+.interfaz .en-linea { display: flex; gap: .4rem; align-items: center; margin: 0; }
+.interfaz .en-linea input { width: 4.8rem; }
+.interfaz .relleno-demo { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: 1.2rem 0 0; }
+.interfaz .formulario-corto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0 1rem; align-items: start; }
+.interfaz .formulario-corto .ancho { grid-column: 1 / -1; }
+.interfaz .formulario-corto .boton { justify-self: start; }
+/* menús largos: un poco más juntos para que quepan sin desplazar */
+@media (min-width: 901px) and (max-height: 900px) {
+  .rol-escolar .lado nav a, .rol-docente .lado nav a { min-height: 2.05rem; font-size: .95rem; }
+  .rol-escolar .lado nav h2 { margin-top: .45rem; }
+  .rol-escolar .yo { margin-block: 1rem .3rem; }
+  .rol-escolar .lado-pie { padding-bottom: .5rem; }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .rol-escolar .lado nav a { min-height: 1.82rem; font-size: .92rem; }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .interfaz .seccion .tabla { font-size: .84rem; }
+  .interfaz .seccion .tabla th, .interfaz .seccion .tabla td { padding-inline: .3rem; }
+  .interfaz .en-linea { flex-direction: column; align-items: stretch; }
+  .interfaz .en-linea input, .interfaz .en-linea .boton { width: 5.4rem; min-width: 0; padding-inline: .4rem; }
+}

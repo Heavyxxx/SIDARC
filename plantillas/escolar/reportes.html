@@ -1,0 +1,22 @@
+{% extends "entorno.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Reportes académicos</h1><p class="tenue">Calculados con las actas cerradas de tus unidades.</p></div></div>
+{% if periodo %}<form method="get" class="filtros">
+  <div class="campo"><label for="periodo">Periodo</label><select id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.clave }}"{% if p == periodo %} selected{% endif %}>{{ p.clave }}</option>{% endfor %}</select></div>
+  <button type="submit" class="boton">Ver</button>
+  <a class="boton secundario" href="?periodo={{ periodo.clave }}&formato=csv">Descargar para Excel</a>
+</form>
+<section class="seccion"><h2>Por unidad, {{ periodo }}</h2>
+<table class="tabla">
+  <thead><tr><th>Unidad</th><th class="num">Calificaciones</th><th class="num">Aprobación</th><th class="num">No acreditadas</th><th class="num">NP</th><th class="num">Promedio</th></tr></thead>
+  <tbody>{% for f in por_unidad %}<tr><td data-titulo="Unidad">{{ f.unidad }}</td><td data-titulo="Calificaciones" class="num">{{ f.total }}</td><td data-titulo="Aprobación" class="num">{{ f.aprobacion }}%</td><td data-titulo="No acreditadas" class="num">{{ f.no }}</td><td data-titulo="NP" class="num">{{ f.sin_presentar }}</td><td data-titulo="Promedio" class="num">{{ f.promedio|floatformat:2|default:"—" }}</td></tr>{% endfor %}</tbody>
+</table></section>
+<section class="seccion"><h2>Materias con más alumnos sin acreditar</h2>
+<p class="tenue">Las {{ materias|length }} primeras de {{ total_materias }}. El archivo de Excel trae todas.</p>
+<table class="tabla">
+  <thead><tr><th>Materia</th><th class="num">No acreditadas</th><th class="num">Aprobación</th><th class="num">Promedio</th></tr></thead>
+  <tbody>{% for f in materias %}<tr><td data-titulo="Materia">{{ f.materia }}</td><td data-titulo="No acreditadas" class="num">{{ f.no }}</td><td data-titulo="Aprobación" class="num">{{ f.aprobacion }}%</td><td data-titulo="Promedio" class="num">{{ f.promedio|floatformat:2|default:"—" }}</td></tr>{% endfor %}</tbody>
+</table></section>
+{% else %}<p class="vacio">Todavía no hay actas cerradas.</p>{% endif %}
+{% endblock %}

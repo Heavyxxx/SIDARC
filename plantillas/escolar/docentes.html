@@ -1,0 +1,22 @@
+{% extends "entorno.html" %}
+{% block titulo %}Docentes{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Docentes</h1><p class="tenue">Carga del periodo {{ periodo }} en tus unidades.</p></div></div>
+<form method="get" class="filtros">
+  <div class="campo"><label for="q">Nombre o número</label><input id="q" name="q" value="{{ q }}" type="search"></div>
+  <button type="submit" class="boton">Buscar</button>
+</form>
+<section class="seccion"><h2>Plantilla</h2>
+{% if pagina.object_list %}<table class="tabla">
+  <thead><tr><th>Docente</th><th>Número</th><th>Correo</th><th class="num">Grupos</th><th class="num">Actas abiertas</th></tr></thead>
+  <tbody>{% for d in pagina %}<tr>
+    <td data-titulo="Docente">{{ d.usuario.last_name }} {{ d.usuario.first_name }}</td>
+    <td data-titulo="Número">{{ d.numero }}</td>
+    <td data-titulo="Correo"><a href="mailto:{{ d.usuario.email }}">{{ d.usuario.email }}</a></td>
+    <td data-titulo="Grupos" class="num">{{ d.total }}</td>
+    <td data-titulo="Actas abiertas" class="num">{{ d.abiertas }}</td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">Ningún docente coincide con la búsqueda.</p>{% endif %}
+{% include "componentes/paginas.html" %}
+</section>
+{% endblock %}

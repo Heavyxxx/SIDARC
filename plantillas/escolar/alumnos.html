@@ -1,0 +1,24 @@
+{% extends "entorno.html" %}
+{% block titulo %}Alumnos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Alumnos</h1><p class="tenue">Solo de tus unidades académicas.</p></div></div>
+<form method="get" class="filtros">
+  <div class="campo"><label for="q">Nombre o matrícula</label><input id="q" name="q" value="{{ q }}" type="search"></div>
+  <div class="campo"><label for="unidad">Unidad</label><select id="unidad" name="unidad"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}"{% if unidad == u.pk|stringformat:"s" %} selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="estatus">Estatus</label><select id="estatus" name="estatus"><option value="">Todos</option>{% for v, t in estados %}<option value="{{ v }}"{% if v == estatus %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <button type="submit" class="boton">Buscar</button>
+</form>
+<section class="seccion"><h2>Resultados</h2>
+{% if pagina.object_list %}<table class="tabla">
+  <thead><tr><th>Alumno</th><th>Matrícula</th><th>Licenciatura</th><th>Unidad</th><th>Estatus</th></tr></thead>
+  <tbody>{% for a in pagina %}<tr>
+    <td data-titulo="Alumno"><a href="{% url 'escolar:alumno' a.pk %}">{{ a.usuario.last_name }} {{ a.usuario.first_name }}</a></td>
+    <td data-titulo="Matrícula">{{ a.matricula }}</td>
+    <td data-titulo="Licenciatura">{{ a.oferta.plan.licenciatura }}</td>
+    <td data-titulo="Unidad">{{ a.oferta.unidad }}</td>
+    <td data-titulo="Estatus"><span class="marca-estado {% if a.estatus == 'regular' %}exito{% else %}aviso{% endif %}">{{ a.get_estatus_display }}</span></td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">Ningún alumno coincide con la búsqueda.</p>{% endif %}
+{% include "componentes/paginas.html" %}
+</section>
+{% endblock %}

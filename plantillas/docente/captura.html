@@ -21,7 +21,7 @@
       {% for r in rubros %}<th class="num">{{ r.nombre }}{% if r.peso != 100 %} ({{ r.peso|floatformat:"-2" }}%){% endif %}</th>{% endfor %}
       {% if rubros|length > 1 %}<th class="num">Final</th>{% endif %}<th>NP</th>{% if grupo.acta == "cerrada" %}<th>Corrección</th>{% endif %}</tr></thead>
     <tbody>{% for f in filas %}<tr data-matricula="{{ f.alumno.matricula }}"{% if f.error %} class="con-error"{% endif %}>
-      <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if f.error %}<br><strong>{{ f.error }}</strong>{% endif %}</span></td>
+      <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if demo and f.alumno.usuario.email == "alumno@example.com" %} <span class="marca-estado info">Cuenta de la demo</span>{% endif %}{% if f.error %}<br><strong>{{ f.error }}</strong>{% endif %}</span></td>
       <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
       {% for r, valor in f.valores %}<td data-titulo="{{ r.nombre }}" class="num">{% if grupo.acta == "abierta" %}<input class="nota" data-col="{{ forloop.counter0 }}" data-peso="{{ r.peso|stringformat:'s' }}" name="n_{{ f.inscripcion.pk }}_{{ r.pk }}" value="{{ valor }}" inputmode="decimal" autocomplete="off" aria-label="{{ r.nombre }} de {{ f.alumno.usuario.get_full_name }}">{% else %}{{ valor|default:"—" }}{% endif %}</td>{% endfor %}
       {% if rubros|length > 1 %}<td data-titulo="Final" class="num grande"{% if grupo.acta == "abierta" %} data-final{% endif %}>{% if f.np %}NP{% else %}{{ f.calificacion.final|default_if_none:"—" }}{% endif %}</td>{% endif %}
@@ -30,6 +30,10 @@
     </tr>{% endfor %}</tbody>
   </table>
   {% if grupo.acta == "abierta" %}
+  {% if demo %}
+  <p class="relleno-demo"><button type="button" class="boton secundario" data-aleatorio data-minima="{{ aprobatoria|stringformat:'s' }}" data-escala="{{ escala|stringformat:'s' }}">Rellenar lo que falta con datos de ejemplo</button>
+    <span class="tenue" data-relleno aria-live="polite">Solo para la demostración: no toca lo que ya escribiste.</span></p>
+  {% endif %}
   <div class="botones" style="margin-top:1.2rem">
     <button type="submit" class="boton secundario" name="accion" value="guardar">Guardar borrador</button>
     <button type="submit" class="boton" name="accion" value="cerrar">Guardar y revisar cierre</button>

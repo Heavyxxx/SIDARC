@@ -1,0 +1,23 @@
+{% extends "entorno.html" %}
+{% block titulo %}Actas{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Actas</h1><p class="tenue">Tus grupos por periodo. El PDF sale cuando el acta está cerrada.</p></div></div>
+{% if periodos %}<form method="get" class="filtros">
+  <div class="campo"><label for="periodo">Periodo</label><select id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.clave }}"{% if p == periodo %} selected{% endif %}>{{ p.clave }}</option>{% endfor %}</select></div>
+  <button type="submit" class="boton secundario">Ver</button>
+</form>{% endif %}
+<section class="seccion"><h2>{{ periodo|default:"Sin grupos" }}</h2>
+{% if grupos %}<table class="tabla">
+  <thead><tr><th>Grupo</th><th>Materia</th><th class="num">Alumnos</th><th class="num">Capturadas</th><th class="num">Acreditan</th><th>Acta</th><th>Abrir</th></tr></thead>
+  <tbody>{% for g in grupos %}<tr>
+    <td data-titulo="Grupo">{{ g.clave }}</td>
+    <td data-titulo="Materia">{{ g.asignatura }}</td>
+    <td data-titulo="Alumnos" class="num">{{ g.alumnos }}</td>
+    <td data-titulo="Capturadas" class="num">{{ g.capturadas }}</td>
+    <td data-titulo="Acreditan" class="num">{% if g.acta == "cerrada" %}{{ g.aprobados }}{% else %}—{% endif %}</td>
+    <td data-titulo="Acta"><span class="marca-estado {% if g.acta == 'cerrada' %}exito{% else %}aviso{% endif %}">{{ g.get_acta_display }}</span></td>
+    <td data-titulo="Abrir"><span><a href="{% url 'docente:captura' g.pk %}">Ver</a>{% if g.acta == "cerrada" %} · <a href="{% url 'docente:acta_pdf' g.pk %}">PDF</a>{% endif %}</span></td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">No tienes grupos en este periodo.</p>{% endif %}
+</section>
+{% endblock %}

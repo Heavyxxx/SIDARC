@@ -1,0 +1,5 @@
+{% if pagina.paginator.num_pages > 1 %}<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a href="?{% if filtros %}{{ filtros }}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span class="tenue">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>
+  {% if pagina.has_next %}<a href="?{% if filtros %}{{ filtros }}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</nav>{% endif %}

@@ -1,0 +1,19 @@
+{% extends "entorno.html" %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Bitácora</h1><p class="tenue">Quién cambió qué, cuándo y de qué valor a cuál. No se puede editar.</p></div></div>
+<section class="seccion"><h2>Movimientos registrados</h2>
+{% if pagina.object_list %}<table class="tabla">
+  <thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Acción</th><th>Antes</th><th>Después</th></tr></thead>
+  <tbody>{% for r in pagina %}<tr>
+    <td data-titulo="Cuándo">{{ r.cuando|date:"j M Y H:i" }}</td>
+    <td data-titulo="Quién">{{ r.usuario|default:"—" }}</td>
+    <td data-titulo="Qué">{{ r.objeto }}</td>
+    <td data-titulo="Acción">{{ r.accion }}</td>
+    <td data-titulo="Antes">{{ r.valor_anterior|default:"—" }}</td>
+    <td data-titulo="Después">{{ r.valor_nuevo|default:"—" }}</td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">Todavía no hay cambios registrados en tus unidades.</p>{% endif %}
+{% include "componentes/paginas.html" %}
+</section>
+{% endblock %}

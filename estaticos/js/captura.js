@@ -76,6 +76,30 @@ document.addEventListener("DOMContentLoaded", function () {
     if (aviso) aviso.textContent = "Se llenaron " + puestos + " filas de " + renglones.length + " pegadas. Revisa y guarda.";
   });
 
+  // Demostración: llena al azar solo las casillas vacías. No guarda nada.
+  var azar = form.querySelector("[data-aleatorio]");
+  if (azar) azar.addEventListener("click", function () {
+    var minima = parseFloat(azar.dataset.minima), escala = parseFloat(azar.dataset.escala), puestas = 0;
+    filas.forEach(function (fila) {
+      if (fila.querySelector("[data-np]").checked) return;
+      // Casi siempre aprueba; de vez en cuando no, para que se vea cómo llega.
+      var reprueba = Math.random() < 0.08;
+      fila.querySelectorAll("input.nota").forEach(function (campo) {
+        if (campo.value.trim() !== "") return;
+        var desde = reprueba ? minima - escala * 0.2 : minima + escala * 0.1;
+        var hasta = reprueba ? minima - escala * 0.05 : escala;
+        campo.value = (desde + Math.random() * (hasta - desde)).toFixed(1);
+        puestas += 1;
+      });
+      refrescar(fila);
+    });
+    if (puestas) { cambios = true; document.documentElement.dataset.sinGuardar = "1"; }
+    contar();
+    form.querySelector("[data-relleno]").textContent = puestas
+      ? "Se llenaron " + puestas + " casillas. Guarda el borrador o revisa el cierre."
+      : "No quedaban casillas vacías.";
+  });
+
   form.addEventListener("submit", function () { cambios = false; });
   window.addEventListener("beforeunload", function (e) { if (cambios) e.preventDefault(); });
   filas.forEach(refrescar);

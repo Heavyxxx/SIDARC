@@ -1,6 +1,7 @@
 import csv
 from datetime import date
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -49,7 +50,7 @@ def inicio(request):
         Q(unidad=None) | Q(unidad__in=unidades),
         Q(grupo=None) | Q(grupo__in=grupos),
         publicado__lte=hoy,
-    )[:4]
+    ).order_by("-publicado", "-pk")[:4]
     fechas = EventoCalendario.objects.filter(Q(unidad=None) | Q(unidad__in=unidades), fin__gte=hoy)[:4]
     return render(request, "docente/inicio.html", {
         "docente": docente,
@@ -184,6 +185,8 @@ def captura(request, pk):
         "grupo": g, "rubros": rubros, "filas": filas, "errores": errores, "pestana": "captura",
         "por_modulos": evaluacion.es_por_modulos(g), "formas": Grupo.Captura.choices,
         "bloqueada": any(f["calificacion"] for f in filas),
+        "demo": settings.ACCESO_DEMO,
+        "escala": reglas.valor("escala_maxima"), "aprobatoria": reglas.valor("minima_aprobatoria"),
     })
 
 

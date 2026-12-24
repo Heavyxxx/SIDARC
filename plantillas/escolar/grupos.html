@@ -1,0 +1,25 @@
+{% extends "entorno.html" %}
+{% block titulo %}Grupos y actas{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Grupos, cupos y actas</h1><p class="tenue">Periodo {{ periodo }}. El cupo no puede quedar por debajo de los inscritos ni pasar la capacidad del aula.</p></div></div>
+<form method="get" class="filtros">
+  <div class="campo"><label for="q">Grupo o materia</label><input id="q" name="q" value="{{ q }}" type="search"></div>
+  <div class="campo"><label for="unidad">Unidad</label><select id="unidad" name="unidad"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}"{% if unidad == u.pk|stringformat:"s" %} selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="acta">Acta</label><select id="acta" name="acta"><option value="">Todas</option>{% for v, t in actas %}<option value="{{ v }}"{% if v == acta %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <button type="submit" class="boton">Filtrar</button>
+</form>
+<section class="seccion"><h2>Grupos</h2>
+{% if pagina.object_list %}<table class="tabla">
+  <thead><tr><th>Grupo</th><th>Materia y docente</th><th class="num">Inscritos</th><th class="num">Capturadas</th><th>Acta</th><th>Cupo</th></tr></thead>
+  <tbody>{% for g in pagina %}<tr>
+    <td data-titulo="Grupo"><span>{{ g.clave }}<br><span class="tenue">{{ g.oferta.unidad }}</span></span></td>
+    <td data-titulo="Materia"><span>{{ g.asignatura }}<br><span class="tenue">{{ g.docente }}</span></span></td>
+    <td data-titulo="Inscritos" class="num">{{ g.total }}</td>
+    <td data-titulo="Capturadas" class="num">{{ g.capturadas }}</td>
+    <td data-titulo="Acta"><span class="marca-estado {% if g.acta == 'cerrada' %}exito{% else %}aviso{% endif %}">{{ g.get_acta_display }}</span></td>
+    <td data-titulo="Cupo"><form method="post" class="en-linea">{% csrf_token %}<input type="hidden" name="id" value="{{ g.pk }}"><label class="solo-lector" for="c{{ g.pk }}">Cupo de {{ g.clave }} {{ g.asignatura }}</label><input id="c{{ g.pk }}" name="cupo" type="number" min="1" max="999" value="{{ g.cupo }}"><button type="submit" class="boton secundario">Guardar</button></form></td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">No hay grupos con esos filtros.</p>{% endif %}
+{% include "componentes/paginas.html" %}
+</section>
+{% endblock %}

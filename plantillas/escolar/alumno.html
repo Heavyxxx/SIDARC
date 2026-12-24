@@ -1,0 +1,49 @@
+{% extends "entorno.html" %}
+{% block titulo %}Expediente{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>{{ a.usuario.get_full_name }}</h1><p class="tenue">{{ a.matricula }} · {{ a.oferta.plan.licenciatura }} · {{ a.oferta.unidad }}</p></div>
+  <a class="boton secundario" href="{% url 'escolar:alumnos' %}">Volver a alumnos</a></div>
+<div class="cifras">
+  <div><strong>{{ resumen.promedio|default:"—" }}</strong><span>Promedio</span></div>
+  <div><strong>{{ resumen.avance }}%</strong><span>Avance ({{ resumen.creditos }} de {{ resumen.creditos_totales }} créditos)</span></div>
+  <div><strong>{{ resumen.adeudos|length }}</strong><span>Materias por acreditar</span></div>
+  <div><strong>{{ inscripcion.semestre|default:"—" }}</strong><span>Semestre</span></div>
+</div>
+<section class="seccion"><h2>Datos escolares</h2>
+<dl class="ficha-datos">
+  <div><dt>Estatus</dt><dd>{{ a.get_estatus_display }}</dd></div>
+  <div><dt>Modalidad</dt><dd>{{ a.modalidad }}</dd></div>
+  <div><dt>Turno</dt><dd>{{ a.oferta.turno.nombre }}</dd></div>
+  <div><dt>Ingreso</dt><dd>{{ a.ingreso }}</dd></div>
+  <div><dt>CURP (ficticia)</dt><dd>{{ a.curp }}</dd></div>
+  <div><dt>Correo</dt><dd>{{ a.usuario.email }}</dd></div>
+  <div><dt>Teléfono</dt><dd>{{ a.telefono }}</dd></div>
+</dl></section>
+{% if ve_medicos %}<section class="seccion"><h2>Datos de emergencia</h2>
+{% if emergencia %}<dl class="ficha-datos">
+  <div><dt>Tipo de sangre</dt><dd>{{ emergencia.tipo_sangre }}</dd></div>
+  <div><dt>Alergias</dt><dd>{{ emergencia.alergias|default:"Ninguna registrada" }}</dd></div>
+  <div><dt>Contacto</dt><dd>{{ emergencia.contacto }} · {{ emergencia.telefono }}</dd></div>
+</dl>{% else %}<p class="vacio">No ha registrado datos de emergencia.</p>{% endif %}
+</section>{% endif %}
+<section class="seccion"><h2>Materias de este periodo</h2>
+{% if cursando %}<ul class="lista">{% for i in cursando %}<li><strong>{{ i.grupo.asignatura }}</strong><br><span class="tenue">Grupo {{ i.grupo.clave }} · {{ i.grupo.docente }}</span></li>{% endfor %}</ul>
+{% else %}<p class="vacio">No tiene materias inscritas en este periodo.</p>{% endif %}
+</section>
+<section class="seccion"><h2>Historial académico</h2>
+{% for clave, notas in periodos %}<h3>{{ clave }}</h3><table class="tabla">
+  <thead><tr><th>Materia</th><th class="num">Final</th><th>Resultado</th></tr></thead>
+  <tbody>{% for c in notas %}<tr><td data-titulo="Materia">{{ c.inscripcion.grupo.asignatura }}</td><td data-titulo="Final" class="num">{% if c.np %}NP{% else %}{{ c.final }}{% endif %}</td><td data-titulo="Resultado"><span class="marca-estado {% if c.acreditada %}exito{% else %}error{% endif %}">{% if c.acreditada %}Acreditada{% else %}No acreditada{% endif %}</span></td></tr>{% endfor %}</tbody>
+</table>{% empty %}<p class="vacio">Todavía no tiene actas cerradas.</p>{% endfor %}
+</section>
+{% if movimientos or solicitudes %}<section class="seccion"><h2>Trámites</h2><ul class="lista">
+  {% for m in movimientos %}<li>{{ m.get_tipo_display }} · {{ m.solicitado|date:"j M Y" }} · <strong>{{ m.get_estado_display }}</strong></li>{% endfor %}
+  {% for s in solicitudes %}<li>{{ s.get_tipo_display }} · {{ s.solicitado|date:"j M Y" }} · <strong>{{ s.get_estado_display }}</strong></li>{% endfor %}
+</ul></section>{% endif %}
+<section class="seccion"><h2>Cambiar estatus</h2>
+<form method="post" class="formulario-corto" data-cargando="Guardando…">{% csrf_token %}
+  <div class="campo"><label for="estatus">Nuevo estatus</label><select id="estatus" name="estatus">{% for v, t in estados %}<option value="{{ v }}"{% if v == a.estatus %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="motivo">Motivo</label><input id="motivo" name="motivo" maxlength="300" required></div>
+  <div class="ancho"><button type="submit" class="boton">Guardar estatus</button></div>
+</form></section>
+{% endblock %}

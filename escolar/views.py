@@ -145,7 +145,8 @@ def solicitudes(request):
             with transaction.atomic():
                 solicitud.estado, solicitud.respuesta, solicitud.resuelto = decision, respuesta, reglas.hoy()
                 solicitud.save()
-                Bitacora.objects.create(usuario=request.user, objeto=f"Solicitud de documento {solicitud.pk}",
+                Bitacora.objects.create(usuario=request.user, unidad=solicitud.alumno.oferta.unidad,
+                                        objeto=f"Solicitud de documento {solicitud.pk}",
                                         accion="resolvió", valor_anterior="pendiente", valor_nuevo=decision)
             messages.success(request, "Solicitud resuelta. El alumno ya puede verla.")
         return redirect("escolar:solicitudes")

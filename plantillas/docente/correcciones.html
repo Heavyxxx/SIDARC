@@ -1,0 +1,14 @@
+{% extends "entorno.html" %}
+{% block titulo %}Correcciones{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Tus correcciones</h1><p class="tenue">Lo que pediste cambiar en actas cerradas y qué respondió control escolar.</p></div></div>
+<section class="seccion"><h2>Solicitudes</h2>
+{% if correcciones %}<ul class="lista">{% for c in correcciones %}{% with i=c.calificacion.inscripcion %}<li>
+  <h3>{{ i.inscripcion.alumno.usuario.get_full_name }} · {{ i.grupo.asignatura }}</h3>
+  <p>De {{ c.final_anterior|default:"NP" }} a {{ c.final_propuesta }} · Grupo {{ i.grupo.clave }} · {{ c.creada|date:"j M Y" }}</p>
+  <p class="tenue">{{ c.motivo }}</p>
+  <span class="marca-estado {% if c.estado == 'aprobada' %}exito{% elif c.estado == 'rechazada' %}error{% else %}aviso{% endif %}">{{ c.get_estado_display }}</span>{% if c.respuesta %} <span class="tenue">{{ c.respuesta }}</span>{% endif %}
+</li>{% endwith %}{% endfor %}</ul>
+{% else %}<p class="vacio">No has pedido correcciones. Se solicitan desde las calificaciones de un acta cerrada.</p>{% endif %}
+</section>
+{% endblock %}

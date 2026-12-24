@@ -1,0 +1,24 @@
+{% extends "entorno.html" %}
+{% block titulo %}Calendario{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Calendario escolar</h1><p class="tenue">Lo que publiques aquí lo ven alumnos y docentes en sus fechas cercanas.</p></div></div>
+<section class="seccion"><h2>Nueva fecha</h2>
+<form method="post" class="formulario-corto" data-cargando="Publicando…">{% csrf_token %}
+  <div class="campo"><label for="titulo">Nombre</label><input id="titulo" name="titulo" maxlength="120" required></div>
+  <div class="campo"><label for="inicio">Empieza</label><input id="inicio" name="inicio" type="date" required></div>
+  <div class="campo"><label for="fin">Termina (opcional)</label><input id="fin" name="fin" type="date"></div>
+  <div class="campo"><label for="unidad">Aplica a</label><select id="unidad" name="unidad">{% for u in unidades %}<option value="{{ u.pk }}">{{ u }}</option>{% endfor %}{% if general %}<option value="todas">Toda la universidad</option>{% endif %}</select></div>
+  <div class="ancho"><button type="submit" class="boton">Publicar fecha</button></div>
+</form></section>
+<section class="seccion"><h2>Próximas fechas</h2>
+{% if eventos %}<table class="tabla">
+  <thead><tr><th>Fecha</th><th>Nombre</th><th>Aplica a</th><th>Quitar</th></tr></thead>
+  <tbody>{% for e in eventos %}<tr>
+    <td data-titulo="Fecha">{{ e.inicio|date:"j M Y" }}{% if e.fin != e.inicio %} al {{ e.fin|date:"j M Y" }}{% endif %}</td>
+    <td data-titulo="Nombre"><span>{{ e.titulo }}{% if e.por_confirmar %} <span class="marca-estado aviso">Por confirmar</span>{% endif %}</span></td>
+    <td data-titulo="Aplica a">{{ e.unidad|default:"Toda la universidad" }}</td>
+    <td data-titulo="Quitar">{% if e.unidad %}<form method="post" class="en-linea">{% csrf_token %}<button type="submit" class="boton secundario" name="borrar" value="{{ e.pk }}">Quitar</button></form>{% else %}—{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">No hay fechas próximas.</p>{% endif %}
+</section>
+{% endblock %}

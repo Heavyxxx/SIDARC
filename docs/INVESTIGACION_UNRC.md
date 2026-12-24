@@ -317,3 +317,14 @@ Fuente: https://rcastellanos.cdmx.gob.mx/servicio-social (la página no muestra 
 - Las prácticas profesionales cuentan como una materia con créditos.
 
 POR CONFIRMAR: qué documentos puede emitir el sistema sin firma, cuáles requieren revisión y cuánto tardan. La división que usa SIDARC es una propuesta.
+
+## 13. Apartados de docente y control escolar (referencia de otros sistemas)
+
+Consultado el 23/12/2026. **No** son reglas de la UNRC: solo orientan qué apartados ofrecer. No se encontró un manual oficial completo del menú de docentes del SAES.
+
+- SAES (IPN), módulo docente en un plantel: captura de calificaciones por parcial, consulta de calificaciones, mensajes a tutorados, cambio de contraseña. https://www.esm.ipn.mx/docente/docentes.html
+- SAES (IPN), gestión escolar: cierre de periodos e impresión de actas. https://www.cecyt15.ipn.mx/estudiantes/gestion-escolar.html
+- SIAE (UNAM): consulta y calificación de grupos, actas y acta de rectificación. https://www.dgae-siae.unam.mx/img/pdf/instructivo_rectificacion.pdf
+- Universidad Veracruzana: seguimiento de tutorados con indicadores y reportes. https://uv.mx/formacionintegral/sistema-de-registro-y-seguimiento-de-la-actividad-tutorial
+
+Pendiente `POR CONFIRMAR` con la UNRC: qué movimientos se aplican de forma automática y quién puede publicar fechas para toda la universidad.

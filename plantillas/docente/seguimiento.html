@@ -1,0 +1,22 @@
+{% extends "entorno.html" %}
+{% block titulo %}Seguimiento{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Seguimiento de alumnos</h1><p class="tenue">Asistencia menor a {{ minima|floatformat:"-2" }}%, calificación menor a {{ aprobatoria|floatformat:"-2" }} o NP.</p></div></div>
+<form method="get" class="filtros">
+  <div class="campo"><label for="grupo">Grupo</label><select id="grupo" name="grupo"><option value="">Todos</option>{% for g in grupos %}<option value="{{ g.pk }}"{% if elegido == g.pk|stringformat:"s" %} selected{% endif %}>{{ g.clave }} · {{ g.asignatura }}</option>{% endfor %}</select></div>
+  <button type="submit" class="boton secundario">Ver</button>
+</form>
+<section class="seccion"><h2>Necesitan atención ({{ filas|length }})</h2>
+{% if filas %}<table class="tabla">
+  <thead><tr><th>Alumno</th><th>Grupo</th><th class="num">Asistencia</th><th class="num">Calificación</th><th>Motivo</th><th>Contacto</th></tr></thead>
+  <tbody>{% for f in filas %}<tr>
+    <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span></span></td>
+    <td data-titulo="Grupo"><a href="{% url 'docente:grupo' f.i.grupo.pk %}">{{ f.i.grupo.clave }}</a></td>
+    <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
+    <td data-titulo="Calificación" class="num">{% if f.c.np %}NP{% else %}{{ f.c.final|default_if_none:"—" }}{% endif %}</td>
+    <td data-titulo="Motivo"><span>{% for m in f.motivos %}<span class="marca-estado aviso">{{ m }}</span> {% endfor %}</span></td>
+    <td data-titulo="Contacto"><a href="mailto:{{ f.alumno.usuario.email }}">Escribir</a></td>
+  </tr>{% endfor %}</tbody>
+</table>{% else %}<p class="vacio">Nadie necesita atención en estos grupos.</p>{% endif %}
+</section>
+{% endblock %}

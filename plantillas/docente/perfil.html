@@ -1,0 +1,20 @@
+{% extends "entorno.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>{{ user.get_full_name }}</h1><p class="tenue">Docente · {{ docente.numero }}</p></div></div>
+<div class="cifras">
+  <div><strong>{{ grupos|length }}</strong><span>Grupos</span></div>
+  <div><strong>{{ horas|floatformat:"-1" }}</strong><span>Horas por semana</span></div>
+  <div><strong>{{ alumnos }}</strong><span>Alumnos</span></div>
+</div>
+<section class="seccion"><h2>Tus datos</h2>
+<dl class="ficha-datos">
+  <div><dt>Correo</dt><dd>{{ user.email }}</dd></div>
+  <div><dt>Número de empleado</dt><dd>{{ docente.numero }}</dd></div>
+  <div><dt>Unidades académicas</dt><dd>{{ docente.unidades.all|join:", " }}</dd></div>
+</dl></section>
+<section class="seccion"><h2>Carga académica {{ periodo }}</h2>
+{% if grupos %}<ul class="lista">{% for g in grupos %}<li><strong>{{ g.clave }} · {{ g.asignatura }}</strong><br><span class="tenue">{{ g.oferta.unidad }} · {{ g.alumnos }} alumnos · {% for s in g.sesiones.all %}{{ s.get_dia_display }} {{ s.hora_inicio|time:"H:i" }}–{{ s.hora_fin|time:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>{% endfor %}</ul>
+{% else %}<p class="vacio">No tienes grupos en este periodo.</p>{% endif %}
+</section>
+{% endblock %}

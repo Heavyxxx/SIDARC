@@ -80,6 +80,7 @@ class ParametroAcademico(models.Model):
 class Bitacora(models.Model):
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     cuando = models.DateTimeField(auto_now_add=True)
+    unidad = models.ForeignKey("UnidadAcademica", null=True, blank=True, on_delete=models.SET_NULL)
     objeto = models.CharField(max_length=120)
     accion = models.CharField(max_length=60)
     valor_anterior = models.TextField(blank=True)

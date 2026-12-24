@@ -1,0 +1,18 @@
+{% extends "entorno.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Movimientos escolares</h1><p class="tenue">Las bajas y reincorporaciones aprobadas cambian el estatus. Los cambios de grupo, turno, carrera o modalidad quedan resueltos, pero su aplicación llega con el módulo de reinscripción.</p></div></div>
+<section class="seccion"><h2>Por resolver</h2>
+{% for m in pendientes %}<article style="padding:1rem 0;border-bottom:1px solid var(--linea)">
+  <h3>{{ m.alumno.usuario.get_full_name }} · {{ m.get_tipo_display }}</h3>
+  <p class="tenue"><a href="{% url 'escolar:alumno' m.alumno.pk %}">{{ m.alumno.matricula }}</a> · {{ m.alumno.oferta.unidad }} · enviada el {{ m.solicitado|date:"j \d\e F"|lower }}</p>
+  <p>{{ m.motivo }}</p>
+  <form method="post" class="botones">{% csrf_token %}<input type="hidden" name="id" value="{{ m.pk }}">
+    <label class="solo-lector" for="r{{ m.pk }}">Respuesta</label><input id="r{{ m.pk }}" name="respuesta" placeholder="Respuesta (obligatoria para rechazar)" maxlength="300" style="flex:1;min-width:14rem">
+    <button class="boton" name="decision" value="aprobado">Aprobar</button>
+    <button class="boton peligro" name="decision" value="rechazado">Rechazar</button>
+  </form>
+</article>{% empty %}<p class="vacio">No hay movimientos por resolver.</p>{% endfor %}
+</section>
+{% if resueltos %}<section class="seccion"><h2>Resueltos</h2><ul class="lista">{% for m in resueltos %}<li>{{ m.alumno.matricula }} · {{ m.get_tipo_display }} · <strong>{{ m.get_estado_display }}</strong></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

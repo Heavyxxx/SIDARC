@@ -86,7 +86,7 @@ def inicio(request):
         Q(unidad=None) | Q(unidad=unidad),
         Q(grupo=None) | Q(grupo__in=grupos),
         publicado__lte=hoy,
-    )[:4]
+    ).order_by("-publicado", "-pk")[:4]
     fechas = EventoCalendario.objects.filter(Q(unidad=None) | Q(unidad=unidad), fin__gte=hoy)[:4]
     actual = inscripciones.first()
     ahora = reglas.ahora_hora()
@@ -196,7 +196,7 @@ def perfil(request):
             alumno.telefono = form.cleaned_data["telefono_propio"]
             alumno.save(update_fields=["telefono"])
             # Sin valores: los datos médicos no se copian a la bitácora.
-            Bitacora.objects.create(usuario=request.user, objeto=f"Alumno {alumno.matricula}",
+            Bitacora.objects.create(usuario=request.user, unidad=alumno.oferta.unidad, objeto=f"Alumno {alumno.matricula}",
                                     accion="actualizó contacto y emergencia")
         messages.success(request, "Tus datos se guardaron.")
         return redirect("alumno:perfil")
