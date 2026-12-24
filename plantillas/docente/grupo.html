@@ -2,7 +2,7 @@
 {% block titulo %}{{ grupo.asignatura }}{% endblock %}
 {% block contenido %}
 {% include "docente/cabecera_grupo.html" %}
-<p class="botones"><a class="boton secundario" href="{% url 'docente:lista_csv' grupo.pk %}" data-bajar data-documento="Lista del grupo {{ grupo.clave }}" data-tipo="Excel">Descargar lista para Excel</a></p>
+<p class="botones"><a class="boton secundario" href="{% url 'docente:lista_csv' grupo.pk %}" data-bajar data-documento="Lista del grupo {{ grupo.clave }}" data-tipo="Excel"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Lista para Excel</a></p>
 <table class="tabla">
   <thead><tr><th>Alumno</th><th>Matrícula</th><th>Correo</th><th class="num">Asistencia</th></tr></thead>
   <tbody>{% for f in filas %}<tr>

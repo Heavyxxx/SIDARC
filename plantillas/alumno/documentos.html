@@ -12,11 +12,11 @@
       <ul>
         {% for d in f.list %}
         <li{% if d.motivo %} class="cerrado"{% endif %}>
-          <span class="folio-doblado" aria-hidden="true">PDF</span>
+          <span class="sello-doc" aria-hidden="true"><svg class="icono"><use href="#i-documento"/></svg></span>
           <div><h3>{{ d.nombre }}</h3><p>{{ d.detalle }}</p>{% if d.motivo %}<p class="porque">{{ d.motivo }}</p>{% endif %}</div>
           {% if not d.motivo %}
           <form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="{{ d.nombre }}">{% csrf_token %}<input type="hidden" name="documento" value="{{ d.clave }}">
-            <button type="submit" class="boton">Obtener<span class="solo-lector"> {{ d.nombre }}</span></button></form>
+            <button type="submit" class="boton redondo" title="Obtener {{ d.nombre }}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg><span class="solo-lector">Obtener {{ d.nombre }}</span></button></form>
           {% endif %}
         </li>
         {% endfor %}

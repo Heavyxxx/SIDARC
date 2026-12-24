@@ -2,6 +2,6 @@
 {% block titulo %}Horario{% endblock %}
 {% block contenido %}
 <div class="encabezado"><div><h1>Tu semana</h1><p class="tenue">Periodo {{ periodo }}</p></div>
-  <div class="botones">{% if hay_clases %}<form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="Horario de clases">{% csrf_token %}<input type="hidden" name="documento" value="horario"><button type="submit" class="boton">Descargar PDF</button></form>{% endif %}</div></div>
+  <div class="botones">{% if hay_clases %}<form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="Horario de clases">{% csrf_token %}<input type="hidden" name="documento" value="horario"><button type="submit" class="boton bajar"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Descargar PDF</button></form>{% endif %}</div></div>
 {% include "componentes/semana.html" %}
 {% endblock %}

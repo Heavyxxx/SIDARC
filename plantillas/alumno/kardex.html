@@ -2,7 +2,7 @@
 {% block titulo %}Kárdex{% endblock %}
 {% block contenido %}
 <div class="encabezado"><div><h1>Kárdex</h1><p class="tenue">{{ user.get_full_name }} · {{ alumno.matricula }} · {{ alumno.oferta.plan.licenciatura }}, plan {{ alumno.oferta.plan.anio }}</p></div>
-  <div class="botones">{% if bloques %}<form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="Historial académico">{% csrf_token %}<input type="hidden" name="documento" value="historial"><button type="submit" class="boton">Descargar PDF</button></form>{% endif %}</div></div>
+  <div class="botones">{% if bloques %}<form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="Historial académico">{% csrf_token %}<input type="hidden" name="documento" value="historial"><button type="submit" class="boton bajar"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Descargar PDF</button></form>{% endif %}</div></div>
 <div class="cifras">
   <div><strong>{{ resumen.promedio|default_if_none:"—" }}</strong><span>Promedio general</span></div>
   <div><strong>{{ resumen.creditos }}</strong><span>de {{ resumen.creditos_totales }} créditos</span></div>
