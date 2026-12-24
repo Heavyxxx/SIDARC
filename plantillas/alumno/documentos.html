@@ -2,7 +2,6 @@
 {% block titulo %}Documentos{% endblock %}
 {% block contenido %}
 <div class="encabezado"><div><h1>Tus documentos</h1><p class="tenue">Pídelos y quedan en tu carpeta al momento. Solo lo que necesita revisión se solicita.</p></div></div>
-<p class="aviso-vivo" role="status"></p>
 
 <div class="pliego">
   <div>
@@ -16,7 +15,7 @@
           <span class="folio-doblado" aria-hidden="true">PDF</span>
           <div><h3>{{ d.nombre }}</h3><p>{{ d.detalle }}</p>{% if d.motivo %}<p class="porque">{{ d.motivo }}</p>{% endif %}</div>
           {% if not d.motivo %}
-          <form method="post" action="{% url 'alumno:descargar' %}" data-descarga>{% csrf_token %}<input type="hidden" name="documento" value="{{ d.clave }}">
+          <form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="{{ d.nombre }}">{% csrf_token %}<input type="hidden" name="documento" value="{{ d.clave }}">
             <button type="submit" class="boton">Obtener<span class="solo-lector"> {{ d.nombre }}</span></button></form>
           {% endif %}
         </li>
@@ -30,7 +29,7 @@
     <section class="carpeta" id="emitidos" aria-labelledby="titulo-carpeta">
       <h2 id="titulo-carpeta">Tu carpeta</h2>
       {% if emitidos %}<ul>{% for d in emitidos %}
-        <li><a href="{% url 'alumno:documento' d.pk %}"><strong>{{ d.nombre }}</strong><span>Folio {{ d.folio }} · volver a descargar</span></a></li>
+        <li><a href="{% url 'alumno:documento' d.pk %}" data-bajar data-documento="{{ d.nombre }}"><strong>{{ d.nombre }}</strong><span>Folio {{ d.folio }} · volver a descargar</span></a></li>
       {% endfor %}</ul>
       {% else %}<p class="vacio">Lo que obtengas se guarda aquí.</p>{% endif %}
     </section>

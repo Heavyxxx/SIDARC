@@ -5,7 +5,7 @@
 {% if periodo %}<form method="get" class="filtros">
   <div class="campo"><label for="periodo">Periodo</label><select id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.clave }}"{% if p == periodo %} selected{% endif %}>{{ p.clave }}</option>{% endfor %}</select></div>
   <button type="submit" class="boton">Ver</button>
-  <a class="boton secundario" href="?periodo={{ periodo.clave }}&formato=csv">Descargar para Excel</a>
+  <a class="boton secundario" href="?periodo={{ periodo.clave }}&formato=csv" data-bajar data-documento="Reporte académico {{ periodo.clave }}" data-tipo="Excel">Descargar para Excel</a>
 </form>
 <section class="seccion"><h2>Por unidad, {{ periodo }}</h2>
 <table class="tabla">

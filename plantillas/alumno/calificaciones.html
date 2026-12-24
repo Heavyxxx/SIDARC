@@ -1,7 +1,8 @@
 {% extends "entorno.html" %}
 {% block titulo %}Calificaciones{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Calificaciones {{ periodo }}</h1><p class="tenue">Publicadas {{ publicadas }} de {{ materias|length }}. Se acredita con {{ minima|floatformat:"-2" }} y {{ asistencia_minima|floatformat:"-2" }}% de asistencia.</p></div></div>
+<div class="encabezado"><div><h1>Calificaciones {{ periodo }}</h1><p class="tenue">Publicadas {{ publicadas }} de {{ materias|length }}. Se acredita con {{ minima|floatformat:"-2" }} y {{ asistencia_minima|floatformat:"-2" }}% de asistencia.</p></div>
+  {% if hay_boleta %}<div class="botones"><form method="post" action="{% url 'alumno:descargar' %}" data-bajar data-documento="Boleta de calificaciones">{% csrf_token %}<input type="hidden" name="documento" value="boleta"><button type="submit" class="boton">Descargar boleta</button></form></div>{% endif %}</div>
 {% if materias %}
 <table class="tabla">
   <thead><tr><th>Materia</th><th>Desglose</th><th class="num">Asistencia</th><th class="num">Final</th><th>Resultado</th></tr></thead>

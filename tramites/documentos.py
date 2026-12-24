@@ -7,7 +7,7 @@ from trayectoria import servicios
 from trayectoria.models import InscripcionAsignatura
 
 from .models import Documento
-from .pdf import generar
+from .pdf import generar, nombre_archivo, semana_pdf
 
 # clave: (grupo, nombre, detalle)
 INMEDIATOS = {
@@ -16,6 +16,7 @@ INMEDIATOS = {
     "historial": ("Escolares", "Historial académico", "Todas tus calificaciones de actas cerradas."),
     "creditos": ("Escolares", "Constancia de créditos y promedio", "Tu avance resumido en una hoja."),
     "boleta": ("Escolares", "Boleta de calificaciones", "El último periodo con actas cerradas."),
+    "horario": ("Escolares", "Horario de clases", "Tu semana en una hoja apaisada."),
     "ss_presentacion": ("Servicio social", "Carta de presentación de servicio social",
                         "Para entregar en la institución donde harás tu servicio."),
 }
@@ -62,65 +63,82 @@ def catalogo(alumno):
     sin_materias = None if actuales else "Necesitas materias inscritas en el periodo actual."
     sin_actas = None if servicios.historial(alumno).exists() else "Aún no tienes actas cerradas."
     motivos = {"estudios": sin_materias, "inscripcion": sin_materias, "historial": sin_actas,
-               "creditos": sin_actas, "boleta": sin_actas, "ss_presentacion": requisito_servicio(alumno)}
+               "creditos": sin_actas, "boleta": sin_actas, "horario": sin_materias,
+               "ss_presentacion": requisito_servicio(alumno)}
     return [{"clave": c, "grupo": g, "nombre": n, "detalle": d, "motivo": motivos[c]}
             for c, (g, n, d) in INMEDIATOS.items()]
+
+
+def _resultado(c):
+    if c.acreditada:
+        return "Acreditada"
+    if c.por_asistencia:
+        return "No acredita: asistencia"
+    return "No presentó" if c.np else "No acreditada"
+
+
+def _tabla_notas(subtitulo, lista):
+    filas = [["Clave", "Unidad de aprendizaje", "Créditos", "Final", "Resultado"]]
+    filas += [[c.inscripcion.grupo.asignatura.clave, c.inscripcion.grupo.asignatura,
+               c.inscripcion.grupo.asignatura.creditos, "NP" if c.np else c.final, _resultado(c)]
+              for c in sorted(lista, key=lambda c: c.inscripcion.grupo.asignatura.clave)]
+    return ("tabla", subtitulo, filas, [24, 76, 17, 14, 39], {2, 3})
 
 
 def emitir(alumno, clave, fecha):
     """Devuelve (nombre de archivo, PDF) y deja registro del folio emitido."""
     periodo, actuales = _actuales(alumno)
-    nombre = INMEDIATOS[clave][1]
+    titulo = "Historial académico" if clave == "historial" else INMEDIATOS[clave][1]
     plan = alumno.oferta.plan
-    quien = (f"{alumno.usuario.get_full_name()}, con matrícula {alumno.matricula}, de la licenciatura en "
-             f"{plan.licenciatura}, plan {plan.anio}, unidad académica {alumno.oferta.unidad}")
+    datos = [("Nombre", alumno.usuario.get_full_name()), ("Matrícula", alumno.matricula),
+             ("Unidad académica", alumno.oferta.unidad), ("Licenciatura", plan.licenciatura),
+             ("Plan de estudios", plan.anio), ("Modalidad", alumno.modalidad)]
+    if actuales:
+        datos += [("Periodo", periodo), ("Semestre", f"{actuales[0].inscripcion.semestre}º"),
+                  ("Estatus", alumno.get_estatus_display())]
     resumen = servicios.resumen(alumno)
-    tablas = []
+    promedio = resumen["promedio"] if resumen["promedio"] is not None else "—"
+    cifras = ("cifras", [(promedio, "Promedio general"),
+                         (f"{resumen['creditos']} / {resumen['creditos_totales']}", "Créditos acreditados"),
+                         (f"{resumen['avance']}%", "Avance del plan")])
+    bloques = []
+    apaisado = False
     if clave == "estudios":
-        parrafo = (f"Se hace constar que {quien}, cursa el periodo {periodo} en el semestre "
-                   f"{actuales[0].inscripcion.semestre} con {len(actuales)} unidades de aprendizaje inscritas.")
-        tablas.append(("", [["Créditos acreditados", "Créditos del plan", "Avance"],
-                            [resumen["creditos"], resumen["creditos_totales"], f"{resumen['avance']}%"]], [58, 58, 58]))
+        bloques = [("texto", f"Se hace constar que la persona identificada arriba cursa el periodo {periodo} "
+                             f"con {len(actuales)} unidades de aprendizaje inscritas."), cifras]
     elif clave == "inscripcion":
-        parrafo = f"Inscripción de {quien}, en el periodo {periodo}."
         sesiones = {}
         for s in SesionHorario.objects.filter(grupo__in=[i.grupo for i in actuales]).order_by("dia", "hora_inicio"):
             sesiones.setdefault(s.grupo_id, []).append(f"{DIAS[s.dia]} {s.hora_inicio:%H:%M}-{s.hora_fin:%H:%M}")
         filas = [["Unidad de aprendizaje", "Grupo", "Docente", "Horario"]]
         filas += [[i.grupo.asignatura, i.grupo.clave, i.grupo.docente, ", ".join(sesiones.get(i.grupo_id, []))]
                   for i in actuales]
-        tablas.append(("", filas, [58, 22, 46, 48]))
+        bloques = [("tabla", "Unidades de aprendizaje inscritas", filas, [60, 22, 46, 48], set())]
+    elif clave == "horario":
+        apaisado = True
+        lista = list(SesionHorario.objects.filter(grupo__in=[i.grupo for i in actuales])
+                     .select_related("grupo__asignatura", "aula").order_by("hora_inicio", "dia"))
+        bloques = [semana_pdf(lista, lambda s: f"Grupo {s.grupo.clave} · {'En línea' if s.en_linea else s.aula}")]
     elif clave == "creditos":
-        parrafo = f"Se hace constar el avance de {quien}."
-        tablas.append(("", [["Créditos acreditados", "Créditos del plan", "Avance", "Promedio general"],
-                            [resumen["creditos"], resumen["creditos_totales"], f"{resumen['avance']}%",
-                             resumen["promedio"]]], [44, 44, 42, 44]))
+        bloques = [("texto", "Se hace constar el avance académico de la persona identificada arriba, "
+                             "calculado con sus actas cerradas."), cifras]
     elif clave == "boleta":
         ultimas = list(servicios.historial(alumno))
         ultimo = ultimas[-1].inscripcion.grupo.periodo
-        parrafo = f"Boleta del periodo {ultimo} de {quien}."
-        filas = [["Clave", "Unidad de aprendizaje", "Créditos", "Final"]]
-        filas += [[c.inscripcion.grupo.asignatura.clave, c.inscripcion.grupo.asignatura,
-                   c.inscripcion.grupo.asignatura.creditos, "NP" if c.np else c.final]
-                  for c in ultimas if c.inscripcion.grupo.periodo == ultimo]
-        tablas.append(("", filas, [34, 102, 20, 18]))
+        bloques = [_tabla_notas(f"Calificaciones del periodo {ultimo}",
+                                [c for c in ultimas if c.inscripcion.grupo.periodo == ultimo])]
     elif clave == "ss_presentacion":
-        parrafo = (f"A quien corresponda: se presenta a {quien}, que ha acreditado el {resumen['avance']}% "
-                   f"de los créditos de su plan y puede iniciar su servicio social de 480 horas, "
-                   f"en un periodo no menor a seis meses.")
+        bloques = [("texto", f"A quien corresponda: se presenta a la persona identificada arriba, que ha acreditado "
+                             f"el {resumen['avance']}% de los créditos de su plan y puede iniciar su servicio social "
+                             f"de 480 horas, en un periodo no menor a seis meses."), cifras]
     else:
-        parrafo = (f"Historial de {quien}. Promedio general: {resumen['promedio'] or 'sin calificaciones'}. "
-                   f"Créditos: {resumen['creditos']} de {resumen['creditos_totales']} ({resumen['avance']}%).")
         periodos = {}
         for c in servicios.historial(alumno):
             periodos.setdefault(c.inscripcion.grupo.periodo, []).append(c)
-        for p, lista in periodos.items():
-            filas = [["Clave", "Unidad de aprendizaje", "Créditos", "Final"]]
-            filas += [[c.inscripcion.grupo.asignatura.clave, c.inscripcion.grupo.asignatura,
-                       c.inscripcion.grupo.asignatura.creditos, "NP" if c.np else c.final]
-                      for c in sorted(lista, key=lambda c: c.inscripcion.grupo.asignatura.clave)]
-            tablas.append((f"Periodo {p}", filas, [34, 102, 20, 18]))
+        bloques = [cifras] + [_tabla_notas(f"Periodo {p}", lista) for p, lista in periodos.items()]
     folio = f"SIM-{fecha:%Y}-{uuid.uuid4().hex[:10].upper()}"
-    pdf = generar(nombre, parrafo, tablas, folio, fecha)
+    if apaisado:  # ocho datos llenan justo dos renglones
+        datos = [d for d in datos if d[0] != "Estatus"]
+    pdf = generar(titulo, datos, bloques, folio, fecha, apaisado)
     Documento.objects.create(alumno=alumno, tipo=clave, folio=folio, archivo=pdf)
-    return f"{clave}-{alumno.matricula}-SIMULACION.pdf", pdf
+    return nombre_archivo(titulo, alumno.matricula), pdf

@@ -16,7 +16,7 @@
     <td data-titulo="Capturadas" class="num">{{ g.capturadas }}</td>
     <td data-titulo="Acreditan" class="num">{% if g.acta == "cerrada" %}{{ g.aprobados }}{% else %}—{% endif %}</td>
     <td data-titulo="Acta"><span class="marca-estado {% if g.acta == 'cerrada' %}exito{% else %}aviso{% endif %}">{{ g.get_acta_display }}</span></td>
-    <td data-titulo="Abrir"><span><a href="{% url 'docente:captura' g.pk %}">Ver</a>{% if g.acta == "cerrada" %} · <a href="{% url 'docente:acta_pdf' g.pk %}">PDF</a>{% endif %}</span></td>
+    <td data-titulo="Abrir"><span><a href="{% url 'docente:captura' g.pk %}">Ver</a>{% if g.acta == "cerrada" %} · <a href="{% url 'docente:acta_pdf' g.pk %}" data-bajar data-documento="Acta {{ g.clave }}">PDF</a>{% endif %}</span></td>
   </tr>{% endfor %}</tbody>
 </table>{% else %}<p class="vacio">No tienes grupos en este periodo.</p>{% endif %}
 </section>

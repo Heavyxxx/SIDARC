@@ -1,0 +1,23 @@
+<dialog class="bajada" aria-labelledby="bajada-titulo">
+  <div class="bajada-escena" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <circle class="aro" cx="60" cy="60" r="52"/>
+      <circle class="avance" cx="60" cy="60" r="52"/>
+      <g class="hoja">
+        <path class="papel" d="M42 32h25l13 13v43H42z"/>
+        <path class="doblez" d="M67 32v13h13"/>
+        <path class="renglon" d="M50 56h22M50 64h22M50 72h15"/>
+      </g>
+      <path class="flecha" d="M60 40v32M48 61l12 12 12-12M46 84h28"/>
+      <path class="palomita" d="M40 61l14 14 27-29"/>
+    </svg>
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <h2 id="bajada-titulo" role="status"></h2>
+  <p class="bajada-nombre"></p>
+  <p class="bajada-ayuda"></p>
+  <div class="botones">
+    <a class="boton secundario bajada-ver" target="_blank" rel="noopener" hidden>Abrir</a>
+    <button type="button" class="boton bajada-cerrar">Listo</button>
+  </div>
+</dialog>

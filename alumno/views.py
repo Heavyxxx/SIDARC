@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from tramites.pdf import nombre_archivo
 
 from cuentas.models import DatosEmergencia
 from cuentas.permisos import solo_rol
@@ -146,6 +147,7 @@ def calificaciones(request):
             "asistencia": servicios.porcentaje(i.presentes, i.clases),
         })
     return render(request, "alumno/calificaciones.html", {
+        "hay_boleta": servicios.historial(request.user.alumno).exists(),
         "periodo": periodo,
         "materias": materias,
         "publicadas": len(notas),
@@ -258,5 +260,5 @@ def documento(request, pk):
     """Vuelve a entregar la copia guardada; la de otra persona no existe para quien pregunta."""
     doc = get_object_or_404(request.user.alumno.documentos.exclude(archivo=None), pk=pk)
     respuesta = HttpResponse(bytes(doc.archivo), content_type="application/pdf")
-    respuesta["Content-Disposition"] = f'attachment; filename="{doc.tipo}-{doc.folio}-SIMULACION.pdf"'
+    respuesta["Content-Disposition"] = f'attachment; filename="{nombre_archivo(doc.tipo.replace("_", " "), request.user.alumno.matricula, doc.folio[-4:])}"'
     return respuesta

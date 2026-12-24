@@ -1,5 +1,4 @@
 """Apartados de consulta del docente. Todo parte de sus propios grupos."""
-from datetime import datetime
 from decimal import Decimal
 
 from django.db.models import Count, Q
@@ -8,7 +7,7 @@ from django.shortcuts import get_object_or_404, render
 
 from cuentas.permisos import solo_rol
 from institucion import servicios as reglas
-from oferta.models import EventoCalendario, Periodo
+from oferta.models import EventoCalendario, Periodo, SesionHorario
 from tramites import pdf
 from trayectoria import servicios
 from trayectoria.models import Calificacion, CorreccionCalificacion, InscripcionAsignatura
@@ -75,24 +74,49 @@ def acta_pdf(request, pk):
     if g.acta != "cerrada":
         raise Http404("El acta sigue abierta.")
     filas = [["Matrícula", "Nombre", "Final", "Resultado"]]
-    consulta = Calificacion.objects.filter(inscripcion__grupo=g, estado="cerrada").select_related(
+    consulta = list(Calificacion.objects.filter(inscripcion__grupo=g, estado="cerrada").select_related(
         "inscripcion__inscripcion__alumno__usuario").order_by(
-        "inscripcion__inscripcion__alumno__usuario__last_name")
+        "inscripcion__inscripcion__alumno__usuario__last_name"))
     for c in consulta:
         a = c.inscripcion.inscripcion.alumno
-        final = "NP" if c.np else f"{c.final}"
-        resultado = "Acreditada" if c.acreditada else ("Por asistencia" if c.por_asistencia else "No acreditada")
-        filas.append([a.matricula, f"{a.usuario.last_name} {a.usuario.first_name}", final, resultado])
+        resultado = "Acreditada" if c.acreditada else ("No acredita: asistencia" if c.por_asistencia else "No acreditada")
+        filas.append([a.matricula, f"{a.usuario.last_name} {a.usuario.first_name}", "NP" if c.np else c.final,
+                      resultado])
+    acreditan = sum(c.acreditada for c in consulta)
+    notas = [c.final for c in consulta if not c.np and c.final is not None]
+    promedio = f"{sum(notas) / len(notas):.2f}" if notas else "—"
     folio = f"ACTA-{g.periodo.clave}-{g.pk}"
     datos = pdf.generar(
         "Acta de calificaciones",
-        f"{g.asignatura} · Grupo {g.clave} · {g.oferta.unidad} · Periodo {g.periodo.clave}. "
-        f"Docente: {request.user.get_full_name()}.",
-        [("", filas, [32, 82, 20, 36])], folio, datetime.combine(reglas.hoy(), datetime.min.time()),
-    )
+        [("Unidad de aprendizaje", g.asignatura), ("Grupo", g.clave), ("Periodo", g.periodo),
+         ("Docente", request.user.get_full_name()), ("Unidad académica", g.oferta.unidad),
+         ("Acta", "Cerrada")],
+        [("cifras", [(len(consulta), "Alumnos"), (acreditan, "Acreditan"), (len(consulta) - acreditan, "No acreditan"),
+                     (promedio, "Promedio del grupo")]),
+         ("tabla", "", filas, [30, 76, 16, 44], {2})],
+        folio, reglas.hoy())
+    return _entrega(datos, pdf.nombre_archivo("Acta", g.clave, g.asignatura.clave, g.periodo.clave))
+
+
+def _entrega(datos, nombre):
     respuesta = HttpResponse(datos, content_type="application/pdf")
-    respuesta["Content-Disposition"] = f'attachment; filename="{folio}.pdf"'
+    respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta
+
+
+@solo_rol("docente")
+def horario_pdf(request):
+    periodo = _actual()
+    sesiones = list(SesionHorario.objects.filter(grupo__docente=request.user.docente, grupo__periodo=periodo)
+                    .select_related("grupo__asignatura", "grupo__oferta__unidad", "aula").order_by("hora_inicio", "dia"))
+    docente = request.user.docente
+    datos = pdf.generar(
+        "Horario de clases",
+        [("Docente", request.user.get_full_name()), ("Número", docente.numero), ("Periodo", periodo),
+         ("Unidades académicas", ", ".join(str(u) for u in docente.unidades.all()))],
+        [pdf.semana_pdf(sesiones, lambda s: f"Grupo {s.grupo.clave} · {'En línea' if s.en_linea else s.aula}")],
+        f"HOR-{periodo}-{docente.numero}", reglas.hoy(), apaisado=True)
+    return _entrega(datos, pdf.nombre_archivo("Horario", docente.numero, periodo))
 
 
 @solo_rol("docente")

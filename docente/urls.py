@@ -20,6 +20,7 @@ urlpatterns += [
     path("seguimiento/", consulta.seguimiento, name="seguimiento"),
     path("actas/", consulta.actas, name="actas"),
     path("actas/<int:pk>.pdf", consulta.acta_pdf, name="acta_pdf"),
+    path("horario.pdf", consulta.horario_pdf, name="horario_pdf"),
     path("correcciones/", consulta.correcciones, name="correcciones"),
     path("calendario/", consulta.calendario, name="calendario"),
     path("perfil/", consulta.perfil, name="perfil"),
