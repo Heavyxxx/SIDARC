@@ -136,6 +136,10 @@
     ido = true;
     clearTimeout(espera);
     try { sessionStorage.setItem("sidarc-saliendo", "1"); } catch (e) {}
+    // La cortina ya cubre el cambio: sin transición de página, que el acceso no admite.
+    var sin = document.createElement("style");
+    sin.textContent = "@view-transition { navigation: none; }";
+    document.head.appendChild(sin);
     form.submit();
   }
   form.addEventListener("submit", function (e) {
