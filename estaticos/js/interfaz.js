@@ -17,43 +17,29 @@
   });
 })();
 
-// Menú lateral: solo se cierra cuando la persona lo pide.
+// Menú a pantalla completa.
 (function () {
   var raiz = document.documentElement;
-  var chico = window.matchMedia("(max-width: 900px)");
-  var botones = document.querySelectorAll("button[data-menu][aria-controls]");
-  function abierto() { return raiz.classList.contains(chico.matches ? "menu-movil" : "menu-abierto"); }
-  function marcar() { botones.forEach(function (b) { b.setAttribute("aria-expanded", abierto()); }); }
+  var boton = document.querySelector("button[data-menu][aria-controls]");
+  var menu = document.getElementById("menu");
+  if (!boton || !menu) return;
+  var rotulo = boton.querySelector(".abrir-texto"), resto = document.querySelector(".contenido");
+  menu.querySelectorAll("nav a").forEach(function (a, i) { a.style.setProperty("--i", i); });
+  function abierto() { return raiz.classList.contains("menu-abierto"); }
   function poner(si) {
-    raiz.classList.toggle(chico.matches ? "menu-movil" : "menu-abierto", si);
-    if (!chico.matches) { try { localStorage.setItem("sidarc-menu", si ? "abierto" : "cerrado"); } catch (e) {} }
-    marcar();
+    raiz.classList.toggle("menu-abierto", si);
+    boton.setAttribute("aria-expanded", si);
+    rotulo.textContent = si ? "Cerrar" : "Menú";
+    // Lo que queda detrás no se puede tocar ni recorrer con el teclado.
+    if (resto) resto.inert = si;
+    if (si) menu.scrollTop = 0;
   }
-  document.addEventListener("click", function (e) {
-    if (!e.target.closest("[data-menu]")) return;
-    poner(!abierto());
-    // En celular el menú tapa la página: el foco entra con él y regresa al botón.
-    if (!chico.matches) return;
-    var destino = abierto() ? document.querySelector(".lado-cerrar") : botones[0];
-    // Un instante de espera: mientras sigue oculto no puede recibir el foco.
-    if (destino) setTimeout(function () { destino.focus({ preventScroll: true }); }, 60);
-  });
-  // Al volver con "Atrás", el menú del celular no debe seguir abierto.
-  window.addEventListener("pageshow", function () { raiz.classList.remove("menu-movil"); marcar(); });
+  boton.addEventListener("click", function () { poner(!abierto()); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && abierto() && e.target.closest("#menu")) {
-      poner(false);
-      if (botones[0]) botones[0].focus();
-    }
+    if (e.key === "Escape" && abierto()) { poner(false); boton.focus(); }
   });
-  // La pestaña actual deja ver la foto; al terminar de deslizarse hay que
-  // pedir que se pinte de nuevo para que quede alineada con el fondo.
-  var lado = document.getElementById("menu");
-  if (lado) lado.addEventListener("transitionend", function (e) {
-    if (e.target === lado && e.propertyName === "left") lado.classList.toggle("repintar");
-  });
-  marcar();
-  requestAnimationFrame(function () { raiz.classList.add("listo"); });
+  // Al volver con "Atrás" el menú no debe seguir abierto.
+  window.addEventListener("pageshow", function () { poner(false); });
 })();
 
 // Descargas: se prepara, se entrega y se avisa. Sin JavaScript el archivo baja igual.
