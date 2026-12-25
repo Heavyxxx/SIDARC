@@ -279,13 +279,21 @@ sin porcentajes. Reddit no se puede consultar con las herramientas usadas y los 
 - Se requiere **80%** de asistencia (coincide con los lineamientos de 2025).
 - El docente puede limitarse a subir la calificación; su forma de calcularla la lleva por fuera.
 
+### Redondeo y trámites (informado por el estudiante, 24 de diciembre de 2026)
+
+- La calificación final **no lleva decimales**: desde .6 sube (8.6 queda en 9) y con .5 o menos baja. Sustituye al redondeo desactivado que se supuso antes.
+- **POR CONFIRMAR:** si una reprobatoria también sube (5.6 a 6). Hoy sí, editable en Parámetros.
+- **POR CONFIRMAR:** el promedio general se muestra con dos decimales.
+- **Valores de ejemplo, POR CONFIRMAR:** fechas de reinscripción, extraordinarios, intersemestrales e inglés; máximo de 3 extraordinarios y 2 intersemestrales; grupos y horarios de inglés; recursamiento en línea después del turno.
+
 ### Cómo lo resuelve SIDARC
 
 - En híbrida el docente elige capturar **solo la final**, o **su evaluación (70%) y el problema prototípico (30%)**.
   No crea ni edita rubros, y puede pegar las calificaciones desde Excel.
 - A distancia son los 3 módulos, con pesos configurables (33, 33 y 34 supuestos).
 - Con asistencia registrada menor a 80% no se acredita (editable; la consecuencia está POR CONFIRMAR).
-- Mínima aprobatoria 6, redondeo desactivado y 5 días para revisión: editables y marcados POR CONFIRMAR.
+- Mínima aprobatoria 6 y 5 días para revisión: editables y marcados POR CONFIRMAR.
+- El docente puede subir un archivo de Excel o CSV; se revisa antes de guardar.
 - Las siglas de competencia (CE a CND) no se muestran, porque solo constan para posgrado.
 
 ### Preguntas para docentes y control escolar

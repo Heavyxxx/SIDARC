@@ -1,6 +1,6 @@
 """Apartados de gestión de control escolar. Todo se limita a las unidades asignadas."""
 import csv
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -14,9 +14,9 @@ from cuentas.permisos import solo_rol
 from institucion import servicios as reglas
 from institucion.models import Bitacora
 from oferta.models import EventoCalendario, Grupo, Periodo
-from tramites.models import Aviso, MovimientoEscolar
+from tramites.models import Aviso, Convocatoria, InscripcionEspecial, MovimientoEscolar
 from trayectoria import servicios
-from trayectoria.models import Calificacion
+from trayectoria.models import Calificacion, InscripcionPeriodo
 
 
 def _unidades(request):
@@ -197,6 +197,51 @@ def movimientos(request):
     return render(request, "escolar/movimientos.html", {
         "pendientes": propios.filter(estado="pendiente").order_by("solicitado", "pk"),
         "resueltos": propios.exclude(estado="pendiente").order_by("-solicitado", "-pk")[:10],
+    })
+
+
+# ---------- convocatorias ----------
+
+def _inscritos_en(c):
+    """Quiénes entraron a una convocatoria, siempre de su unidad."""
+    if c.tipo == "reinscripcion":
+        filas = InscripcionPeriodo.objects.filter(periodo=c.periodo, alumno__oferta__unidad=c.unidad).select_related(
+            "alumno__usuario").annotate(materias=Count("asignaturas")).order_by("alumno__usuario__last_name")
+        return [(i.alumno, f"{i.semestre}º semestre · {i.materias} materias") for i in filas]
+    filas = c.inscripciones.select_related("alumno__usuario", "asignatura", "curso").order_by(
+        "alumno__usuario__last_name")
+    return [(i.alumno, str(i.asignatura) if i.asignatura else f"{i.curso.nivel} · {i.curso.horario}") for i in filas]
+
+
+@solo_rol("escolar")
+def convocatorias(request):
+    propias = Convocatoria.objects.filter(unidad__in=_unidades(request)).select_related("unidad", "periodo")
+    if request.method == "POST":
+        c = get_object_or_404(propias, pk=_numero(request.POST.get("id")))
+        abre, cierra = _fecha(request.POST.get("abre", "")), _fecha(request.POST.get("cierra", ""))
+        if request.POST.get("accion") == "cerrar":
+            abre, cierra = min(c.abre, reglas.hoy() - timedelta(days=1)), reglas.hoy() - timedelta(days=1)
+        elif request.POST.get("accion") == "abrir":
+            abre, cierra = reglas.hoy(), max(c.cierra, reglas.hoy() + timedelta(days=7))
+        if not abre or not cierra or cierra < abre:
+            messages.error(request, "Revisa las fechas: el cierre no puede ser antes de la apertura.")
+        elif (abre, cierra) != (c.abre, c.cierra):
+            with transaction.atomic():
+                _anotar(request, c.unidad, f"Convocatoria: {c.get_tipo_display()} {c.periodo}", "cambió fechas",
+                        f"{c.abre} a {c.cierra}", f"{abre} a {cierra}")
+                c.abre, c.cierra = abre, cierra
+                c.save(update_fields=["abre", "cierra"])
+            messages.success(request, f"{c.get_tipo_display()} en {c.unidad}: fechas actualizadas.")
+        return redirect("escolar:convocatorias")
+    hoy = reglas.hoy()
+    orden = list(Convocatoria.Tipo.values)
+    lista = sorted(propias, key=lambda c: (c.unidad.nombre, orden.index(c.tipo)))
+    for c in lista:
+        c.como = c.estado(hoy)
+        c.total = len(_inscritos_en(c))
+    elegida = next((c for c in lista if str(c.pk) == request.GET.get("ver")), None)
+    return render(request, "escolar/convocatorias.html", {
+        "convocatorias": lista, "elegida": elegida, "inscritos": _inscritos_en(elegida) if elegida else [],
     })
 
 

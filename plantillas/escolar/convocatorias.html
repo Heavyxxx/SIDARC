@@ -1,0 +1,32 @@
+{% extends "entorno.html" %}
+{% block titulo %}Convocatorias{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Convocatorias</h1><p class="tenue">Decide cuándo se puede reinscribir, pedir extraordinarios, intersemestrales o inglés en tus unidades. Cada cambio queda en la bitácora.</p></div></div>
+{% regroup convocatorias by unidad as sedes %}
+{% for sede in sedes %}
+<section class="seccion"><h2>{{ sede.grouper }}</h2>
+  <ul class="convocatorias">
+    {% for c in sede.list %}<li>
+      <div class="titulo-tramite"><div><strong>{{ c.get_tipo_display }}</strong> <span class="tenue">{{ c.periodo }}</span></div>
+        <span class="ventana-estado {{ c.como }}">{% if c.como == "abierta" %}Abierta{% elif c.como == "proxima" %}Próxima{% else %}Cerrada{% endif %}</span></div>
+      <form method="post" class="fechas-convocatoria">{% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}">
+        <label>Abre <input type="date" name="abre" value="{{ c.abre|date:'Y-m-d' }}" required></label>
+        <label>Cierra <input type="date" name="cierra" value="{{ c.cierra|date:'Y-m-d' }}" required></label>
+        <button type="submit" class="mini" name="accion" value="guardar">Guardar fechas</button>
+        {% if c.como == "abierta" %}<button type="submit" class="mini" name="accion" value="cerrar">Cerrar ya</button>{% else %}<button type="submit" class="mini" name="accion" value="abrir">Abrir hoy</button>{% endif %}
+        <a class="mini" href="?ver={{ c.pk }}#inscritos">{{ c.total }} inscrito{{ c.total|pluralize }}</a>
+      </form>
+    </li>{% endfor %}
+  </ul>
+</section>
+{% empty %}<p class="vacio">No hay convocatorias en tus unidades.</p>
+{% endfor %}
+{% if elegida %}
+<section class="seccion" id="inscritos"><h2>{{ elegida.get_tipo_display }} · {{ elegida.unidad }}</h2>
+  {% if inscritos %}<table class="tabla">
+    <thead><tr><th>Alumno</th><th>Matrícula</th><th>Detalle</th></tr></thead>
+    <tbody>{% for a, detalle in inscritos %}<tr><td data-titulo="Alumno"><a href="{% url 'escolar:alumno' a.pk %}">{{ a.usuario.last_name }} {{ a.usuario.first_name }}</a></td><td data-titulo="Matrícula">{{ a.matricula }}</td><td data-titulo="Detalle">{{ detalle }}</td></tr>{% endfor %}</tbody>
+  </table>{% else %}<p class="vacio">Todavía nadie se ha inscrito.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

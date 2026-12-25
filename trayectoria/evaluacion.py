@@ -1,6 +1,6 @@
 """Captura, cierre de actas y correcciones. Toda regla de calificación vive aquí."""
 from datetime import timedelta
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -65,11 +65,29 @@ def cambiar_captura(grupo, captura, usuario):
     crear_rubros(grupo)
 
 
-def calcular_final(valores_y_pesos, redondear=None):
-    total = sum(Decimal(v) * Decimal(p) for v, p in valores_y_pesos) / 100
-    if redondear is None:
-        redondear = reglas.valor("redondear_entero") == 1
-    return total.quantize(Decimal("1" if redondear else "0.1"), rounding=ROUND_HALF_UP)
+def regla_redondeo():
+    """(sin decimales, décima desde la que sube, aplica a reprobatorias, mínima aprobatoria)."""
+    return (reglas.valor("redondear_entero") == 1, reglas.valor("redondeo_sube_desde"),
+            reglas.valor("redondear_reprobatorias") == 1, reglas.valor("minima_aprobatoria"))
+
+
+def redondear(total, regla=None):
+    """8.6 sube a 9; 8.5 se queda en 8."""
+    entero, desde, reprobatorias, minima = regla or regla_redondeo()
+    if not entero:
+        return total.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    base = total.to_integral_value(rounding=ROUND_FLOOR)
+    sube = total - base >= desde and (reprobatorias or total >= minima)
+    return base + 1 if sube else base
+
+
+def calcular_final(valores_y_pesos, regla=None):
+    return redondear(sum(Decimal(v) * Decimal(p) for v, p in valores_y_pesos) / 100, regla)
+
+
+def _exigir_iniciado(grupo):
+    if grupo.periodo.inicio > reglas.hoy():
+        raise ValidationError("Este periodo todavía no empieza.")
 
 
 def leer_nota(dato):
@@ -79,13 +97,14 @@ def leer_nota(dato):
         if not valor.is_finite() or not 0 <= valor <= maximo:
             raise InvalidOperation
     except InvalidOperation:
-        raise ValidationError(f"Cada calificación va de 0 a {maximo:g}.")
+        raise ValidationError(f"Cada calificación va de 0 a {numero(maximo)}.")
     return valor.quantize(Decimal("0.01"))
 
 
 @transaction.atomic
 def calificar(inscripcion, notas, np=False):
     """Guarda un borrador. `notas` es {rubro_id: valor}. NP no lleva número."""
+    _exigir_iniciado(inscripcion.grupo)
     calificacion, _ = Calificacion.objects.get_or_create(inscripcion=inscripcion)
     if calificacion.estado == Calificacion.Estado.CERRADA:
         raise ValidationError("El acta está cerrada: solicita una corrección.")
@@ -174,6 +193,7 @@ def cerrar_acta(grupo, usuario):
     grupo = Grupo.objects.select_for_update().get(pk=grupo.pk)
     _exigir_docente(grupo, usuario)
     _exigir_abierta(grupo)
+    _exigir_iniciado(grupo)
     inscritos = list(grupo.inscritos.select_related("calificacion", "inscripcion__alumno__oferta__plan"))
     if not inscritos or any(not hasattr(i, "calificacion") for i in inscritos):
         raise ValidationError("Falta capturar a algún alumno (marca NP si no presentó).")
@@ -192,8 +212,13 @@ def cerrar_acta(grupo, usuario):
                             accion="cierre", valor_anterior="abierta", valor_nuevo="cerrada")
 
 
+def numero(valor):
+    """9.0 se escribe 9; 8.5 se queda como está."""
+    return f"{valor.normalize():f}"
+
+
 def _texto(c):
-    return "NP" if c.np else f"{c.final}"
+    return "NP" if c.np else numero(c.final)
 
 
 @transaction.atomic

@@ -12,5 +12,7 @@ urlpatterns = [
     path("documentos/", views.documentos, name="documentos"),
     path("documentos/descargar/", views.descargar, name="descargar"),
     path("documentos/<int:pk>/", views.documento, name="documento"),
+    path("inscripciones/", views.inscripciones, name="inscripciones"),
+    path("inscripciones/comprobante.pdf", views.comprobante, name="comprobante"),
     path("perfil/", views.perfil, name="perfil"),
 ]

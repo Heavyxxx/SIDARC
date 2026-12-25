@@ -13,7 +13,7 @@
     <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span></span></td>
     <td data-titulo="Grupo"><a href="{% url 'docente:grupo' f.i.grupo.pk %}">{{ f.i.grupo.clave }}</a></td>
     <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
-    <td data-titulo="Calificación" class="num">{% if f.c.np %}NP{% else %}{{ f.c.final|default_if_none:"—" }}{% endif %}</td>
+    <td data-titulo="Calificación" class="num">{% if f.c.np %}NP{% else %}{% if f.c.final is None %}—{% else %}{{ f.c.final|floatformat:"-1" }}{% endif %}{% endif %}</td>
     <td data-titulo="Motivo"><span>{% for m in f.motivos %}<span class="marca-estado aviso">{{ m }}</span> {% endfor %}</span></td>
     <td data-titulo="Contacto"><a href="mailto:{{ f.alumno.usuario.email }}">Escribir</a></td>
   </tr>{% endfor %}</tbody>

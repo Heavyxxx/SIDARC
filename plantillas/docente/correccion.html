@@ -4,7 +4,7 @@
 {% include "docente/cabecera_grupo.html" %}
 <section class="seccion">
 <h2>Corrección para {{ alumno.usuario.get_full_name }}</h2>
-<p class="tenue">{{ alumno.matricula }} · Calificación actual: <strong>{% if calificacion.np %}NP{% else %}{{ calificacion.final }}{% endif %}</strong>. Nada cambia hasta que control escolar la apruebe.</p>
+<p class="tenue">{{ alumno.matricula }} · Calificación actual: <strong>{% if calificacion.np %}NP{% else %}{{ calificacion.final|floatformat:"-1" }}{% endif %}</strong>. Nada cambia hasta que control escolar la apruebe.</p>
 {% if error %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>{{ error }}</div>{% endif %}
 <form method="post" style="max-width:32rem" data-cargando="Enviando…">
   {% csrf_token %}
@@ -13,5 +13,5 @@
   <div class="botones"><button type="submit" class="boton">Enviar solicitud</button><a class="boton secundario" href="{% url 'docente:captura' grupo.pk %}">Cancelar</a></div>
 </form>
 </section>
-{% if historial %}<section class="seccion" style="margin-top:2rem"><h2>Solicitudes anteriores</h2><ul class="lista">{% for c in historial %}<li>{{ c.creada|date:"j M Y" }}: de {{ c.final_anterior|default:"NP" }} a {{ c.final_propuesta }} · <strong>{{ c.get_estado_display }}</strong>{% if c.respuesta %}<br><span class="tenue">{{ c.respuesta }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% if historial %}<section class="seccion" style="margin-top:2rem"><h2>Solicitudes anteriores</h2><ul class="lista">{% for c in historial %}<li>{{ c.creada|date:"j M Y" }}: de {% if c.final_anterior is None %}NP{% else %}{{ c.final_anterior|floatformat:"-1" }}{% endif %} a {{ c.final_propuesta|floatformat:"-1" }} · <strong>{{ c.get_estado_display }}</strong>{% if c.respuesta %}<br><span class="tenue">{{ c.respuesta }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

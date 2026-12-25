@@ -13,6 +13,7 @@ urlpatterns += [
     path("docentes/", gestion.docentes, name="docentes"),
     path("grupos/", gestion.grupos, name="grupos"),
     path("movimientos/", gestion.movimientos, name="movimientos"),
+    path("convocatorias/", gestion.convocatorias, name="convocatorias"),
     path("calendario/", gestion.calendario, name="calendario"),
     path("avisos/", gestion.avisos, name="avisos"),
     path("reportes/", gestion.reportes, name="reportes"),

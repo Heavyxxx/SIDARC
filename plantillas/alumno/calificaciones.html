@@ -10,7 +10,7 @@
     <td data-titulo="Materia"><span><strong>{{ m.inscripcion.grupo.asignatura }}</strong><br><span class="tenue">{{ m.inscripcion.grupo.docente }}</span></span></td>
     <td data-titulo="Desglose"><span class="tenue">{% for r, v in m.rubros %}{{ r.nombre }} ({{ r.peso|floatformat:"-2" }}%){% if m.calificacion and v is not None %}: <strong>{{ v|floatformat:"-2" }}</strong>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></td>
     <td data-titulo="Asistencia" class="num">{% if m.asistencia is not None %}<span class="marca-estado {% if m.asistencia < asistencia_minima %}error{% endif %}">{{ m.asistencia }}%</span>{% else %}Sin registro{% endif %}</td>
-    <td data-titulo="Final" class="num grande">{% if m.calificacion %}{% if m.calificacion.np %}NP{% else %}{{ m.calificacion.final }}{% endif %}{% else %}—{% endif %}</td>
+    <td data-titulo="Final" class="num grande">{% if m.calificacion %}{% if m.calificacion.np %}NP{% else %}{{ m.calificacion.final|floatformat:"-1" }}{% endif %}{% else %}—{% endif %}</td>
     <td data-titulo="Resultado">{% with c=m.calificacion %}{% if not c %}<span class="marca-estado">Sin publicar</span>{% elif c.acreditada %}<span class="marca-estado exito">Acreditada</span>{% elif c.por_asistencia %}<span class="marca-estado error">No acredita: asistencia</span>{% elif c.np %}<span class="marca-estado aviso">No presentó</span>{% else %}<span class="marca-estado error">No acreditada</span>{% endif %}{% endwith %}</td>
   </tr>{% endfor %}</tbody>
 </table>

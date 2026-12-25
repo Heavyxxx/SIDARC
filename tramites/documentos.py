@@ -4,6 +4,7 @@ import uuid
 from institucion import servicios as reglas
 from oferta.models import Periodo, SesionHorario
 from trayectoria import servicios
+from trayectoria.evaluacion import numero
 from trayectoria.models import InscripcionAsignatura
 
 from .models import Documento
@@ -80,9 +81,43 @@ def _resultado(c):
 def _tabla_notas(subtitulo, lista):
     filas = [["Clave", "Unidad de aprendizaje", "Créditos", "Final", "Resultado"]]
     filas += [[c.inscripcion.grupo.asignatura.clave, c.inscripcion.grupo.asignatura,
-               c.inscripcion.grupo.asignatura.creditos, "NP" if c.np else c.final, _resultado(c)]
+               c.inscripcion.grupo.asignatura.creditos, "NP" if c.np else numero(c.final), _resultado(c)]
               for c in sorted(lista, key=lambda c: c.inscripcion.grupo.asignatura.clave)]
     return ("tabla", subtitulo, filas, [24, 76, 17, 14, 39], {2, 3})
+
+
+def _horarios(grupos):
+    sesiones = {}
+    for s in SesionHorario.objects.filter(grupo__in=grupos).order_by("dia", "hora_inicio"):
+        sesiones.setdefault(s.grupo_id, []).append(f"{DIAS[s.dia]} {s.hora_inicio:%H:%M}-{s.hora_fin:%H:%M}")
+    return sesiones
+
+
+def comprobante_reinscripcion(alumno, inscripcion, fecha):
+    """Se guarda en la carpeta; si ya existe el de ese periodo, se entrega el mismo."""
+    tipo = f"reinscripcion_{inscripcion.periodo.clave}_{inscripcion.pk}"
+    previo = Documento.objects.filter(alumno=alumno, tipo=tipo).exclude(archivo=None).first()
+    nombre = nombre_archivo("Comprobante de reinscripcion", alumno.matricula, inscripcion.periodo.clave)
+    if previo:
+        return nombre, bytes(previo.archivo)
+    lista = list(inscripcion.asignaturas.select_related("grupo__asignatura", "grupo__docente__usuario")
+                 .order_by("grupo__asignatura__clave"))
+    horarios = _horarios([i.grupo for i in lista])
+    filas = [["Unidad de aprendizaje", "Grupo", "Tipo", "Horario"]]
+    filas += [[i.grupo.asignatura, i.grupo.clave, i.get_tipo_display(), ", ".join(horarios.get(i.grupo_id, []))]
+              for i in lista]
+    creditos = sum(i.grupo.asignatura.creditos for i in lista)
+    folio = f"SIM-{fecha:%Y}-{uuid.uuid4().hex[:10].upper()}"
+    pdf = generar(
+        "Comprobante de reinscripción",
+        [("Nombre", alumno.usuario.get_full_name()), ("Matrícula", alumno.matricula),
+         ("Unidad académica", alumno.oferta.unidad), ("Licenciatura", alumno.oferta.plan.licenciatura),
+         ("Periodo", inscripcion.periodo), ("Semestre", f"{inscripcion.semestre}º")],
+        [("cifras", [(len(lista), "Unidades de aprendizaje"), (creditos, "Créditos inscritos")]),
+         ("tabla", "Carga del periodo", filas, [66, 24, 34, 52], set())],
+        folio, fecha)
+    Documento.objects.create(alumno=alumno, tipo=tipo, folio=folio, archivo=pdf)
+    return nombre, pdf
 
 
 def emitir(alumno, clave, fecha):

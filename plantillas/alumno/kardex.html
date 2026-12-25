@@ -18,7 +18,7 @@
       <td data-titulo="Clave" class="tenue">{{ c.inscripcion.grupo.asignatura.clave }}</td>
       <td data-titulo="Materia">{{ c.inscripcion.grupo.asignatura }}</td>
       <td data-titulo="Créditos" class="num">{{ c.inscripcion.grupo.asignatura.creditos }}</td>
-      <td data-titulo="Final" class="num grande">{% if c.np %}NP{% else %}{{ c.final }}{% endif %}</td>
+      <td data-titulo="Final" class="num grande">{% if c.np %}NP{% else %}{{ c.final|floatformat:"-1" }}{% endif %}</td>
       <td data-titulo="Resultado">{% if c.acreditada %}<span class="marca-estado exito">Acreditada</span>{% elif c.por_asistencia %}<span class="marca-estado error">No acredita: asistencia</span>{% elif c.np %}<span class="marca-estado aviso">No presentó</span>{% else %}<span class="marca-estado error">No acreditada</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table>

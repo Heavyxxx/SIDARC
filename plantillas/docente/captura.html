@@ -2,6 +2,7 @@
 {% block titulo %}Calificaciones{% endblock %}
 {% block contenido %}
 {% include "docente/cabecera_grupo.html" %}
+{% if entero and grupo.acta == "abierta" %}<p class="regla-redondeo">La final va sin decimales: desde {{ desde|floatformat:"-1" }} sube (8.6 queda en 9) y por debajo baja (8.5 queda en 8).</p>{% endif %}
 {% if errores %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>No se guardó nada. Revisa las filas señaladas.</div>{% endif %}
 {% if grupo.acta == "abierta" %}
   {% if not por_modulos %}
@@ -12,19 +13,49 @@
     {% if bloqueada %}<span class="tenue">Para cambiarlo, deja vacías las calificaciones y guarda.</span>{% else %}<button type="submit" class="boton secundario">Cambiar</button>{% endif %}
   </form>
   {% endif %}
-  <div class="alerta info"><svg class="icono" aria-hidden="true"><use href="#i-notas"/></svg><div>¿Llevas tus calificaciones en Excel? Copia la columna y pégala en la primera casilla. Si copias también la matrícula, cada calificación cae en su alumno. <span data-pegado aria-live="polite"></span></div></div>
+  <section class="subida" aria-labelledby="subida-titulo">
+    <div class="subida-texto">
+      <h2 id="subida-titulo">Sube tus calificaciones desde Excel o CSV</h2>
+      <ol>
+        <li><span>Descarga la plantilla: ya trae a tu grupo.</span> <a class="mini" href="{% url 'docente:plantilla' grupo.pk %}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Plantilla de Excel</a></li>
+        <li><span>Llena {% for r in rubros %}<b>{{ r.nombre }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}. Escribe X en NP si no presentó.</span></li>
+        <li><span>Súbela, revisa la tabla y guarda.</span></li>
+      </ol>
+      <p class="tenue">También sirve tu propio archivo, si tiene una columna de matrícula o de nombre. O copia la columna en Excel y pégala en la primera casilla. <span data-pegado aria-live="polite"></span></p>
+    </div>
+    <form method="post" enctype="multipart/form-data" data-subida>
+      {% csrf_token %}<input type="hidden" name="accion" value="archivo">
+      <label class="zona">
+        <input class="solo-lector" type="file" name="archivo" accept=".xlsx,.csv,.txt" required>
+        <svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg>
+        <strong data-zona-texto>Arrastra aquí tu archivo</strong>
+        <span>o toca para elegirlo · .xlsx o .csv</span>
+      </label>
+      <button type="submit" class="boton" data-subir>Leer archivo</button>
+    </form>
+  </section>
+  {% if archivo %}
+  <div class="alerta {% if archivo.con_error or archivo.total_sueltas %}aviso{% else %}exito{% endif %} resultado-archivo" role="status">
+    <svg class="icono" aria-hidden="true"><use href="#{% if archivo.con_error %}i-alerta{% else %}i-ok{% endif %}"/></svg>
+    <div><strong>Leí «{{ archivo.nombre }}»: {{ archivo.leidas|length }} de {{ filas|length }} alumnos.</strong> Todavía no está guardado: revisa y pulsa «Guardar borrador».
+      {% if archivo.con_error %}<br>{{ archivo.con_error }} con un dato por corregir, señalado en rojo.{% endif %}
+      {% if archivo.sin_dato %}<br>{{ archivo.sin_dato }} sin calificación en el archivo: se quedan como estaban.{% endif %}
+      {% if archivo.total_sueltas %}<details><summary>{{ archivo.total_sueltas }} renglones que no pude usar</summary><ul>{% for s in archivo.sueltas %}<li>{{ s }}</li>{% endfor %}</ul></details>{% endif %}
+    </div>
+  </div>
+  {% endif %}
 {% endif %}
-<form method="post" data-captura>
+<form method="post" data-captura data-escala="{{ escala|stringformat:'s' }}" data-entero="{{ entero|yesno:'1,0' }}" data-desde="{{ desde|stringformat:'s' }}" data-reprobatorias="{{ reprobatorias|yesno:'1,0' }}" data-minima="{{ aprobatoria|stringformat:'s' }}"{% if archivo %} data-importado{% endif %}>
   {% csrf_token %}
   <table class="tabla">
     <thead><tr><th>Alumno</th><th class="num">Asistencia</th>
       {% for r in rubros %}<th class="num">{{ r.nombre }}{% if r.peso != 100 %} ({{ r.peso|floatformat:"-2" }}%){% endif %}</th>{% endfor %}
       {% if rubros|length > 1 %}<th class="num">Final</th>{% endif %}<th>NP</th>{% if grupo.acta == "cerrada" %}<th>Corrección</th>{% endif %}</tr></thead>
-    <tbody>{% for f in filas %}<tr data-matricula="{{ f.alumno.matricula }}"{% if f.error %} class="con-error"{% endif %}>
+    <tbody>{% for f in filas %}<tr data-matricula="{{ f.alumno.matricula }}" class="{% if f.error %}con-error{% elif f.importada %}importada{% endif %}">
       <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if demo and f.alumno.usuario.email == "alumno@example.com" %} <span class="marca-estado info">Cuenta de la demo</span>{% endif %}{% if f.error %}<br><strong>{{ f.error }}</strong>{% endif %}</span></td>
       <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
       {% for r, valor in f.valores %}<td data-titulo="{{ r.nombre }}" class="num">{% if grupo.acta == "abierta" %}<input class="nota" data-col="{{ forloop.counter0 }}" data-peso="{{ r.peso|stringformat:'s' }}" name="n_{{ f.inscripcion.pk }}_{{ r.pk }}" value="{{ valor }}" inputmode="decimal" autocomplete="off" aria-label="{{ r.nombre }} de {{ f.alumno.usuario.get_full_name }}">{% else %}{{ valor|default:"—" }}{% endif %}</td>{% endfor %}
-      {% if rubros|length > 1 %}<td data-titulo="Final" class="num grande"{% if grupo.acta == "abierta" %} data-final{% endif %}>{% if f.np %}NP{% else %}{{ f.calificacion.final|default_if_none:"—" }}{% endif %}</td>{% endif %}
+      {% if rubros|length > 1 %}<td data-titulo="Final" class="num grande"{% if grupo.acta == "abierta" %} data-final{% endif %}>{% if f.np %}NP{% else %}{% if f.calificacion.final is None %}—{% else %}{{ f.calificacion.final|floatformat:"-1" }}{% endif %}{% endif %}</td>{% endif %}
       <td data-titulo="NP">{% if grupo.acta == "abierta" %}<input type="checkbox" data-np name="np_{{ f.inscripcion.pk }}"{% if f.np %} checked{% endif %} aria-label="No presentó: {{ f.alumno.usuario.get_full_name }}">{% elif f.np %}NP{% else %}—{% endif %}</td>
       {% if grupo.acta == "cerrada" %}<td data-titulo="Corrección">{% if f.en_revision %}<span class="marca-estado aviso">En revisión</span>{% else %}<a href="{% url 'docente:correccion' grupo.pk f.inscripcion.pk %}">Solicitar</a>{% endif %}</td>{% endif %}
     </tr>{% endfor %}</tbody>

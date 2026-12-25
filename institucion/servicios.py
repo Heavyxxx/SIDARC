@@ -16,8 +16,16 @@ PARAMETROS = {
                               "Lineamientos 2025 piden 80%; la consecuencia no está escrita"),
     "minima_aprobatoria": ("Calificación mínima aprobatoria", 6, 5, 10, True,
                            "Plan 2018 de Ciencias de Datos para Negocios; reglamento de posgrado, art. 50"),
-    "redondear_entero": ("Redondear la final a entero (1 sí, 0 no)", 0, 0, 1, True,
-                         "Posgrado redondea (art. 51); no consta para licenciatura"),
+    "redondear_entero": ("Calificación final sin decimales (1 sí, 0 no)", 1, 0, 1, False,
+                         "Informado por estudiante del proyecto"),
+    "redondeo_sube_desde": ("Redondeo: sube a partir de esta décima (0.6 = de .6 en adelante)", 0.6, 0.1, 0.9, False,
+                            "Informado por estudiante del proyecto: .6 sube, .5 o menos baja"),
+    "redondear_reprobatorias": ("El redondeo también aplica a reprobatorias, de 5.6 a 6 (1 sí, 0 no)", 1, 0, 1, True,
+                                "Sin confirmar si una calificación reprobatoria puede subir a aprobatoria"),
+    "max_extraordinarios": ("Exámenes extraordinarios por convocatoria", 3, 1, 10, True,
+                            "Valor de ejemplo: los lineamientos revisados no fijan un máximo"),
+    "max_intersemestrales": ("Cursos intersemestrales por convocatoria", 2, 1, 6, True,
+                             "Valor de ejemplo: los lineamientos revisados no fijan un máximo"),
     "dias_revision": ("Días hábiles para pedir revisión o corrección", 5, 1, 30, True,
                       "Reglamento de posgrado, arts. 54 y 56; no consta para licenciatura"),
     "escala_maxima": ("Calificación máxima de la escala", 10, 10, 100, True, "ALMA 1.4"),
@@ -34,7 +42,7 @@ PARAMETROS = {
 
 def valor(clave):
     registro = ParametroAcademico.objects.filter(clave=clave).values_list("valor", flat=True).first()
-    return registro if registro is not None else Decimal(PARAMETROS[clave][1])
+    return registro if registro is not None else Decimal(str(PARAMETROS[clave][1]))
 
 
 def hoy():

@@ -32,7 +32,7 @@ Contraseña de las tres: `Sidarc-Demo-2027` (o la de `DEMO_PASSWORD` en `.env`).
 
 | Rol | Correo | Qué muestra |
 |---|---|---|
-| Alumno | `alumno@example.com` | Ciencias de Datos para Negocios, Gustavo A. Madero, 4.º semestre |
+| Alumno | `alumno@example.com` | Ciencias de Datos para Negocios, Gustavo A. Madero, 4.º semestre; debe una materia, para mostrar recursamiento y extraordinario |
 | Docente | `docente@example.com` | Grupos en Gustavo A. Madero |
 | Control escolar | `escolar@example.com` | Gustavo A. Madero y Licenciaturas a Distancia; puede editar parámetros |
 
@@ -43,6 +43,10 @@ Las demás cuentas sintéticas no tienen contraseña utilizable.
 ## Qué se puede hacer
 
 - **Alumno:** inicio, horario, calificaciones del semestre, kárdex, mapa del plan, documentos en PDF y perfil con datos de emergencia.
+- **Inscripciones por fechas:** reinscripción con recursamiento y comprobante, extraordinarios, cursos intersemestrales e inglés. Cada una se abre solo en su periodo.
+- **Docente:** grupos, listas, asistencia, calificaciones (a mano, pegadas o desde un archivo de Excel o CSV), actas, correcciones y las listas del periodo siguiente.
+- **Control escolar:** además de sus apartados, abre y cierra las convocatorias de sus unidades.
+- **Calificación final sin decimales:** desde .6 sube y con .5 o menos baja (editable en Parámetros).
 - **Docente:** grupos, listas, asistencia, captura y cierre de actas, actas en PDF, seguimiento, correcciones, horario, calendario, avisos y perfil.
 - **Control escolar:** alumnos y expedientes, docentes, grupos y cupos, solicitudes, correcciones, calendario, avisos, reportes, bitácora y parámetros.
 
@@ -74,8 +78,9 @@ Si prefieres crearlo como **Web Service** a mano: lenguaje Python 3, Build Comma
 
 ## Guion rápido para la demo
 
+0. Entra como alumno, abre **Inscripciones**, confirma la reinscripción y descarga el comprobante. Como docente, en **Mis grupos > Próximo periodo** (GAM-501) ya aparece.
 1. Entra como docente, abre **Mis grupos > GAM-401 > Calificaciones**.
-2. Pega una columna desde Excel (o teclea), guarda y cierra el acta.
+2. Descarga la plantilla de Excel, llénala y súbela (o teclea), guarda y cierra el acta.
 3. Entra como alumno: la calificación ya está en **Calificaciones** y en el **Kárdex**, con el promedio recalculado.
 4. Como docente, pide una corrección; como control escolar, apruébala en **Correcciones**.
 

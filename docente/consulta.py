@@ -10,6 +10,7 @@ from institucion import servicios as reglas
 from oferta.models import EventoCalendario, Periodo, SesionHorario
 from tramites import pdf
 from trayectoria import servicios
+from trayectoria.evaluacion import numero
 from trayectoria.models import Calificacion, CorreccionCalificacion, InscripcionAsignatura
 
 
@@ -60,7 +61,7 @@ def _con_resumen(grupos):
 @solo_rol("docente")
 def actas(request):
     propios = request.user.docente.grupos
-    periodos = Periodo.objects.filter(grupos__in=propios.all()).distinct().order_by("-inicio")
+    periodos = Periodo.objects.filter(grupos__in=propios.all(), inicio__lte=reglas.hoy()).distinct().order_by("-inicio")
     pedido = request.GET.get("periodo")
     periodo = next((p for p in periodos if p.clave == pedido), periodos.first())
     grupos = _con_resumen(propios.filter(periodo=periodo)).order_by("clave") if periodo else []
@@ -80,7 +81,7 @@ def acta_pdf(request, pk):
     for c in consulta:
         a = c.inscripcion.inscripcion.alumno
         resultado = "Acreditada" if c.acreditada else ("No acredita: asistencia" if c.por_asistencia else "No acreditada")
-        filas.append([a.matricula, f"{a.usuario.last_name} {a.usuario.first_name}", "NP" if c.np else c.final,
+        filas.append([a.matricula, f"{a.usuario.last_name} {a.usuario.first_name}", "NP" if c.np else numero(c.final),
                       resultado])
     acreditan = sum(c.acreditada for c in consulta)
     notas = [c.final for c in consulta if not c.np and c.final is not None]

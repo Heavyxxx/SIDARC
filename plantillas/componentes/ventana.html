@@ -1,0 +1,1 @@
+<span class="ventana-estado {{ v.estado }}">{% if v.abierta %}{% if v.dias == 0 %}Cierra hoy{% else %}Abierta · quedan {{ v.dias }} día{{ v.dias|pluralize }}{% endif %}{% elif v.estado == "proxima" %}Abre en {{ v.faltan }} día{{ v.faltan|pluralize }}{% else %}Cerrada{% endif %}</span>

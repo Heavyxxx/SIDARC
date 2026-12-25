@@ -1,8 +1,10 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -15,8 +17,10 @@ from institucion.models import Bitacora
 from oferta.agenda import agenda, semana
 from oferta.models import EventoCalendario, Grupo, Periodo
 from tramites import documentos as papeles
+from tramites import inscripciones as tramites
 from tramites.models import Aviso, SolicitudDocumento
 from trayectoria import servicios
+from trayectoria.evaluacion import numero
 from trayectoria.models import Calificacion, InscripcionAsignatura
 
 from .forms import ContactoForm
@@ -30,7 +34,7 @@ def _mapa(alumno, inscripciones):
     for a in alumno.oferta.plan.asignaturas.all():
         c = ultimo.get(a.pk)
         if c and c.acreditada:
-            estado, texto = "lograda", f"{c.final}"
+            estado, texto = "lograda", numero(c.final)
         elif a.pk in en_curso:
             estado, texto = "curso", "En curso"
         elif c:
@@ -77,6 +81,11 @@ def inicio(request):
         pendientes.append(f"Adeudas {a}.")
     for doc in alumno.solicitudes.filter(estado="lista"):
         pendientes.append(f"{doc.get_tipo_display()}: ya puedes recogerlo en control escolar.")
+    reinscripcion = tramites.convocatoria(alumno, "reinscripcion")
+    if reinscripcion and reinscripcion.estado(hoy) == "abierta" and alumno.estatus in tramites.ACTIVOS:
+        if not tramites.reinscripcion_de(alumno):
+            pendientes.insert(0, f"Reinscríbete a {reinscripcion.periodo}: cierra el "
+                                 f"{reinscripcion.cierra.day}/{reinscripcion.cierra.month}.")
     for mov in alumno.movimientos.filter(estado="pendiente"):
         pendientes.append(f"Tu solicitud de {mov.get_tipo_display().lower()} está en revisión.")
     if alumno.estatus in ("inactivo", "baja_temporal", "baja_definitiva"):
@@ -208,7 +217,8 @@ def perfil(request):
 def _emitidos(alumno):
     lista = list(alumno.documentos.exclude(archivo=None).defer("archivo")[:6])
     for d in lista:
-        d.nombre = papeles.INMEDIATOS.get(d.tipo, ("", d.tipo, ""))[1]
+        d.nombre = ("Comprobante de reinscripción" if d.tipo.startswith("reinscripcion")
+                    else papeles.INMEDIATOS.get(d.tipo, ("", d.tipo, ""))[1])
     return lista
 
 
@@ -261,4 +271,80 @@ def documento(request, pk):
     doc = get_object_or_404(request.user.alumno.documentos.exclude(archivo=None), pk=pk)
     respuesta = HttpResponse(bytes(doc.archivo), content_type="application/pdf")
     respuesta["Content-Disposition"] = f'attachment; filename="{nombre_archivo(doc.tipo.replace("_", " "), request.user.alumno.matricula, doc.folio[-4:])}"'
+    return respuesta
+
+
+@solo_rol("alumno")
+def inscripciones(request):
+    # Como en todo lo del alumno, la persona sale de la sesión.
+    alumno = request.user.alumno
+    if request.method == "POST":
+        _tramitar(request, alumno)
+        return redirect("alumno:inscripciones")
+    hoy = reglas.hoy()
+    abiertas = {}
+    for tipo in ("reinscripcion", "extraordinario", "intersemestral", "ingles"):
+        c = tramites.convocatoria(alumno, tipo)
+        if c:
+            estado = c.estado(hoy)
+            abiertas[tipo] = {"c": c, "estado": estado, "abierta": estado == "abierta",
+                              "dias": (c.cierra - hoy).days, "faltan": (c.abre - hoy).days}
+    reinscripcion = tramites.reinscripcion_de(alumno)
+    contexto = {"alumno": alumno, "ventanas": abiertas, "reinscripcion": reinscripcion,
+                "demo": settings.ACCESO_DEMO, "activo": alumno.estatus in tramites.ACTIVOS}
+    if reinscripcion:
+        contexto["inscritas"] = (reinscripcion.asignaturas.select_related("grupo__asignatura", "grupo__docente__usuario")
+                                 .prefetch_related("grupo__sesiones").order_by("grupo__asignatura__clave"))
+    elif "reinscripcion" in abiertas:
+        contexto["requisitos"] = tramites.requisitos(alumno)
+        contexto["cumple"] = all(ok for _, ok in contexto["requisitos"])
+        contexto.update(tramites.propuesta(alumno), semestre=tramites.semestre_siguiente(alumno),
+                        maximo_recursar=int(reglas.valor("max_recursamiento_parcial")))
+    for tipo in ("extraordinario", "intersemestral"):
+        if tipo in abiertas:
+            abiertas[tipo]["materias"] = tramites.adeudos_para(alumno, abiertas[tipo]["c"])
+    if "ingles" in abiertas:
+        c = abiertas["ingles"]["c"]
+        abiertas["ingles"]["cursos"] = c.cursos.annotate(total=Count("inscritos"))
+        abiertas["ingles"]["mio"] = alumno.especiales.filter(convocatoria=c).select_related("curso").first()
+    return render(request, "alumno/inscripciones.html", contexto)
+
+
+def _numero(texto):
+    return int(texto) if str(texto).isdigit() else 0
+
+
+def _tramitar(request, alumno):
+    accion = request.POST.get("accion")
+    try:
+        if accion == "reinscribir":
+            if not request.POST.get("confirmo"):
+                raise ValidationError("Marca que revisaste tus materias antes de confirmar.")
+            tramites.reinscribir(alumno, [_numero(x) for x in request.POST.getlist("recursar")], request.user)
+            messages.success(request, "Reinscripción lista. Ya puedes descargar tu comprobante.")
+        elif accion == "deshacer" and settings.ACCESO_DEMO:
+            tramites.deshacer_reinscripcion(alumno, request.user)
+            alumno.documentos.filter(tipo__startswith="reinscripcion").delete()
+            messages.success(request, "Reinscripción deshecha: puedes volver a hacer el recorrido.")
+        elif accion == "pedir":
+            c = tramites.convocatoria(alumno, request.POST.get("tipo"))
+            tramites.pedir(alumno, c, request.user, _numero(request.POST.get("asignatura")),
+                           _numero(request.POST.get("curso")))
+            messages.success(request, "Quedaste inscrito.")
+        elif accion == "cancelar":
+            tramites.cancelar(alumno, _numero(request.POST.get("id")), request.user)
+            messages.success(request, "Inscripción cancelada.")
+    except ValidationError as e:
+        messages.error(request, e.message)
+
+
+@solo_rol("alumno")
+def comprobante(request):
+    alumno = request.user.alumno
+    inscripcion = tramites.reinscripcion_de(alumno)
+    if not inscripcion:
+        raise Http404
+    nombre, pdf = papeles.comprobante_reinscripcion(alumno, inscripcion, reglas.hoy())
+    respuesta = HttpResponse(pdf, content_type="application/pdf")
+    respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta

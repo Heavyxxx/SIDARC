@@ -14,7 +14,7 @@ from trayectoria.models import Calificacion, InscripcionAsignatura, InscripcionP
 from .test_acceso import Base
 
 DOCENTE = ["seguimiento", "actas", "correcciones", "calendario", "perfil"]
-ESCOLAR = ["alumnos", "docentes", "grupos", "movimientos", "calendario", "avisos", "reportes", "bitacora"]
+ESCOLAR = ["alumnos", "docentes", "grupos", "movimientos", "calendario", "avisos", "reportes", "bitacora", "convocatorias"]
 
 
 class ApartadosTests(Base):

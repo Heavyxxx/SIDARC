@@ -47,6 +47,15 @@ class SembradoTests(TestCase):
         self.assertEqual(formas("DIST"), {("Módulo 1", "Módulo 2", "Módulo 3")})
         self.assertGreater(len(formas("PH")), 1)
 
+    def test_la_demo_cierra_el_recorrido(self):
+        alumno = Usuario.objects.get(email="alumno@example.com").alumno
+        docente = Usuario.objects.get(email="docente@example.com").docente
+        self.client.force_login(alumno.usuario)
+        self.client.post("/alumno/inscripciones/", {"accion": "reinscribir", "confirmo": "1"})
+        self.assertTrue(docente.grupos.filter(inscritos__inscripcion__alumno=alumno,
+                                              periodo__clave="2027-1").exists())
+        self.assertEqual(verificar(), [])
+
     def test_plan_real(self):
         materias = Asignatura.objects.filter(plan__licenciatura__clave="LCDN")
         self.assertEqual(materias.count(), 52)  # 46 obligatorias y 6 electivas a elegir 3

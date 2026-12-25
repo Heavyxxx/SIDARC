@@ -15,7 +15,7 @@ from institucion import servicios as reglas
 from oferta.agenda import agenda, semana
 from oferta.models import EventoCalendario, Grupo, Periodo
 from tramites.models import Aviso
-from trayectoria import evaluacion, servicios
+from trayectoria import evaluacion, importar, servicios
 from trayectoria.models import Asistencia, Calificacion, CorreccionCalificacion, InscripcionAsignatura
 
 
@@ -112,7 +112,11 @@ def grupos(request):
              .annotate(alumnos=Count("inscritos", distinct=True),
                        capturadas=Count("inscritos__calificacion", distinct=True))
              .prefetch_related("sesiones").order_by("clave"))
-    return render(request, "docente/grupos.html", {"periodo": periodo, "grupos": lista})
+    proximos = (request.user.docente.grupos.filter(periodo__inicio__gt=reglas.hoy())
+                .select_related("asignatura", "periodo")
+                .annotate(alumnos=Count("inscritos", distinct=True))
+                .prefetch_related("sesiones").order_by("periodo__inicio", "clave"))
+    return render(request, "docente/grupos.html", {"periodo": periodo, "grupos": lista, "proximos": proximos})
 
 
 @solo_rol("docente")
@@ -159,17 +163,28 @@ def asistencia(request, pk):
 @solo_rol("docente")
 def captura(request, pk):
     g = _grupo(request, pk)
+    if g.periodo.inicio > reglas.hoy():
+        messages.error(request, "Este periodo todavía no empieza: por ahora solo puedes ver la lista.")
+        return redirect("docente:grupo", pk=g.pk)
     errores = {}
+    archivo = None
     if request.method == "POST" and g.acta == "abierta":
         accion = request.POST.get("accion")
-        if accion == "forma":
+        if accion == "archivo":
+            try:
+                archivo = _leer_archivo(request, g)
+            except ValidationError as e:
+                messages.error(request, e.message)
+                return redirect("docente:captura", pk=g.pk)
+        elif accion == "forma":
             try:
                 evaluacion.cambiar_captura(g, request.POST.get("captura"), request.user)
             except ValidationError as e:
                 messages.error(request, e.message)
             return redirect("docente:captura", pk=g.pk)
-        errores = _guardar_borrador(request, g)
-        if not errores:
+        else:
+            errores = _guardar_borrador(request, g)
+        if accion != "archivo" and not errores:
             if accion == "cerrar":
                 return redirect("docente:cerrar", pk=g.pk)
             messages.success(request, "Borrador guardado. Tus alumnos todavía no lo ven.")
@@ -182,6 +197,25 @@ def captura(request, pk):
             f["valores"] = [(r, request.POST.get(f"n_{i}_{r.pk}", "")) for r in rubros]
             f["np"] = f"np_{i}" in request.POST
             f["error"] = errores.get(i)
+    if archivo:  # lo del archivo se muestra para revisar; todavía no está guardado
+        for f in filas:
+            dato = archivo["leidas"].get(f["inscripcion"].pk)
+            if not dato:
+                continue
+            valores, np = dato
+            f["valores"] = [(r, valores.get(r.pk, "")) for r in rubros]
+            f["np"], f["importada"] = np, True
+            if not np:
+                try:
+                    if not all(valores.values()):
+                        raise ValidationError("Faltan calificaciones en esta fila.")
+                    for v in valores.values():
+                        evaluacion.leer_nota(v)
+                except ValidationError as e:
+                    f["error"] = e.message
+        archivo["con_error"] = sum(bool(f.get("error")) for f in filas)
+        archivo["sin_dato"] = len(filas) - len(archivo["leidas"])
+    entero, desde, reprobatorias, minima = evaluacion.regla_redondeo()
     return render(request, "docente/captura.html", {
         "grupo": g, "rubros": rubros, "filas": filas, "errores": errores, "pestana": "captura",
         "por_modulos": evaluacion.es_por_modulos(g), "formas": Grupo.Captura.choices,
@@ -189,8 +223,35 @@ def captura(request, pk):
         "demo": settings.ACCESO_DEMO,
         "reiniciable": settings.ACCESO_DEMO and g.periodo.actual and (
             g.acta == "cerrada" or any(f["calificacion"] for f in filas)),
-        "escala": reglas.valor("escala_maxima"), "aprobatoria": reglas.valor("minima_aprobatoria"),
+        "escala": reglas.valor("escala_maxima"), "aprobatoria": minima, "archivo": archivo,
+        "entero": entero, "desde": desde, "reprobatorias": reprobatorias,
     })
+
+
+def _leer_archivo(request, grupo):
+    subido = request.FILES.get("archivo")
+    if not subido:
+        raise ValidationError("Elige primero el archivo de Excel o CSV.")
+    personas = [(i.pk, i.inscripcion.alumno.matricula,
+                 f"{i.inscripcion.alumno.usuario.first_name} {i.inscripcion.alumno.usuario.last_name}")
+                for i in _inscritos(grupo)]
+    leidas, sueltas = importar.interpretar(importar.leer(subido), personas, list(grupo.rubros.all()))
+    if not leidas:
+        raise ValidationError("No encontré a ningún alumno de este grupo con calificación en el archivo.")
+    return {"nombre": subido.name[:80], "leidas": leidas, "sueltas": sueltas[:8], "total_sueltas": len(sueltas)}
+
+
+@solo_rol("docente")
+def plantilla(request, pk):
+    g = _grupo(request, pk)
+    rubros = list(g.rubros.all())
+    filas = [(f["alumno"].matricula, f"{f['alumno'].usuario.last_name} {f['alumno'].usuario.first_name}",
+              [v for _, v in f["valores"]], f["np"]) for f in sorted(
+        _filas(g, rubros), key=lambda f: (f["alumno"].usuario.last_name, f["alumno"].usuario.first_name))]
+    datos = importar.plantilla(g, rubros, filas, int(reglas.valor("escala_maxima")))
+    respuesta = HttpResponse(datos, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    respuesta["Content-Disposition"] = f'attachment; filename="calificaciones-{g.clave}-{g.asignatura.clave}.xlsx"'
+    return respuesta
 
 
 def _guardar_borrador(request, grupo):
@@ -218,7 +279,7 @@ def _guardar_borrador(request, grupo):
 @solo_rol("docente")
 def cerrar(request, pk):
     g = _grupo(request, pk)
-    if g.acta == "cerrada":
+    if g.acta == "cerrada" or g.periodo.inicio > reglas.hoy():
         return redirect("docente:captura", pk=g.pk)
     if request.method == "POST":
         try:

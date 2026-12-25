@@ -33,7 +33,7 @@
 <section class="seccion"><h2>Historial académico</h2>
 {% for clave, notas in periodos %}<h3>{{ clave }}</h3><table class="tabla">
   <thead><tr><th>Materia</th><th class="num">Final</th><th>Resultado</th></tr></thead>
-  <tbody>{% for c in notas %}<tr><td data-titulo="Materia">{{ c.inscripcion.grupo.asignatura }}</td><td data-titulo="Final" class="num">{% if c.np %}NP{% else %}{{ c.final }}{% endif %}</td><td data-titulo="Resultado"><span class="marca-estado {% if c.acreditada %}exito{% else %}error{% endif %}">{% if c.acreditada %}Acreditada{% else %}No acreditada{% endif %}</span></td></tr>{% endfor %}</tbody>
+  <tbody>{% for c in notas %}<tr><td data-titulo="Materia">{{ c.inscripcion.grupo.asignatura }}</td><td data-titulo="Final" class="num">{% if c.np %}NP{% else %}{{ c.final|floatformat:"-1" }}{% endif %}</td><td data-titulo="Resultado"><span class="marca-estado {% if c.acreditada %}exito{% else %}error{% endif %}">{% if c.acreditada %}Acreditada{% else %}No acreditada{% endif %}</span></td></tr>{% endfor %}</tbody>
 </table>{% empty %}<p class="vacio">Todavía no tiene actas cerradas.</p>{% endfor %}
 </section>
 {% if movimientos or solicitudes %}<section class="seccion"><h2>Trámites</h2><ul class="lista">

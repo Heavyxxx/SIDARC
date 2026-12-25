@@ -16,8 +16,9 @@ from institucion.servicios import PARAMETROS
 from institucion.verificacion import verificar
 from oferta.models import (Asignatura, EventoCalendario, Grupo, Licenciatura, OfertaAcademica, Periodo,
                            PlanEstudios, SesionHorario)
-from tramites.models import Aviso, MovimientoEscolar
-from trayectoria.evaluacion import calcular_final, es_por_modulos, rubros_para
+from tramites.models import Aviso, Convocatoria, CursoIngles, MovimientoEscolar
+from trayectoria import servicios
+from trayectoria.evaluacion import calcular_final, es_por_modulos, regla_redondeo, rubros_para
 from trayectoria.models import (Asistencia, Calificacion, InscripcionAsignatura, InscripcionPeriodo, NotaRubro,
                                 Rubro)
 
@@ -161,26 +162,36 @@ class Command(BaseCommand):
         inscripciones = self.inscribir(periodos, alumnos, grupos)
         self.calificar(inscripciones)
         self.asistir(inscripciones)
+        self.recursamientos(periodos, ofertas)
+        self.convocatorias(periodos, ofertas)
         self.personal_y_avisos(ofertas, grupos, alumnos)
 
     def crear_grupos(self, periodos, ofertas):
         """Un bloque (oferta, semestre) comparte materias y horario: así no hay choques."""
         grupos = {}
-        for p, periodo in enumerate(periodos[: ACTUAL + 1]):
+        orden_demo = [(d, 0) for d in range(6)] + [((d + 3) % 6, 1) for d in range(6)]
+        for p, periodo in enumerate(periodos[: ACTUAL + 2]):  # incluye el que se está por inscribir
             for o, (oferta, hora, presenciales, aulas, docentes) in enumerate(ofertas):
                 ocupado = {d.pk: set() for d in docentes}
-                for cohorte in range(p + 1):
+                # Para que la demo cierre el recorrido: quien se reinscribe aparece con el docente demo.
+                reservado = set()
+                if p > ACTUAL and o == 0:
+                    n = oferta.plan.asignaturas.filter(semestre=p - 2, electiva=False).count()
+                    reservado = {orden_demo[k] for k in (2, 2 + n) if k < 12}
+                for cohorte in range(min(p, ACTUAL) + 1):
                     semestre = p - cohorte + 1
                     materias = list(oferta.plan.asignaturas.filter(semestre=semestre, electiva=False))
                     orden = [(d, 0) for d in range(6)] + [((d + 3) % 6, 1) for d in range(6)]
                     n = len(materias)
                     for i, materia in enumerate(materias):
                         huecos = [orden[i]] + ([orden[i + n]] if i + n < len(orden) else [])
-                        libres = [d for d in docentes if not ocupado[d.pk] & set(huecos)]
+                        es_demo = o == 0 and cohorte == 3 and i == 2
+                        libres = [d for d in docentes if not ocupado[d.pk] & set(huecos)
+                                  and (es_demo or d != docentes[0] or not reservado & set(huecos))]
                         if not libres:
                             raise CommandError("No hay docente libre; agrega más docentes por unidad.")
                         # La cuenta demo tiene prioridad en el bloque del alumno demo.
-                        if o == 0 and cohorte == 3 and i == 2 and docentes[0] in libres:
+                        if es_demo and docentes[0] in libres:
                             docente = docentes[0]
                         else:
                             docente = min(libres, key=lambda d: (len(ocupado[d.pk]), d.pk))
@@ -188,7 +199,7 @@ class Command(BaseCommand):
                         grupo = Grupo.objects.create(
                             clave=f"{oferta.unidad.clave}-{semestre}01", periodo=periodo, asignatura=materia,
                             oferta=oferta, docente=docente, cupo=30,
-                            acta="abierta" if p == ACTUAL else "cerrada",
+                            acta="abierta" if p >= ACTUAL else "cerrada",
                         )
                         for dia, bloque in huecos:
                             inicio = hora + bloque * 2
@@ -199,6 +210,43 @@ class Command(BaseCommand):
                             )
                         grupos.setdefault((p, o, cohorte), []).append(grupo)
         return grupos
+
+    def recursamientos(self, periodos, ofertas):
+        """Un grupo en línea, después del turno, por cada materia que alguien debe."""
+        siguiente = periodos[ACTUAL + 1]
+        for oferta, hora, _, _, docentes in ofertas:
+            deben = {}
+            for alumno in Alumno.objects.filter(oferta=oferta, estatus="adeudos").select_related("oferta__plan"):
+                deben.update({a.pk: a for a in servicios.resumen(alumno)["adeudos"]})
+            for k, materia in enumerate(sorted(deben.values(), key=lambda a: a.clave)[:12]):
+                grupo = Grupo.objects.create(
+                    clave=f"{oferta.unidad.clave}-REC", periodo=siguiente, asignatura=materia, oferta=oferta,
+                    docente=docentes[(k + 1) % len(docentes)], cupo=30)
+                inicio = hora + 4 + (k // 6) * 2
+                SesionHorario.objects.create(grupo=grupo, dia=k % 6, hora_inicio=time(inicio),
+                                             hora_fin=time(inicio + 2), en_linea=True)
+                Rubro.objects.bulk_create(
+                    Rubro(grupo=grupo, nombre=n, peso=p, orden=i) for i, (n, p) in enumerate(rubros_para(grupo), 1))
+
+    def convocatorias(self, periodos, ofertas):
+        """Fechas de ejemplo, POR CONFIRMAR: algunas abiertas en la fecha simulada y otras no."""
+        actual, siguiente = periodos[ACTUAL], periodos[ACTUAL + 1]
+        for oferta, *_ in ofertas:
+            def nueva(tipo, periodo, abre, cierra, detalle):
+                return Convocatoria.objects.create(tipo=tipo, unidad=oferta.unidad, periodo=periodo, abre=abre,
+                                                   cierra=cierra, detalle=detalle)
+            nueva("reinscripcion", siguiente, date(2026, 12, 14), date(2027, 1, 8),
+                  "Inscribe las materias del semestre que sigue y, si debes, agrega recursamiento.")
+            nueva("extraordinario", actual, date(2026, 12, 15), date(2027, 1, 12),
+                  "Presenta una materia no acreditada en el periodo intersemestral.")
+            nueva("intersemestral", actual, date(2027, 1, 11), date(2027, 1, 22),
+                  "Cursa de nuevo una materia no acreditada entre semestres.")
+            ingles = nueva("ingles", siguiente, date(2026, 12, 10), date(2027, 1, 15),
+                           "El nivel A2 es requisito de titulación. Grupos de ejemplo.")
+            CursoIngles.objects.bulk_create(
+                CursoIngles(convocatoria=ingles, nivel=n, horario=h) for n, h in (
+                    ("A1", "Sábado 08:00 a 11:00"), ("A2", "Sábado 11:00 a 14:00"),
+                    ("A2", "Lunes y miércoles 18:00 a 19:30"), ("B1", "Martes y jueves 18:00 a 19:30")))
 
     def crear_alumnos(self, periodos, ofertas):
         alumnos, n = [], 0
@@ -211,7 +259,7 @@ class Command(BaseCommand):
                 demo = o == 0 and cohorte == 3 and i == 0
                 estatus = "regular"
                 if cohorte < ACTUAL:  # quienes ya cursaron al menos un semestre
-                    if i in (1, 2):
+                    if i in (1, 2) or demo:
                         estatus = "adeudos"
                     elif i == 3 and b % 2 == 0:
                         estatus = "inactivo"
@@ -268,6 +316,7 @@ class Command(BaseCommand):
         rubros = {}
         for r in Rubro.objects.all():
             rubros.setdefault(r.grupo_id, []).append(r)
+        regla = regla_redondeo()
         calificaciones, notas = [], []
         for ia, p, reprueba, demo, alumno_id, k in filas:
             actual = p == ACTUAL
@@ -277,7 +326,7 @@ class Command(BaseCommand):
             np = reprueba and k == 1
             bajo, alto = (30, 54) if reprueba else (85, 100) if demo else (65, 100)
             valores = [] if np else [(Decimal(az.randint(bajo, alto)) / 10, r) for r in rubros[ia.grupo_id]]
-            final = None if np else calcular_final(((v, r.peso) for v, r in valores), redondear=False)
+            final = None if np else calcular_final(((v, r.peso) for v, r in valores), regla)
             c = Calificacion(inscripcion=ia, np=np, final=final,
                              acreditada=not actual and not np and final >= minima,
                              estado="borrador" if actual else "cerrada")

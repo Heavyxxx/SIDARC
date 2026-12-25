@@ -53,7 +53,7 @@ def verificar():
             errores.append(f"Los rubros no suman 100: grupo {g.pk}")
         if evaluacion.es_por_modulos(g) and len(rubros) != 3:
             errores.append(f"Grupo a distancia sin sus tres módulos: {g.pk}")
-    redondear = reglas.valor("redondear_entero") == 1
+    regla = evaluacion.regla_redondeo()
     notas_de = defaultdict(list)
     for calificacion_id, rubro_id, valor, peso in NotaRubro.objects.values_list(
         "calificacion_id", "rubro_id", "valor", "rubro__peso"
@@ -66,7 +66,7 @@ def verificar():
                 errores.append(f"NP con número: calificación {c.pk}")
         elif {r for r, _, _ in notas} != rubros_por_grupo[c.inscripcion.grupo_id]:
             errores.append(f"Faltan o sobran rubros: calificación {c.pk}")
-        elif c.final != evaluacion.calcular_final(((v, p) for _, v, p in notas), redondear):
+        elif c.final != evaluacion.calcular_final(((v, p) for _, v, p in notas), regla):
             errores.append(f"Final que no cuadra con sus rubros: calificación {c.pk}")
         periodo = c.inscripcion.grupo.periodo
         if c.estado == "cerrada" and c.inscripcion.grupo.acta != "cerrada":

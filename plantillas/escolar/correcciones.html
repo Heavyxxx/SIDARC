@@ -7,7 +7,7 @@
   <article style="padding:1rem 0;border-bottom:1px solid var(--linea)">
     <h3>{{ i.inscripcion.alumno.usuario.get_full_name }} · {{ i.grupo.asignatura }}</h3>
     <p class="tenue">{{ i.inscripcion.alumno.matricula }} · Grupo {{ i.grupo.clave }} · Solicita {{ c.solicitante.get_full_name }} el {{ c.creada|date:"j \d\e F"|lower }}</p>
-    <p><span class="marca-estado">Actual {{ c.final_anterior|default:"NP" }}</span> <span class="marca-estado info">Propuesta {{ c.final_propuesta }}</span></p>
+    <p><span class="marca-estado">Actual {% if c.final_anterior is None %}NP{% else %}{{ c.final_anterior|floatformat:"-1" }}{% endif %}</span> <span class="marca-estado info">Propuesta {{ c.final_propuesta|floatformat:"-1" }}</span></p>
     <p>{{ c.motivo }}</p>
     <form method="post" class="botones">
       {% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}">
@@ -19,5 +19,5 @@
 {% endwith %}{% empty %}<p class="vacio">No hay correcciones por resolver.</p>{% endfor %}
 </section>
 {% if resueltas %}<section class="seccion" style="margin-top:2rem"><h2>Resueltas</h2>
-<ul class="lista">{% for c in resueltas %}<li>{{ c.calificacion.inscripcion.inscripcion.alumno.matricula }} · {{ c.calificacion.inscripcion.grupo.asignatura }}: {{ c.final_anterior|default:"NP" }} → {{ c.final_propuesta }} · <strong>{{ c.get_estado_display }}</strong></li>{% endfor %}</ul></section>{% endif %}
+<ul class="lista">{% for c in resueltas %}<li>{{ c.calificacion.inscripcion.inscripcion.alumno.matricula }} · {{ c.calificacion.inscripcion.grupo.asignatura }}: {% if c.final_anterior is None %}NP{% else %}{{ c.final_anterior|floatformat:"-1" }}{% endif %} → {{ c.final_propuesta|floatformat:"-1" }} · <strong>{{ c.get_estado_display }}</strong></li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

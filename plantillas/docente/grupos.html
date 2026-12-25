@@ -12,4 +12,14 @@
     <a class="boton" href="{% url 'docente:captura' g.pk %}">Calificaciones</a>
   </div>
 </li>{% endfor %}</ul>{% else %}<p class="vacio">No tienes grupos en este periodo.</p>{% endif %}
+{% if proximos %}
+<section class="seccion proximos"><h2>Próximo periodo</h2>
+  <p class="tenue">Las listas se llenan conforme tus alumnos se reinscriben.</p>
+  <ul class="tramites">{% for g in proximos %}<li>
+    <span class="nivel">{{ g.clave }}</span>
+    <div><strong>{{ g.asignatura }}</strong><span>{{ g.periodo }} · {% for s in g.sesiones.all %}{{ s.get_dia_display|slice:":3" }} {{ s.hora_inicio|time:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+    <a class="mini" href="{% url 'docente:grupo' g.pk %}">{{ g.alumnos }} inscrito{{ g.alumnos|pluralize }}</a>
+  </li>{% endfor %}</ul>
+</section>
+{% endif %}
 {% endblock %}

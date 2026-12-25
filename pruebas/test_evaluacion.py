@@ -35,7 +35,7 @@ class ReglasTests(ConGrupo):
         r = list(self.grupo.rubros.all())
         self.assertEqual([x.peso for x in r], [70, 30])
         c = evaluacion.calificar(self.inscripcion, {r[0].pk: "8", r[1].pk: "10"})
-        self.assertEqual(c.final, Decimal("8.6"))
+        self.assertEqual(c.final, Decimal("9"))  # 8.6 sube
 
     def test_no_se_cambia_la_forma_con_notas_ni_por_otro_docente(self):
         with self.assertRaises(ValidationError):
@@ -95,7 +95,7 @@ class RecorridoTests(ConGrupo):
 
         rubro = self.grupo.rubros.get().pk
         url = f"{self.ruta}correccion/{self.inscripcion.pk}/"
-        self.client.post(url, {f"r_{rubro}": "9.5", "motivo": "Error de captura"})
+        self.client.post(url, {f"r_{rubro}": "9.6", "motivo": "Error de captura"})
         correccion = CorreccionCalificacion.objects.get()
 
         self.entrar_como(self.lados["dos"]["escolar"])
@@ -104,10 +104,10 @@ class RecorridoTests(ConGrupo):
 
         self.entrar_como(self.escolar)
         self.client.post("/escolar/correcciones/", {"id": correccion.pk, "decision": "aprobar"})
-        self.assertEqual(servicios.resumen(self.alumno)["promedio"], Decimal("9.50"))
-        self.assertTrue(Bitacora.objects.filter(accion="corrección aprobada", valor_nuevo="9.5").exists())
+        self.assertEqual(servicios.resumen(self.alumno)["promedio"], Decimal("10.00"))
+        self.assertTrue(Bitacora.objects.filter(accion="corrección aprobada", valor_nuevo="10").exists())
         self.entrar_como(alumno)
-        self.assertContains(self.client.get("/alumno/kardex/"), "9.5")
+        self.assertContains(self.client.get("/alumno/kardex/"), ">10</td>")
 
     def test_una_fila_mala_no_guarda_nada(self):
         self.entrar_como(self.docente)

@@ -81,3 +81,53 @@ class Aviso(models.Model):
 
     class Meta:
         ordering = ["-publicado"]
+
+
+class Convocatoria(models.Model):
+    """Trámites que solo se abren unos días. Cada unidad maneja sus fechas."""
+
+    class Tipo(models.TextChoices):
+        REINSCRIPCION = "reinscripcion", "Reinscripción"
+        EXTRAORDINARIO = "extraordinario", "Exámenes extraordinarios"
+        INTERSEMESTRAL = "intersemestral", "Cursos intersemestrales"
+        INGLES = "ingles", "Inglés"
+
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
+    unidad = models.ForeignKey("institucion.UnidadAcademica", on_delete=models.CASCADE, related_name="convocatorias")
+    periodo = models.ForeignKey("oferta.Periodo", on_delete=models.PROTECT)
+    abre = models.DateField()
+    cierra = models.DateField()
+    detalle = models.CharField(max_length=200, blank=True)
+    por_confirmar = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["abre", "tipo"]
+        constraints = [models.UniqueConstraint(fields=["tipo", "unidad", "periodo"], name="una_convocatoria_por_periodo")]
+
+    def estado(self, hoy):
+        if hoy < self.abre:
+            return "proxima"
+        return "abierta" if hoy <= self.cierra else "cerrada"
+
+
+class CursoIngles(models.Model):
+    convocatoria = models.ForeignKey(Convocatoria, on_delete=models.CASCADE, related_name="cursos")
+    nivel = models.CharField(max_length=20)
+    horario = models.CharField(max_length=80)
+    cupo = models.PositiveSmallIntegerField(default=25)
+
+    class Meta:
+        ordering = ["nivel", "horario"]
+
+
+class InscripcionEspecial(models.Model):
+    """Extraordinario, intersemestral o inglés que pidió un alumno."""
+
+    alumno = models.ForeignKey("cuentas.Alumno", on_delete=models.CASCADE, related_name="especiales")
+    convocatoria = models.ForeignKey(Convocatoria, on_delete=models.PROTECT, related_name="inscripciones")
+    asignatura = models.ForeignKey("oferta.Asignatura", null=True, blank=True, on_delete=models.PROTECT)
+    curso = models.ForeignKey(CursoIngles, null=True, blank=True, on_delete=models.PROTECT, related_name="inscritos")
+    creada = models.DateField()
+
+    class Meta:
+        ordering = ["-creada", "-pk"]
