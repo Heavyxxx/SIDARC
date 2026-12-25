@@ -782,7 +782,7 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
 .lista-boton:disabled { opacity: .55; cursor: default; box-shadow: none; }
 .lista-boton:disabled > i { background: var(--borde-campo); }
 
-.lista-panel { position: fixed; z-index: 60; margin: 0; padding: .3rem; list-style: none; overflow-y: auto; overscroll-behavior: contain; max-width: min(24rem, calc(100vw - 16px)); border: 1px solid var(--raya); border-radius: 14px; background: color-mix(in srgb, var(--superficie) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -14px rgb(30 0 10 / .45); color: var(--texto); scrollbar-width: thin; outline: none; opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.9,.3,1.1); }
+.lista-panel { position: fixed; z-index: 60; margin: 0; padding: .3rem; list-style: none; overflow-y: auto; overscroll-behavior: contain; max-width: min(24rem, calc(100vw - 16px)); border: 1px solid var(--raya); border-radius: 14px; background: color-mix(in srgb, var(--superficie) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -14px rgb(30 0 10 / .45); color: var(--texto); outline: none; opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.9,.3,1.1); }
 .lista-panel.hacia-arriba { transform: translateY(6px) scale(.98); transform-origin: bottom; }
 .lista-panel.a-la-vista { opacity: 1; transform: none; }
 .lista-panel li { position: relative; padding: .5rem 2rem .5rem .75rem; border-radius: 9px; font: 500 .84rem/1.35 "Inter", sans-serif; cursor: pointer; }

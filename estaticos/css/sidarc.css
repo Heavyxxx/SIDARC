@@ -251,3 +251,25 @@ progress::-moz-progress-bar { background: var(--boton); }
 .llegando::after { content: ""; position: fixed; inset: 0; z-index: 99; background: #4f001b; pointer-events: none; animation: descubrir .7s .1s ease forwards; }
 @keyframes descubrir { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .llegando::after { display: none; } }
+
+/* Barra de desplazamiento propia: una píldora guinda de día y dorada de noche. */
+:root { --barra-riel: #f4ebe1; --barra-a: #7a1433; --barra-b: #4f001b; --barra-activa: #bc955c; }
+:root[data-tema="oscuro"] { --barra-riel: #12070c; --barra-a: #d9b67f; --barra-b: #9c7843; --barra-activa: #f0d6a8; }
+:root:has(body.pagina-acceso) { --barra-riel: #4f001b; --barra-a: #d9b67f; --barra-b: #9c7843; --barra-activa: #f0d6a8; }
+::-webkit-scrollbar { width: 12px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--barra-riel); }
+::-webkit-scrollbar-thumb { min-height: 48px; border: 3px solid transparent; border-radius: 99px; background: linear-gradient(var(--barra-a), var(--barra-b)) padding-box; }
+::-webkit-scrollbar-thumb:hover { border-width: 2px; background: linear-gradient(var(--barra-activa), var(--barra-a)) padding-box; }
+::-webkit-scrollbar-thumb:active { background: var(--barra-activa) padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+/* dentro de paneles y listas el riel no se pinta */
+body *::-webkit-scrollbar { width: 9px; height: 9px; }
+body *::-webkit-scrollbar-track { background: transparent; }
+body *::-webkit-scrollbar-thumb { min-height: 28px; border-width: 2px; }
+.escalera::-webkit-scrollbar { display: none; }
+/* Firefox no permite dibujar la forma, solo los colores */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: var(--barra-b) var(--barra-riel); }
+  body * { scrollbar-color: var(--barra-b) transparent; scrollbar-width: thin; }
+  .escalera { scrollbar-width: none; }
+}
