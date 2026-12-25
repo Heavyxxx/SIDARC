@@ -237,7 +237,6 @@ body.interfaz { --lado: 17.5rem; }
 .carpeta strong { display: block; font: 500 1rem/1.3 var(--serif); }
 .carpeta span { display: block; font-size: .74rem; color: var(--tenue); }
 .carpeta .nuevo a { animation: llegar 2.4s ease both; }
-@keyframes llegar { 0% { opacity: 0; transform: translateX(-14px); background: rgb(217 182 127 / .5); } 20% { opacity: 1; transform: none; background: rgb(217 182 127 / .5); } }
 .despues { margin: 1rem 0 0; padding: 0; list-style: none; font-size: .8rem; color: var(--tenue); }
 
 .interfaz .contenido { margin-left: 0; }
@@ -1061,17 +1060,13 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
 .lectura-cifras .mal { background: color-mix(in srgb, var(--aviso) 20%, transparent); }
 .interfaz .lectura [data-ver] { width: 100%; margin-top: 1rem; }
 .lectura [data-ver][hidden] { display: none; }
-.interfaz .tabla tr.llega { animation: llegar .6s cubic-bezier(.2,.9,.3,1.2) both; }
-.interfaz .tabla tr.llega input { animation: prender 1.1s ease both; }
-@keyframes llegar { from { opacity: .2; transform: translateX(-14px); } }
-@keyframes prender { 30% { background: color-mix(in srgb, var(--oro) 55%, transparent); transform: scale(1.08); } }
 .error-fila { display: block; font-size: .72rem; color: var(--error); }
 .interfaz [data-captura] .error-fila { flex-basis: 100%; }
 .pendiente-guardar { position: sticky; bottom: .8rem; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; max-width: 30rem; margin: 1rem auto 0; padding: .55rem .6rem .55rem 1.1rem; border-radius: 99px; background: var(--vino); color: #fbf3ea; font-size: .8rem; box-shadow: 0 14px 34px rgb(30 0 10 / .45); animation: brotar .45s cubic-bezier(.2,1.3,.4,1) both; }
 .pendiente-guardar[hidden] { display: none; }
 .interfaz .pendiente-guardar .boton { min-height: 2.1rem; background: var(--oro); color: #3e0015; border-radius: 99px; }
 @media (prefers-reduced-motion: reduce) {
-  .lectura *, .lectura, .zona .hojas i, .elegido, .interfaz .tabla tr.llega, .interfaz .tabla tr.llega input, .palomota *, .pendiente-guardar, .asistente > .seccion { animation: none !important; }
+  .lectura *, .lectura, .zona .hojas i, .elegido, .interfaz .tabla tr.llega, .palomota *, .pendiente-guardar, .asistente > .seccion { animation: none !important; }
 }
 .pendiente-guardar.con-falta { border: 2px solid var(--oro); }
 .interfaz main > form.asistente { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -1100,3 +1095,8 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
   .subida .plegable { grid-column: 1 / -1; margin: 0; }
   .subida .plegable > summary { padding: .15rem 0; font-size: .7rem; text-align: right; list-style-position: inside; }
 }
+/* llegada de las calificaciones: solo opacidad, que no obliga a redibujar la tabla */
+.interfaz .tabla tr.llega { animation: aparecer .45s ease-out calc(var(--n, 0) * 45ms) backwards; }
+@keyframes aparecer { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .interfaz .tabla tr.llega { animation: none; } }
+@keyframes llegar { 0% { opacity: 0; transform: translateX(-14px); background: rgb(217 182 127 / .5); } 20% { opacity: 1; transform: none; background: rgb(217 182 127 / .5); } }

@@ -38,6 +38,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (texto) texto.textContent = listas + " de " + filas.length + " capturados";
   }
 
+  // Llenado desde un archivo: se recalcula todo una sola vez.
+  form.addEventListener("captura:llenado", function () {
+    cambios = true;
+    document.documentElement.dataset.sinGuardar = "1";
+    filas.forEach(refrescar);
+    contar();
+  });
+
   form.addEventListener("input", function (e) {
     var fila = e.target.closest("tr[data-matricula]");
     if (fila) { cambios = true; document.documentElement.dataset.sinGuardar = "1"; refrescar(fila); contar(); }

@@ -127,20 +127,21 @@ document.addEventListener("DOMContentLoaded", function () {
     revisar();
   });
 
-  // Los datos caen en la tabla renglón por renglón.
+  // La tabla se llena de una vez y se descubre con un desvanecido: ligero también en celular.
   async function llenar(pagina, resultado) {
     var previo = document.querySelector(".resultado-archivo");
     if (previo) previo.remove();
     var aviso = document.importNode(resultado, true);
     tabla.before(aviso);
-    var filas = Array.from(pagina.querySelectorAll("[data-captura] tr.importada, [data-captura] tr.con-error"));
-    aviso.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "start" });
-    await espera(500);
-    var puestas = 0;
-    for (var k = 0; k < filas.length; k++) {
-      var origen = filas[k];
-      var fila = tabla.querySelector('tr[data-matricula="' + origen.dataset.matricula + '"]');
-      if (!fila) continue;
+    var porMatricula = {};
+    tabla.querySelectorAll("tr[data-matricula]").forEach(function (f) {
+      f.classList.remove("llega");
+      porMatricula[f.dataset.matricula] = f;
+    });
+    var puestas = [];
+    pagina.querySelectorAll("[data-captura] tr.importada, [data-captura] tr.con-error").forEach(function (origen) {
+      var fila = porMatricula[origen.dataset.matricula];
+      if (!fila) return;
       origen.querySelectorAll("input[name]").forEach(function (de) {
         var a = fila.querySelector('input[name="' + de.name + '"]');
         if (de.type === "checkbox") a.checked = de.hasAttribute("checked");
@@ -149,16 +150,17 @@ document.addEventListener("DOMContentLoaded", function () {
       var viejo = fila.querySelector(".error-fila"), nuevo = origen.querySelector(".error-fila");
       if (viejo) viejo.remove();
       if (nuevo) fila.cells[0].firstElementChild.appendChild(document.importNode(nuevo, true));
-      fila.classList.remove("importada", "con-error", "llega");
-      void fila.offsetWidth; // reinicia la animación si se sube dos veces
-      fila.classList.add(origen.classList.contains("con-error") ? "con-error" : "importada", "llega");
-      fila.querySelector("[data-np]").dispatchEvent(new Event("input", { bubbles: true }));
-      puestas += 1;
-      await espera(70);
-    }
-    cargadas = puestas;
+      fila.classList.toggle("con-error", origen.classList.contains("con-error"));
+      fila.classList.toggle("importada", !origen.classList.contains("con-error"));
+      fila.style.setProperty("--n", Math.min(puestas.length, 10)); // solo se escalonan las que se ven
+      puestas.push(fila);
+    });
+    tabla.dispatchEvent(new CustomEvent("captura:llenado"));
+    cargadas = puestas.length;
     barra.hidden = false;
     revisar();
+    puestas.forEach(function (fila) { fila.classList.add("llega"); });
+    aviso.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "start" });
   }
 
   ver.addEventListener("click", function () {
