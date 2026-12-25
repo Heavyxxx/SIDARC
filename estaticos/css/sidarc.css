@@ -7,33 +7,34 @@
 
 :root {
   color-scheme: light;
-  --guinda: #9f2241; --dorado: #bc955c; --verde: #235b4e;
+  --guinda: #9f2241; --dorado: #bc955c;
   --fondo: #f6f1e8; --superficie: #fffcf6; --hundido: #ece4d6;
   --texto: #241b1d; --tenue: #62555a; --linea: #d9cdba; --borde-campo: #857670;
   --acento: #9f2241; --boton: #9f2241; --sobre-boton: #fff;
   --lomo: #4f001b; --sobre-lomo: #f7ecdc; --lomo-activo: #71092f;
-  /* El error es naranja quemado para no confundirse con el guinda. */
-  --error: #963b00; --error-fondo: #fbe9da; --aviso: #6b4d00; --aviso-fondo: #f8ecc4;
-  --exito: #1f5a27; --exito-fondo: #dfeeda; --info: #18507a; --info-fondo: #dcebf5;
-  --m0: #9f2241; --m1: #235b4e; --m2: #8a6425; --m3: #2d5a88; --m4: #7a3e7e; --m5: #9a4a1c; --m6: #3f6b2a;
+  /* Solo guinda, oro, crema y neutros cálidos. Los estados se distinguen por forma (relleno,
+     contorno, rayado, icono), no por un color ajeno a la paleta. */
+  --error: #8c1232; --error-fondo: #f6e5e4; --aviso: #755523; --aviso-fondo: #f6ecda;
+  --exito: #4f001b; --exito-fondo: #f4eadd; --info: #6f5359; --info-fondo: #f1ebe6;
+  --m0: #4f001b; --m1: #a5834f; --m2: #9a5263; --m3: #8d777a; --m4: #d0ac6e; --m5: #6e4a30; --m6: #c19497;
   --lateral: 15.5rem;
 }
 [data-tema="oscuro"] {
   color-scheme: dark;
   --fondo: #151011; --superficie: #1f181a; --hundido: #2b2124;
   --texto: #f2e9e2; --tenue: #bcabaa; --linea: #3d3033; --borde-campo: #8f7d80;
-  --acento: #f08da6; --boton: #b22a4c;
+  --acento: #e3c493; --boton: #d9b67f; --sobre-boton: #3e0015;
   --lomo: #270a12; --lomo-activo: #46121f;
-  --error: #ffad73; --error-fondo: #3c1f0e; --aviso: #efcb69; --aviso-fondo: #362a0a;
-  --exito: #92d494; --exito-fondo: #16301a; --info: #90c9f0; --info-fondo: #112a3c;
-  --m0: #f08da6; --m1: #84ccb8; --m2: #e0bc83; --m3: #92c0ec; --m4: #d7a2da; --m5: #f1a674; --m6: #a9d58f;
+  --error: #dda0a6; --error-fondo: #31121b; --aviso: #d9b67f; --aviso-fondo: #2a1e15;
+  --exito: #e3c493; --exito-fondo: #2b1b18; --info: #c4acae; --info-fondo: #241a1d;
+  --m0: #e3c493; --m1: #a8834c; --m2: #c98f98; --m3: #9d878a; --m4: #f3e3cf; --m5: #a97a5c; --m6: #8e5663;
 }
-.rol-docente { --acento: #235b4e; --boton: #235b4e; --lomo: #13332b; --lomo-activo: #1f4b40; }
-.rol-escolar { --acento: #714f1c; --boton: #714f1c; --lomo: #3a2a10; --lomo-activo: #55401c; }
-[data-tema="oscuro"] .rol-docente { --acento: #84ccb8; --boton: #2b7262; --lomo: #0a1f1a; --lomo-activo: #15382f; }
-[data-tema="oscuro"] .rol-escolar { --acento: #e0bc83; --boton: #e0bc83; --sobre-boton: #21170a; --lomo: #221907; --lomo-activo: #3b2d12; }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* lo que el navegador pinta por su cuenta, también en la paleta */
+:root { accent-color: var(--boton); -webkit-tap-highlight-color: rgb(217 182 127 / .28); }
+::selection { background: rgb(217 182 127 / .45); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--texto); box-shadow: 0 0 0 40px var(--superficie) inset; }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 .97rem/1.55 "Noto Sans", system-ui, sans-serif; overflow-wrap: break-word; }
 h1, h2, h3 { font-family: "Noto Serif", Georgia, serif; line-height: 1.2; margin: 0 0 .6rem; }
 h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.7rem); letter-spacing: -.015em; }

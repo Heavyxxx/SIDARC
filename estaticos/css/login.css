@@ -49,7 +49,7 @@ body.pagina-acceso { --vino: #4f001b; --crema: #fbf3ea; --oro: #d9b67f; --suave:
 .rapida button:hover { background: var(--oro); color: #3e0015; }
 
 .legal { margin: 0; padding-top: 1.4rem; font-size: .8rem; color: var(--suave); }
-.fallo { margin: -.8rem 0 1.4rem; padding: .7rem .9rem; border-radius: 8px; background: #ffe3cc; color: #6e2a00; font-size: .9rem; font-weight: 600; }
+.fallo { margin: -.8rem 0 1.4rem; padding: .7rem .9rem; border-radius: 8px; background: #f6e5e4; color: #7a0a30; border: 1px solid #8c1232; box-shadow: inset 4px 0 0 #8c1232; font-size: .9rem; font-weight: 600; }
 
 @media (max-width: 860px) {
   .ingreso { display: block; }
@@ -191,7 +191,7 @@ body.pagina-acceso { --vino: #4f001b; --crema: #fbf3ea; --oro: #d9b67f; --suave:
 .entrada:has([aria-pressed="true"]) .arco { transform: translateY(-2.5px); }
 
 /* palomita que se dibuja cuando el correo tiene buen formato */
-.bien { width: 1.2rem; height: 1.2rem; margin-right: .9rem; stroke: #2e6b3a; stroke-width: 2.2; }
+.bien { width: 1.2rem; height: 1.2rem; margin-right: .9rem; stroke: #4f001b; stroke-width: 2.2; }
 .bien path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .45s ease, opacity .1s .35s; }
 .entrada:has(input:valid:not(:placeholder-shown)) .bien path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .45s ease; }
 
