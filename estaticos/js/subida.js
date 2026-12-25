@@ -75,7 +75,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var resultado = pagina.querySelector(".resultado-archivo");
       if (!resultado) {
         var motivo = pagina.querySelector("main > .alerta.error");
-        throw new Error(motivo ? motivo.textContent.trim() : "Recarga la página e inténtalo de nuevo.");
+        var fallo = new Error(motivo ? motivo.textContent.trim() : "Recarga la página e inténtalo de nuevo.");
+        fallo.vacio = !!motivo && motivo.dataset.tipo === "vacio";
+        throw fallo;
       }
       var d = resultado.dataset;
       leido = { pagina: pagina, resultado: resultado };
@@ -85,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (+d.sindato) cifra(d.sindato, "sin dato", "");
       if (+d.sueltas) cifra(d.sueltas, "renglones sin usar", "");
     } catch (error) {
-      fase("error", "No se pudo leer", error.message);
+      fase("error", error.vacio ? "Falta llenarla" : "No se pudo leer", error.message);
     }
     clearInterval(reloj);
     ocupado = false;

@@ -1078,3 +1078,25 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
 .interfaz main:has(> .menu-tramites), .interfaz main:has(> .volver) { width: 100%; max-width: 46rem; margin-inline: auto; }
 .interfaz .menu-tramites, .interfaz .asistente, .interfaz main > .logrado, .interfaz .subida { max-width: none; }
 .interfaz main > .volver { justify-self: start; align-self: flex-start; width: fit-content; }
+.subida .descargas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.subida-cabeza { flex-wrap: wrap; }
+
+/* en computadora la subida es una franja: título y descargas a la izquierda, archivo a la derecha */
+@media (min-width: 721px) {
+  .interfaz .subida { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem 1.4rem; padding: .85rem 1rem .5rem; }
+  .subida .subida-cabeza { flex-direction: column; align-items: flex-start; gap: .45rem; margin: 0; }
+  .subida .subida-cabeza h2 { font-size: .98rem; }
+  .subida .descargas { justify-content: flex-start; }
+  .subida .descargas .mini { min-height: 1.7rem; padding-inline: .65rem; font-size: .7rem; }
+  .subida form { flex-direction: row; align-items: center; gap: .6rem; }
+  .subida .zona { flex: 1; flex-direction: row; justify-content: center; gap: .65rem; min-height: 4.1rem; padding: .5rem 1rem; border-width: 1.5px; }
+  .subida .zona strong { font-size: .86rem; }
+  .subida .hojas { width: 2.3rem; height: 2.6rem; margin: 0 .3rem 0 0; }
+  .zona .hojas i { inset: .15rem .4rem 0; border-radius: 5px; }
+  .zona .hojas .icono { width: .95rem; height: .95rem; }
+  .subida .elegido { flex: 1; min-width: 0; padding: .45rem .7rem; }
+  .subida .tipo-archivo { width: 2.1rem; height: 2.5rem; font-size: .55rem; }
+  .interfaz .subida-boton, .interfaz .subir-boton { width: auto; flex: none; margin: 0; padding-inline: 1.3rem; }
+  .subida .plegable { grid-column: 1 / -1; margin: 0; }
+  .subida .plegable > summary { padding: .15rem 0; font-size: .7rem; text-align: right; list-style-position: inside; }
+}

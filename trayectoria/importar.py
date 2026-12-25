@@ -115,7 +115,7 @@ def interpretar(filas, personas, rubros):
         llave = " ".join(sorted(normalizar(nombre).split()))
         por_nombre[llave] = None if llave in por_nombre else i  # homónimos: mejor no adivinar
 
-    leidas, sueltas = {}, []
+    leidas, sueltas, en_blanco = {}, [], 0
     for numero, fila in enumerate(filas[inicio:], start=inicio + 1):
         def en(j):
             return fila[j].strip() if j is not None and j < len(fila) else ""
@@ -139,10 +139,16 @@ def interpretar(filas, personas, rubros):
             valores = {r.pk: (resto[k] if k < len(resto) else "") for k, r in enumerate(rubros)}
         np = en(col_np).lower() in ("x", "si", "sí", "np", "1") or any(v.upper() == "NP" for v in valores.values())
         if not np and not any(valores.values()):
+            en_blanco += 1
             continue  # renglón sin calificación: no toca lo que ya hay
         if inscripcion in leidas:
             sueltas.append(f"Renglón {numero}: alumno repetido, usé el último")
         leidas[inscripcion] = ({pk: "" if np else v.replace(",", ".") for pk, v in valores.items()}, np)
+    if not leidas and en_blanco:  # el archivo está bien: solo falta llenarlo
+        columnas_texto = " y ".join(f"«{r.nombre}»" for r in rubros) if len(rubros) < 3 else "de cada módulo"
+        raise ValidationError(f"Encontré a {en_blanco} alumnos, pero sin calificaciones. "
+                              f"Llena {'la columna' if len(rubros) == 1 else 'las columnas'} {columnas_texto}.",
+                              code="vacio")
     return leidas, sueltas
 
 

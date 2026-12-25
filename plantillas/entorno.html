@@ -6,7 +6,7 @@
 {% include "componentes/menu_desplegable.html" %}
 <div class="contenido">
   <main id="principal">
-    {% for m in messages %}<div class="alerta {% if m.tags == 'error' %}error{% else %}exito{% endif %}" role="status"><svg class="icono" aria-hidden="true"><use href="#i-{% if m.tags == 'error' %}alerta{% else %}ok{% endif %}"/></svg>{{ m }}</div>{% endfor %}
+    {% for m in messages %}<div class="alerta {% if m.level_tag == 'error' %}error{% else %}exito{% endif %}" role="status" data-tipo="{{ m.extra_tags }}"><svg class="icono" aria-hidden="true"><use href="#i-{% if m.level_tag == 'error' %}alerta{% else %}ok{% endif %}"/></svg>{{ m }}</div>{% endfor %}
     {% block contenido %}{% endblock %}
   </main>
   {% include "componentes/pie.html" %}

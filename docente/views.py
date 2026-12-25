@@ -1,4 +1,5 @@
 import csv
+import random
 from datetime import date
 
 from django.conf import settings
@@ -174,7 +175,7 @@ def captura(request, pk):
             try:
                 archivo = _leer_archivo(request, g)
             except ValidationError as e:
-                messages.error(request, e.message)
+                messages.error(request, e.message, extra_tags="vacio" if e.code == "vacio" else "")
                 return redirect("docente:captura", pk=g.pk)
         elif accion == "forma":
             try:
@@ -241,6 +242,16 @@ def _leer_archivo(request, grupo):
     return {"nombre": subido.name[:80], "leidas": leidas, "sueltas": sueltas[:8], "total_sueltas": len(sueltas)}
 
 
+def _con_ejemplo(grupo, filas):
+    """Rellena solo los huecos, siempre igual para el mismo grupo."""
+    azar = random.Random(grupo.pk)
+
+    def nota():
+        return f"{azar.randint(65, 100) / 10:g}"
+
+    return [(m, n, valores if np else [v or nota() for v in valores], np) for m, n, valores, np in filas]
+
+
 @solo_rol("docente")
 def plantilla(request, pk):
     g = _grupo(request, pk)
@@ -248,9 +259,12 @@ def plantilla(request, pk):
     filas = [(f["alumno"].matricula, f"{f['alumno'].usuario.last_name} {f['alumno'].usuario.first_name}",
               [v for _, v in f["valores"]], f["np"]) for f in sorted(
         _filas(g, rubros), key=lambda f: (f["alumno"].usuario.last_name, f["alumno"].usuario.first_name))]
+    sufijo = ""
+    if settings.ACCESO_DEMO and request.GET.get("ejemplo"):  # para probar la subida sin teclear
+        filas, sufijo = _con_ejemplo(g, filas), "-ejemplo"
     datos = importar.plantilla(g, rubros, filas, int(reglas.valor("escala_maxima")))
     respuesta = HttpResponse(datos, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    respuesta["Content-Disposition"] = f'attachment; filename="calificaciones-{g.clave}-{g.asignatura.clave}.xlsx"'
+    respuesta["Content-Disposition"] = f'attachment; filename="calificaciones-{g.clave}-{g.asignatura.clave}{sufijo}.xlsx"'
     return respuesta
 
 

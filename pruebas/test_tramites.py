@@ -62,6 +62,25 @@ class ArchivoTests(ConGrupo):
         libro.save(salida)
         self.assertContains(self.subir("plantilla.xlsx", salida.getvalue()), 'value="9.6"')
 
+    def test_plantilla_vacia_avisa_que_falta_llenarla(self):
+        self.client.force_login(self.docente)
+        vacia = self.client.get(self.ruta + "plantilla.xlsx").content
+        r = self.client.post(self.ruta + "calificaciones/", {
+            "accion": "archivo", "archivo": SimpleUploadedFile("p.xlsx", vacia)}, follow=True)
+        self.assertContains(r, "sin calificaciones")
+        self.assertContains(r, 'data-tipo="vacio"')
+
+    def test_el_ejemplo_lleno_se_lee_completo_y_solo_existe_en_demo(self):
+        self.client.force_login(self.docente)
+        for demo, llena in ((True, True), (False, False)):
+            with self.subTest(demo=demo), self.settings(ACCESO_DEMO=demo):
+                datos = self.client.get(self.ruta + "plantilla.xlsx?ejemplo=1").content
+                hoja = load_workbook(io.BytesIO(datos)).active
+                self.assertEqual(hoja["C2"].value is not None, llena)
+                if llena:
+                    r = self.subir("e.xlsx", datos)
+                    self.assertEqual(r.context["archivo"]["con_error"], 0)
+
     def test_archivos_malos_y_docente_ajeno(self):
         for nombre, contenido in (("a.pdf", b"x"), ("a.xlsx", b"no es excel"), ("a.csv", b"Matricula,Final\nX,9\n")):
             with self.subTest(nombre=nombre):

@@ -15,7 +15,10 @@
   <section class="subida" aria-labelledby="subida-titulo">
     <div class="subida-cabeza">
       <h2 id="subida-titulo">Sube tus calificaciones</h2>
-      <a class="mini" href="{% url 'docente:plantilla' grupo.pk %}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Plantilla</a>
+      <div class="descargas">
+        <a class="mini" href="{% url 'docente:plantilla' grupo.pk %}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Plantilla</a>
+        {% if demo %}<a class="mini" href="{% url 'docente:plantilla' grupo.pk %}?ejemplo=1" title="Plantilla ya llena, para probar (solo demostración)"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Ejemplo lleno</a>{% endif %}
+      </div>
     </div>
     <form method="post" enctype="multipart/form-data" data-subida>
       {% csrf_token %}<input type="hidden" name="accion" value="archivo">
