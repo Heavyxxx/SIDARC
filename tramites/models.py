@@ -26,6 +26,21 @@ class MovimientoEscolar(models.Model):
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.PENDIENTE)
     motivo = models.TextField()
     solicitado = models.DateField()
+    respuesta = models.CharField(max_length=300, blank=True)
+    resuelto = models.DateField(null=True, blank=True)
+    # De dónde venía y a dónde pide ir (solo en los cambios).
+    origen = models.ForeignKey("oferta.OfertaAcademica", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    destino = models.ForeignKey("oferta.OfertaAcademica", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    grupo_destino = models.CharField(max_length=20, blank=True)
+
+    def destino_texto(self):
+        if not self.destino:
+            return ""
+        d = self.destino
+        return f"{d.plan.licenciatura} · {d.unidad} · {d.modalidad} · {d.turno.nombre} · grupo {self.grupo_destino}"
+
+    def resumen(self):
+        return f"{self.get_tipo_display()}: {self.destino_texto()}" if self.destino else self.get_tipo_display()
 
 
 class Documento(models.Model):
@@ -91,6 +106,7 @@ class Convocatoria(models.Model):
         EXTRAORDINARIO = "extraordinario", "Exámenes extraordinarios"
         INTERSEMESTRAL = "intersemestral", "Cursos intersemestrales"
         INGLES = "ingles", "Inglés"
+        MOVIMIENTOS = "movimientos", "Movimientos escolares"
 
     tipo = models.CharField(max_length=20, choices=Tipo.choices)
     unidad = models.ForeignKey("institucion.UnidadAcademica", on_delete=models.CASCADE, related_name="convocatorias")

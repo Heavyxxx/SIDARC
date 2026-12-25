@@ -18,7 +18,7 @@ class SembradoTests(TestCase):
 
     def test_volumen_y_coherencia(self):
         self.assertEqual(Alumno.objects.count(), 600)
-        self.assertEqual(Docente.objects.count(), 44)
+        self.assertEqual(Docente.objects.count(), 46)
         self.assertEqual(verificar(), [])
 
     def test_todas_las_pantallas_demo_abren(self):

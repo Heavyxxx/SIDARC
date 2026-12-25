@@ -4,3 +4,12 @@
   <p class="preparando">Cerrando tu sesión de forma segura</p>
   <span class="hebra" aria-hidden="true"></span>
 </div>
+<dialog class="confirmar-salida" aria-labelledby="salida-titulo" aria-describedby="salida-texto">
+  <span class="sello-doc" aria-hidden="true"><svg class="icono"><use href="#i-salir"/></svg></span>
+  <h2 id="salida-titulo" data-titulo></h2>
+  <p id="salida-texto" data-texto></p>
+  <div class="botones">
+    <button type="button" class="boton secundario" data-quedarme>Quedarme</button>
+    <button type="button" class="boton" data-confirmar></button>
+  </div>
+</dialog>

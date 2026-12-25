@@ -122,7 +122,8 @@ document.addEventListener("DOMContentLoaded", function () {
   form.addEventListener("submit", function () { cambios = false; });
   var reinicio = document.querySelector("[data-reiniciar]");
   if (reinicio) reinicio.addEventListener("submit", function () { cambios = false; });
-  window.addEventListener("beforeunload", function (e) { if (cambios) e.preventDefault(); });
+  // Solo al cerrar o recargar la pestaña pregunta el navegador; dentro de la plataforma, pregunta ella.
+  window.addEventListener("beforeunload", function (e) { if (cambios && document.documentElement.dataset.sinGuardar) e.preventDefault(); });
   filas.forEach(refrescar);
   contar();
   if (form.hasAttribute("data-importado")) { cambios = true; document.documentElement.dataset.sinGuardar = "1"; }

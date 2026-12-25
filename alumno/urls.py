@@ -14,5 +14,6 @@ urlpatterns = [
     path("documentos/<int:pk>/", views.documento, name="documento"),
     path("inscripciones/", views.inscripciones, name="inscripciones"),
     path("inscripciones/comprobante.pdf", views.comprobante, name="comprobante"),
+    path("movimientos/", views.movimientos, name="movimientos"),
     path("perfil/", views.perfil, name="perfil"),
 ]

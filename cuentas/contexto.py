@@ -11,6 +11,7 @@ MENUS = {
         ("alumno:horario", "Horario", "horario", "Mi semana", "Clases y aulas"),
         ("alumno:calificaciones", "Calificaciones", "notas", "Mi trayectoria", "Lo de este periodo"),
         ("alumno:inscripciones", "Inscripciones", "inscripcion", "Trámites", "Por fechas"),
+        ("alumno:movimientos", "Movimientos", "ajustes", "Trámites", "Cambios y bajas"),
         ("alumno:documentos", "Documentos", "documento", "Trámites", "Descarga y solicita"),
         ("alumno:kardex", "Kárdex", "kardex", "Mi trayectoria", "Todo tu historial"),
         ("alumno:plan", "Mi plan", "plan", "Mi trayectoria", "Lo que te falta"),

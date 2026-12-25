@@ -1114,3 +1114,26 @@ body.interfaz { --alto-barra: 3.9rem; --sombra: 0 1px 2px rgb(42 7 17 / .07), 0 
 .interfaz .alerta.error > .icono { background: var(--error); color: var(--superficie); }
 .interfaz .tabla tr.con-error td:first-child { box-shadow: inset 4px 0 0 var(--error); }
 
+/* ---------- confirmar la salida ---------- */
+.confirmar-salida { width: min(21rem, calc(100vw - 2rem)); padding: 1.6rem 1.4rem 1.3rem; border: 1px solid rgb(217 182 127 / .55); border-radius: 24px; background: var(--superficie); color: var(--texto); text-align: center; box-shadow: 0 30px 70px rgb(20 0 8 / .45); }
+.confirmar-salida[open] { animation: brotar .4s cubic-bezier(.2,1.2,.4,1) both; }
+.confirmar-salida::backdrop { background: rgb(30 0 10 / .55); backdrop-filter: blur(5px); }
+.confirmar-salida .sello-doc { margin: 0 auto .8rem; }
+.confirmar-salida h2 { margin: 0 0 .3rem; font-size: 1.3rem; color: var(--acento); }
+.confirmar-salida p { margin: 0 0 1.1rem; font-size: .86rem; color: var(--tenue); }
+.confirmar-salida .botones { display: grid; grid-template-columns: 1fr 1fr; }
+
+
+/* ---------- movimientos ---------- */
+.destinos { margin: 0 0 1rem; padding: 0; border: 0; }
+.destinos legend { margin-bottom: .6rem; padding: 0; font: 500 1.15rem var(--serif); }
+.destinos .opcion > span { min-width: 0; }
+.opcion input[type="radio"] { flex: none; width: 1.1rem; height: 1.1rem; min-height: 0; accent-color: var(--boton); }
+.opcion.no-disponible { opacity: .55; cursor: default; }
+.rastro form { margin-top: .5rem; }
+.solicitud { padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.solicitud:last-child { border-bottom: 0; }
+.solicitud p { margin: .3rem 0; }
+.solicitud .botones input { flex: 1; min-width: 14rem; }
+.cambio { display: grid; gap: .15rem; font-size: .85rem; }
+.cambio b { color: var(--oro); }

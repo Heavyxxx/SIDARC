@@ -145,13 +145,32 @@
   });
 })();
 
-// Despedida: se abre desde el botón y la pantalla de acceso se descubre después.
+// Salir: la plataforma pregunta (no el navegador) y luego se despide.
 (function () {
   var telon = document.querySelector(".despedida");
   var form = document.querySelector("form[data-salir]");
-  if (!telon || !form) return;
+  var dialogo = document.querySelector(".confirmar-salida");
+  if (!telon || !form || !dialogo || !dialogo.showModal) return;
+  var raiz = document.documentElement;
   var quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ido = false, espera = null;
+  var ido = false, espera = null, seguir = null;
+
+  function preguntar(titulo, texto, boton, accion) {
+    dialogo.querySelector("[data-titulo]").textContent = titulo;
+    dialogo.querySelector("[data-texto]").textContent = texto;
+    dialogo.querySelector("[data-confirmar]").textContent = boton;
+    seguir = accion;
+    dialogo.showModal();
+    dialogo.querySelector("[data-quedarme]").focus();
+  }
+  dialogo.querySelector("[data-quedarme]").addEventListener("click", function () { dialogo.close(); });
+  dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close(); });
+  dialogo.querySelector("[data-confirmar]").addEventListener("click", function () {
+    delete raiz.dataset.sinGuardar;  // ya se avisó aquí: el navegador no vuelve a preguntar
+    dialogo.close();
+    seguir();
+  });
+
   function irse() {
     if (ido) return;
     ido = true;
@@ -163,17 +182,30 @@
     document.head.appendChild(sin);
     form.submit();
   }
-  form.addEventListener("submit", function (e) {
-    // Con calificaciones sin guardar, el navegador pregunta primero; sin cortina encima.
-    if (document.documentElement.dataset.sinGuardar) return;
-    e.preventDefault();
-    if (!telon.hidden) return;
+  function despedir() {
     var r = form.getBoundingClientRect();
-    telon.style.setProperty("--ox", (r.left + r.width / 2) + "px");
-    telon.style.setProperty("--oy", (r.top + r.height / 2) + "px");
+    telon.style.setProperty("--ox", (r.width ? r.left + r.width / 2 : 0) + "px");
+    telon.style.setProperty("--oy", (r.width ? r.top + r.height / 2 : window.innerHeight) + "px");
     telon.hidden = false;
     telon.focus();
     espera = setTimeout(irse, quieto ? 900 : 1900);
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!telon.hidden) return;
+    preguntar("¿Cerrar sesión?",
+      raiz.dataset.sinGuardar ? "Tienes calificaciones sin guardar. Si sales ahora, se pierden."
+        : "Tendrás que volver a escribir tu correo y contraseña.",
+      "Cerrar sesión", despedir);
+  });
+  // Con calificaciones sin guardar, también se pregunta aquí antes de cambiar de pantalla.
+  document.addEventListener("click", function (e) {
+    var liga = e.target.closest("a[href]");
+    if (!raiz.dataset.sinGuardar || !liga || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (liga.origin !== location.origin || liga.hasAttribute("data-bajar") || liga.hasAttribute("download") || liga.getAttribute("href").charAt(0) === "#") return;
+    e.preventDefault();
+    preguntar("¿Salir sin guardar?", "Las calificaciones que no has guardado se pierden.", "Salir sin guardar",
+      function () { location.href = liga.href; });
   });
   telon.addEventListener("click", irse);
   telon.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Enter") irse(); });

@@ -336,3 +336,21 @@ Consultado el 23/12/2026. **No** son reglas de la UNRC: solo orientan qué apart
 - Universidad Veracruzana: seguimiento de tutorados con indicadores y reportes. https://uv.mx/formacionintegral/sistema-de-registro-y-seguimiento-de-la-actividad-tutorial
 
 Pendiente `POR CONFIRMAR` con la UNRC: qué movimientos se aplican de forma automática y quién puede publicar fechas para toda la universidad.
+
+## 14. Movimientos escolares en SIDARC (24 de diciembre de 2026)
+
+Arts. 45 a 59 de los lineamientos de la fuente 1, leídos del PDF. La lista del art. 46 es la oficial; equivalencia y revalidación (art. 66) son otro procedimiento y no se incluyen.
+
+Cómo se aplican:
+
+- Se exigen: tercer semestre en adelante (art. 47); para cambio de carrera, además, ser regular, promedio 8 o más y misma área (art. 51), e inicia en primer semestre (art. 53); baja temporal en el primer mes y máximo 2 (arts. 54 y 55).
+- Aprobar un cambio depende del cupo (art. 50) y surte efecto en la reinscripción del siguiente periodo.
+- El recursamiento parcial se elige al reinscribirse (art. 62).
+
+**POR CONFIRMAR:**
+
+- Fechas de la ventana de movimientos (art. 49): las actuales son de ejemplo y control escolar las cambia en Convocatorias.
+- Un solo cambio por periodo y requisitos del recursamiento total (se pide deber al menos una materia): los lineamientos no lo dicen.
+- El art. 47 se aplica literal: en los dos primeros semestres tampoco se puede pedir la baja definitiva.
+- Las sanciones por conducta no se registran; las revisa control escolar.
+- El límite de un año de baja temporal se informa, pero solo se controla el número de bajas.

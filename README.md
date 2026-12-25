@@ -44,6 +44,7 @@ Las demás cuentas sintéticas no tienen contraseña utilizable.
 
 - **Alumno:** inicio, horario, calificaciones del semestre, kárdex, mapa del plan, documentos en PDF y perfil con datos de emergencia.
 - **Inscripciones por fechas:** reinscripción con recursamiento y comprobante, extraordinarios, cursos intersemestrales e inglés. Cada una se abre solo en su periodo.
+- **Movimientos escolares:** el alumno pide cambio de grupo, turno, unidad académica, modalidad o carrera, recursamiento total, baja temporal, reincorporación o baja definitiva; control escolar aprueba o rechaza y el cambio llega a la reinscripción. Los grupos de destino son ficticios y se siembran para los semestres 4 y 5.
 - **Docente:** grupos, listas, asistencia, calificaciones (a mano, pegadas o desde un archivo de Excel o CSV), actas, correcciones y las listas del periodo siguiente.
 - **Control escolar:** además de sus apartados, abre y cierra las convocatorias de sus unidades.
 - **Calificación final sin decimales:** desde .6 sube y con .5 o menos baja (editable en Parámetros).

@@ -12,6 +12,7 @@ from .models import Convocatoria, CursoIngles, InscripcionEspecial
 
 RECURSAMIENTO = "-REC"
 ACTIVOS = ("regular", "adeudos")
+CAMBIOS = ("cambio_grupo", "cambio_turno", "cambio_unidad", "cambio_modalidad", "cambio_carrera")
 
 
 def periodo_siguiente():
@@ -37,10 +38,24 @@ def _exigir_abierta(c, alumno):
 
 # ---------- reinscripción y recursamiento ----------
 
-def semestre_siguiente(alumno):
+def autorizado(alumno, *tipos):
+    """El movimiento aprobado que cuenta para el siguiente periodo."""
+    siguiente = periodo_siguiente()
+    if not siguiente:
+        return None
+    return (alumno.movimientos.filter(tipo__in=tipos, estado="aprobado", periodo=siguiente)
+            .select_related("destino__plan", "destino__unidad", "destino__modalidad", "origen").order_by("-pk").first())
+
+
+def semestre_siguiente(alumno, sin_movimientos=False):
     actual = Periodo.objects.get(actual=True)
     ultima = alumno.inscripciones.filter(periodo__inicio__lte=actual.inicio).order_by("-periodo__inicio").first()
-    return ultima.semestre + 1 if ultima else 1
+    numero = ultima.semestre + 1 if ultima else 1
+    if sin_movimientos:
+        return numero
+    if autorizado(alumno, "cambio_carrera"):
+        return 1  # art. 53
+    return max(numero - 1, 1) if autorizado(alumno, "recursamiento_total") else numero
 
 
 def reinscripcion_de(alumno):
@@ -50,7 +65,7 @@ def reinscripcion_de(alumno):
 
 def requisitos(alumno):
     """[(texto, se cumple)] para mostrarlos como lista de verificación."""
-    adeudos = len(servicios.resumen(alumno)["adeudos"])
+    adeudos = 0 if autorizado(alumno, "recursamiento_total") else len(servicios.resumen(alumno)["adeudos"])
     maximo = int(reglas.valor("max_adeudos"))
     c = convocatoria(alumno, "reinscripcion")
     return [
@@ -75,10 +90,19 @@ def propuesta(alumno):
     siguiente = periodo_siguiente()
     if not siguiente:
         return {"periodo": None, "materias": [], "recursar": []}
-    base = (Grupo.objects.filter(periodo=siguiente, oferta=alumno.oferta)
+    cambio = autorizado(alumno, *CAMBIOS)
+    oferta = cambio.destino if cambio and cambio.destino else alumno.oferta
+    base = (Grupo.objects.filter(periodo=siguiente, oferta=oferta)
             .select_related("asignatura", "docente__usuario").prefetch_related("sesiones"))
-    materias = list(base.filter(asignatura__semestre=semestre_siguiente(alumno))
-                    .exclude(clave__endswith=RECURSAMIENTO).order_by("asignatura__clave"))
+    ordinarios = base.filter(asignatura__semestre=semestre_siguiente(alumno)).exclude(clave__endswith=RECURSAMIENTO)
+    claves = sorted(set(ordinarios.values_list("clave", flat=True)))
+    # Sin cambio de grupo autorizado, le toca el primero.
+    clave = cambio.grupo_destino if cambio and cambio.grupo_destino in claves else claves[0] if claves else ""
+    ordinarios = ordinarios.filter(clave=clave)
+    if autorizado(alumno, "recursamiento_total"):
+        acreditadas = [c.inscripcion.grupo.asignatura_id for c in servicios.historial(alumno) if c.acreditada]
+        ordinarios = ordinarios.exclude(asignatura_id__in=acreditadas)
+    materias = list(ordinarios.order_by("asignatura__clave"))
     recursar = []
     for g in base.filter(clave__endswith=RECURSAMIENTO,
                          asignatura__in=servicios.resumen(alumno)["adeudos"]).order_by("asignatura__clave"):
@@ -123,10 +147,40 @@ def reinscribir(alumno, ids_recursamiento, usuario):
         alumno=alumno, periodo=p["periodo"], semestre=semestre_siguiente(alumno))
     InscripcionAsignatura.objects.bulk_create(
         InscripcionAsignatura(inscripcion=inscripcion, grupo=g,
-                              tipo="recursamiento" if g.pk in elegidos else "ordinario") for g in todos)
+                              tipo="recursamiento" if g.pk in elegidos or autorizado(alumno, "recursamiento_total")
+                              else "ordinario") for g in todos)
+    _aplicar_cambio(alumno)
     Bitacora.objects.create(usuario=usuario, unidad=alumno.oferta.unidad, objeto=f"Alumno {alumno.matricula}",
                             accion="reinscripción", valor_nuevo=f"{p['periodo']}: {len(todos)} materias")
     return inscripcion
+
+
+def _aplicar_cambio(alumno):
+    """El cambio autorizado se hace efectivo con la reinscripción."""
+    cambio = autorizado(alumno, *CAMBIOS)
+    if cambio and cambio.destino and alumno.oferta_id != cambio.destino_id:
+        alumno.oferta, alumno.modalidad = cambio.destino, cambio.destino.modalidad
+        alumno.save(update_fields=["oferta", "modalidad"])
+
+
+def rehacer(alumno, inscripcion):
+    """Control escolar aprobó algo cuando ya estaba reinscrito: se arma otra vez su carga."""
+    materias = propuesta(alumno)["materias"]
+    if not materias:
+        raise ValidationError("No hay grupos publicados para armar su nueva carga.")
+    cambio = autorizado(alumno, *CAMBIOS)
+    oferta_id = cambio.destino_id if cambio and cambio.destino_id else alumno.oferta_id
+    extra = [i.grupo for i in inscripcion.asignaturas.filter(tipo="recursamiento", grupo__oferta_id=oferta_id,
+                                                             grupo__clave__endswith=RECURSAMIENTO)
+             .select_related("grupo")]
+    total = bool(autorizado(alumno, "recursamiento_total"))
+    inscripcion.asignaturas.all().delete()
+    inscripcion.semestre = semestre_siguiente(alumno)
+    inscripcion.save(update_fields=["semestre"])
+    InscripcionAsignatura.objects.bulk_create(
+        InscripcionAsignatura(inscripcion=inscripcion, grupo=g,
+                              tipo="recursamiento" if total or g in extra else "ordinario") for g in materias + extra)
+    _aplicar_cambio(alumno)
 
 
 @transaction.atomic
@@ -135,6 +189,10 @@ def deshacer_reinscripcion(alumno, usuario):
     inscripcion = reinscripcion_de(alumno)
     if inscripcion:
         inscripcion.delete()
+        cambio = autorizado(alumno, *CAMBIOS)
+        if cambio and cambio.origen and alumno.oferta_id != cambio.origen_id:
+            alumno.oferta, alumno.modalidad = cambio.origen, cambio.origen.modalidad
+            alumno.save(update_fields=["oferta", "modalidad"])
         Bitacora.objects.create(usuario=usuario, unidad=alumno.oferta.unidad, objeto=f"Alumno {alumno.matricula}",
                                 accion="deshizo reinscripción (demo)")
 

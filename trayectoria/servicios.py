@@ -18,7 +18,7 @@ def historial(alumno):
 def resumen(alumno):
     """Cuenta el último intento de cada UCA. Los NP no entran al promedio."""
     ultimo = {}
-    for c in historial(alumno):
+    for c in historial(alumno).filter(inscripcion__grupo__asignatura__plan=alumno.oferta.plan_id):
         ultimo[c.inscripcion.grupo.asignatura_id] = c
     con_numero = [c.final for c in ultimo.values() if not c.np and c.final is not None]
     promedio = None

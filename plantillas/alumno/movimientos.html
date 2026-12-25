@@ -1,0 +1,64 @@
+{% extends "entorno.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block contenido %}
+{% if not tipo %}
+<div class="encabezado"><div><h1>Movimientos escolares</h1>
+  <p class="tenue">{% if ventana and ventana.abre <= hoy and hoy <= ventana.cierra %}Abiertos hasta el {{ ventana.cierra|date:"j \d\e F"|lower }}{% else %}Pide un cambio o una baja a control escolar{% endif %}</p></div></div>
+
+{% if solicitudes %}
+<section class="seccion"><h2>Tus solicitudes</h2>
+  <ul class="rastro">
+    {% for m in solicitudes %}<li class="{% if m.estado == 'aprobado' %}lista{% elif m.estado == 'rechazado' %}rechazada{% endif %}">
+      <h3>{{ m.get_tipo_display }}</h3>
+      <p class="estado">{{ m.get_estado_display }}{% if m.estado == "aprobado" and m.destino %} · aplica en {{ m.periodo }}{% endif %}</p>
+      <p class="tenue">{% if m.destino %}{{ m.destino_texto }} · {% endif %}enviada el {{ m.solicitado|date:"j \d\e F"|lower }}</p>
+      {% if m.respuesta %}<p>Control escolar: {{ m.respuesta }}</p>{% endif %}
+      {% if m.estado == "pendiente" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ m.pk }}"><button type="submit" class="mini" name="accion" value="cancelar">Cancelar solicitud</button></form>{% endif %}
+    </li>{% endfor %}
+  </ul>
+  {% if demo %}<form method="post">{% csrf_token %}<button type="submit" class="deshacer" name="accion" value="reiniciar">Borrar solicitudes (solo demostración)</button></form>{% endif %}
+</section>
+{% endif %}
+
+<ul class="menu-tramites">
+  {% for c in catalogo %}<li class="{% if c.disponible %}abierta{% else %}cerrada{% endif %}"><a href="?tipo={{ c.tipo }}">
+    <svg class="icono" aria-hidden="true"><use href="#i-{{ c.icono }}"/></svg>
+    <span class="que"><strong>{{ c.nombre }}</strong><span>{{ c.para }}</span></span>
+    <span class="ventana-estado {% if c.disponible %}abierta{% endif %}">{% if c.disponible %}Disponible{% else %}No disponible{% endif %}</span>
+    <i aria-hidden="true"></i>
+  </a></li>{% endfor %}
+  <li class="abierta"><a href="{% url 'alumno:inscripciones' %}?ver=reinscripcion">
+    <svg class="icono" aria-hidden="true"><use href="#i-notas"/></svg>
+    <span class="que"><strong>Recursamiento parcial</strong><span>Se elige al reinscribirte</span></span>
+    <i aria-hidden="true"></i>
+  </a></li>
+</ul>
+
+{% else %}
+<a class="volver" href="{% url 'alumno:movimientos' %}">Movimientos</a>
+<div class="encabezado"><div><h1>{{ nombre }}</h1></div></div>
+<section class="seccion">
+  <h2>{% if cumple %}Cumples los requisitos{% else %}Todavía no puedes pedirlo{% endif %}</h2>
+  <ul class="requisitos">{% for texto, ok in requisitos %}<li class="{% if ok %}si{% else %}no{% endif %}"><svg class="icono" aria-hidden="true"><use href="#{% if ok %}i-ok{% else %}i-alerta{% endif %}"/></svg>{{ texto }}<span class="solo-lector">: {% if ok %}cumplido{% else %}pendiente{% endif %}</span></li>{% endfor %}</ul>
+  {% if tipo == "cambio_carrera" %}<p class="tenue">Si se aprueba, empiezas la nueva carrera desde primer semestre. Control escolar revisa que no tengas sanciones.</p>
+  {% elif tipo == "baja_definitiva" %}<p class="tenue">Cierra tu expediente en la universidad.</p>
+  {% elif tipo == "baja_temporal" %}<p class="tenue">Hasta dos veces, sin pasar de un año en total.</p>
+  {% elif tipo == "recursamiento_total" %}<p class="tenue">Vuelves a cursar el semestre con las materias que no acreditaste.</p>
+  {% elif cambio %}<p class="tenue">Depende del cupo y aplica para el siguiente periodo.</p>{% endif %}
+</section>
+
+{% if cumple %}
+<form method="post" class="seccion" data-cargando="Enviando…">
+  {% csrf_token %}<input type="hidden" name="tipo" value="{{ tipo }}">
+  {% if cambio %}<fieldset class="destinos"><legend>¿A dónde quieres cambiarte?</legend>
+    {% for o in opciones %}<label class="opcion{% if not o.libres %} no-disponible{% endif %}">
+      <input type="radio" name="destino" value="{{ o.valor }}" required{% if not o.libres %} disabled{% endif %}>
+      <span><strong>{{ o.titulo }}</strong><small>{{ o.detalle }} · {% if o.libres %}{{ o.libres }} lugares{% else %}sin lugar{% endif %}</small></span>
+    </label>{% endfor %}
+  </fieldset>{% endif %}
+  <div class="campo"><label for="motivo">¿Por qué lo pides?</label><textarea id="motivo" name="motivo" minlength="10" maxlength="500" required></textarea></div>
+  <button type="submit" class="boton grande-boton" name="accion" value="pedir">Enviar solicitud</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

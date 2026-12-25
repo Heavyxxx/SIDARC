@@ -163,6 +163,7 @@ class Command(BaseCommand):
         self.calificar(inscripciones)
         self.asistir(inscripciones)
         self.recursamientos(periodos, ofertas)
+        self.destinos(periodos, ofertas, planes, dist)
         self.convocatorias(periodos, ofertas)
         self.personal_y_avisos(ofertas, grupos, alumnos)
 
@@ -228,6 +229,67 @@ class Command(BaseCommand):
                 Rubro.objects.bulk_create(
                     Rubro(grupo=grupo, nombre=n, peso=p, orden=i) for i, (n, p) in enumerate(rubros_para(grupo), 1))
 
+    def destinos(self, periodos, ofertas, planes, dist):
+        """Grupos ficticios del siguiente periodo a los que se puede pedir un cambio."""
+        siguiente = periodos[ACTUAL + 1]
+        gam, dis = ofertas[0], ofertas[2]
+        base, _, presenciales, aulas, docentes = gam
+        unidad = base.unidad
+        aulas = aulas + [Aula.objects.create(unidad=unidad, nombre=f"Aula {n}", capacidad=35) for n in range(9, 17)]
+        tarde = Turno.objects.create(unidad=unidad, nombre="Vespertino", hora_inicio=time(15), hora_fin=time(19))
+        vespertino = OfertaAcademica.objects.create(plan=base.plan, unidad=unidad, modalidad=base.modalidad, turno=tarde)
+        tic = OfertaAcademica.objects.create(plan=planes["TIC"], unidad=unidad, modalidad=base.modalidad, turno=base.turno)
+        distancia = OfertaAcademica.objects.create(plan=base.plan, unidad=dis[0].unidad, modalidad=dist,
+                                                   turno=dis[0].turno)
+        ocupado, aula_ocupada = {}, set()
+        for s in SesionHorario.objects.filter(grupo__periodo=siguiente).select_related("grupo"):
+            ocupado.setdefault(s.grupo.docente_id, set()).add((s.dia, s.hora_inicio.hour))
+            if s.aula_id:
+                aula_ocupada.add((s.aula_id, s.dia, s.hora_inicio.hour))
+
+        def seccion(oferta, semestre, sufijo, hora, dias, salones, maestros, al_reves=False):
+            materias = list(oferta.plan.asignaturas.filter(semestre=semestre, electiva=False))
+            bloques = (1, 0) if al_reves else (0, 1)
+            orden = [(d, bloques[0]) for d in range(6)] + [((d + 3) % 6, bloques[1]) for d in range(6)]
+            n = len(materias)
+            for i, materia in enumerate(materias):
+                huecos = [(d, hora + b * 2) for d, b in [orden[i]] + ([orden[i + n]] if i + n < len(orden) else [])]
+                libres = [d for d in maestros if not ocupado.get(d.pk, set()) & set(huecos)]
+                if not libres:
+                    raise CommandError(f"No hay docente libre para {oferta} {semestre}{sufijo}: {materia} {huecos}")
+                docente = min(libres, key=lambda d: (len(ocupado.get(d.pk, ())), d.pk))
+                ocupado.setdefault(docente.pk, set()).update(huecos)
+                grupo = Grupo.objects.create(clave=f"{oferta.unidad.clave}-{semestre}{sufijo}", periodo=siguiente,
+                                             asignatura=materia, oferta=oferta, docente=docente, cupo=30)
+                for dia, inicio in huecos:
+                    presencial = dia in dias
+                    aula = None
+                    if presencial:
+                        aula = next(a for a in salones if (a.pk, dia, inicio) not in aula_ocupada)
+                        aula_ocupada.add((aula.pk, dia, inicio))
+                    SesionHorario.objects.create(grupo=grupo, dia=dia, hora_inicio=time(inicio),
+                                                 hora_fin=time(inicio + 2), en_linea=not presencial, aula=aula)
+                Rubro.objects.bulk_create(
+                    Rubro(grupo=grupo, nombre=nombre, peso=p, orden=k)
+                    for k, (nombre, p) in enumerate(rubros_para(grupo), 1))
+
+        def refuerzo(unidad, cuantos):
+            nuevos = []
+            for _ in range(cuantos):
+                numero = Docente.objects.count() + 1
+                d = Docente.objects.create(usuario=self.usuario(f"docente{numero:02d}@example.com", "docente"),
+                                           numero=f"SIM-D-{numero:04d}")
+                d.unidades.add(unidad)
+                nuevos.append(d)
+            return nuevos
+
+        otros = docentes[1:] + refuerzo(unidad, 2)  # la cuenta de demostración conserva su carga
+        for semestre in (4, 5):  # los que usa la demostración; ampliar pide más docentes
+            seccion(base, semestre, "02", 7, presenciales, aulas, otros, al_reves=True)
+            seccion(vespertino, semestre, "51", 15, presenciales, aulas, otros)
+            seccion(distancia, semestre, "11", 19, set(), [], dis[4])  # de noche, en línea
+        seccion(tic, 1, "T1", 7, presenciales, aulas, otros)
+
     def convocatorias(self, periodos, ofertas):
         """Fechas de ejemplo, POR CONFIRMAR: algunas abiertas en la fecha simulada y otras no."""
         actual, siguiente = periodos[ACTUAL], periodos[ACTUAL + 1]
@@ -241,6 +303,8 @@ class Command(BaseCommand):
                   "Presenta una materia no acreditada en el periodo intersemestral.")
             nueva("intersemestral", actual, date(2027, 1, 11), date(2027, 1, 22),
                   "Cursa de nuevo una materia no acreditada entre semestres.")
+            nueva("movimientos", siguiente, date(2026, 12, 10), date(2027, 1, 8),
+                  "Cambios de grupo, turno, sede, modalidad o carrera, y bajas.")
             ingles = nueva("ingles", siguiente, date(2026, 12, 10), date(2027, 1, 15),
                            "El nivel A2 es requisito de titulación. Grupos de ejemplo.")
             CursoIngles.objects.bulk_create(
@@ -365,26 +429,31 @@ class Command(BaseCommand):
         u.user_permissions.add(*Permission.objects.filter(codename__in=["editar_parametros", "ver_datos_medicos"]))
 
         actual = Periodo.objects.get(actual=True)
+        siguiente = Periodo.objects.filter(inicio__gt=actual.inicio).order_by("inicio").first()
+        vespertino = OfertaAcademica.objects.get(turno__nombre="Vespertino", unidad=ofertas[0][0].unidad)
         pendientes = 0
         for alumno, o, cohorte, demo in alumnos:
             semestre = ACTUAL - cohorte + 1
-            tipo = None
+            datos = None
             if alumno.estatus == "baja_temporal":
                 MovimientoEscolar.objects.create(
-                    alumno=alumno, periodo=actual, tipo="baja_temporal", estado="aprobado",
+                    alumno=alumno, periodo=actual, tipo="baja_temporal", estado="aprobado", origen=alumno.oferta,
                     motivo="Motivos personales (dato ficticio).", solicitado=date(2026, 9, 10))
             elif demo:
-                tipo = "cambio_grupo"
-            elif alumno.pk % 29 == 0 and alumno.estatus == "adeudos":
-                tipo = "recursamiento_parcial"
-            elif alumno.pk % 31 == 0 and alumno.estatus == "regular" and semestre > 2:
-                tipo = "cambio_turno"
-            elif alumno.pk % 37 == 0 and alumno.estatus == "inactivo":
-                tipo = "reincorporacion"
-            if tipo:
+                continue  # la cuenta de demostración pide los suyos en vivo
+            elif o == 0 and semestre >= 3 and alumno.estatus == "regular" and alumno.pk % 11 == 0:
+                datos = {"tipo": "cambio_turno", "destino": vespertino,
+                         "grupo_destino": f"{alumno.oferta.unidad.clave}-{semestre + 1}51"}
+            elif o == 0 and semestre >= 3 and alumno.estatus == "regular" and alumno.pk % 13 == 0:
+                datos = {"tipo": "cambio_grupo", "destino": alumno.oferta,
+                         "grupo_destino": f"{alumno.oferta.unidad.clave}-{semestre + 1}02"}
+            elif alumno.estatus == "inactivo":
+                datos = {"tipo": "reincorporacion"}
+            if datos:
                 MovimientoEscolar.objects.create(
-                    alumno=alumno, periodo=actual, tipo=tipo, motivo="Solicitud ficticia de demostración.",
-                    solicitado=date(2026, 12, 1) + timedelta(days=pendientes % 14))
+                    alumno=alumno, periodo=siguiente, origen=alumno.oferta,
+                    motivo="Solicitud ficticia de demostración.",
+                    solicitado=date(2026, 12, 10) + timedelta(days=pendientes % 6), **datos)
                 pendientes += 1
 
         def aviso(titulo, cuerpo, dia, **destino):

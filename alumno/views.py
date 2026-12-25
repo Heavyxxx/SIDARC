@@ -19,7 +19,8 @@ from oferta.agenda import agenda, semana
 from oferta.models import EventoCalendario, Grupo, Periodo
 from tramites import documentos as papeles
 from tramites import inscripciones as tramites
-from tramites.models import Aviso, Convocatoria, SolicitudDocumento
+from tramites import movimientos as tramites_mov
+from tramites.models import Aviso, Convocatoria, MovimientoEscolar, SolicitudDocumento
 from trayectoria import servicios
 from trayectoria.evaluacion import numero
 from trayectoria.models import Calificacion, InscripcionAsignatura
@@ -357,3 +358,50 @@ def comprobante(request):
     respuesta = HttpResponse(pdf, content_type="application/pdf")
     respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
     return respuesta
+
+
+@solo_rol("alumno")
+def movimientos(request):
+    alumno = request.user.alumno
+    demo = settings.ACCESO_DEMO
+    if request.method == "POST":
+        accion, tipo = request.POST.get("accion"), request.POST.get("tipo", "")
+        destino = reverse("alumno:movimientos")
+        try:
+            if accion == "pedir":
+                tramites_mov.solicitar(alumno, tipo, request.POST.get("destino", ""),
+                                       request.POST.get("motivo", ""), request.user)
+                messages.success(request, "Solicitud enviada a control escolar.")
+            elif accion == "cancelar":
+                tramites_mov.cancelar(alumno, _numero(request.POST.get("id")), request.user)
+                messages.success(request, "Solicitud cancelada.")
+            elif accion == "reiniciar" and demo:
+                tramites.deshacer_reinscripcion(alumno, request.user)
+                alumno.movimientos.all().delete()
+                messages.success(request, "Solicitudes borradas: puedes volver a hacer el recorrido.")
+        except ValidationError as e:
+            messages.error(request, e.message)
+            if accion == "pedir" and tipo in tramites_mov.TIPOS:
+                destino = f"{destino}?tipo={tipo}"
+        return redirect(destino)
+
+    nombres = dict(MovimientoEscolar.Tipo.choices)
+    elegido = request.GET.get("tipo")
+    contexto = {"alumno": alumno, "demo": demo,
+                "ventana": tramites.convocatoria(alumno, "movimientos"),
+                "solicitudes": alumno.movimientos.select_related(
+                    "destino__plan__licenciatura", "destino__unidad", "destino__modalidad", "destino__turno")
+                .order_by("-solicitado", "-pk")}
+    if elegido in tramites_mov.TIPOS:
+        opciones = tramites_mov.destinos(alumno, elegido)
+        requisitos = tramites_mov.requisitos(alumno, elegido, opciones)
+        contexto.update(tipo=elegido, nombre=nombres[elegido], opciones=opciones, requisitos=requisitos,
+                        cumple=all(ok for _, ok in requisitos), cambio=elegido in tramites_mov.CAMBIOS)
+    else:
+        catalogo = []
+        for tipo, icono, para in tramites_mov.CATALOGO:
+            disponible = all(ok for _, ok in tramites_mov.requisitos(alumno, tipo))
+            catalogo.append({"tipo": tipo, "icono": icono, "para": para, "nombre": nombres[tipo],
+                             "disponible": disponible})
+        contexto["catalogo"] = sorted(catalogo, key=lambda x: not x["disponible"])
+    return render(request, "alumno/movimientos.html", contexto)

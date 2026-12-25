@@ -3,6 +3,7 @@ import csv
 from datetime import date, timedelta
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Avg, Count, Min, Q
@@ -14,6 +15,7 @@ from cuentas.permisos import solo_rol
 from institucion import servicios as reglas
 from institucion.models import Bitacora
 from oferta.models import EventoCalendario, Grupo, Periodo
+from tramites import movimientos as tramites_mov
 from tramites.models import Aviso, Convocatoria, InscripcionEspecial, MovimientoEscolar
 from trayectoria import servicios
 from trayectoria.models import Calificacion, InscripcionPeriodo
@@ -166,36 +168,37 @@ def grupos(request):
 
 # ---------- movimientos ----------
 
-# Solo estos cambian el estatus al aprobarse; los demás quedan resueltos y se aplican a mano.
-EFECTO = {"baja_temporal": "baja_temporal", "baja_definitiva": "baja_definitiva", "reincorporacion": "regular"}
-
-
 @solo_rol("escolar")
 def movimientos(request):
-    propios = MovimientoEscolar.objects.filter(alumno__oferta__unidad__in=_unidades(request)).select_related(
-        "alumno__usuario", "alumno__oferta__unidad", "periodo")
+    unidades = _unidades(request)
+    # Resuelve la unidad de la que sale, aunque el cambio ya se haya aplicado.
+    propios = MovimientoEscolar.objects.filter(
+        Q(origen__unidad__in=unidades) | Q(origen=None, alumno__oferta__unidad__in=unidades)).select_related(
+        "alumno__usuario", "alumno__oferta__unidad", "alumno__oferta__plan", "periodo", "origen__unidad",
+        "origen__turno", "origen__plan__licenciatura", "destino__plan__licenciatura", "destino__unidad", "destino__modalidad",
+        "destino__turno")
     if request.method == "POST":
         decision = request.POST.get("decision")
         respuesta = request.POST.get("respuesta", "").strip()[:300]
-        with transaction.atomic():
-            m = get_object_or_404(propios.select_for_update(), pk=_numero(request.POST.get("id")), estado="pendiente")
-            if decision not in ("aprobado", "rechazado") or (decision == "rechazado" and not respuesta):
-                messages.error(request, "Para rechazar escribe el motivo.")
-                return redirect("escolar:movimientos")
-            m.estado = decision
-            m.save(update_fields=["estado"])
-            unidad = m.alumno.oferta.unidad
-            _anotar(request, unidad, f"Movimiento {m.pk} ({m.alumno.matricula})", "resolvió", "pendiente",
-                    f"{decision} · {respuesta}" if respuesta else decision)
-            nuevo = EFECTO.get(m.tipo)
-            if decision == "aprobado" and nuevo:
-                _anotar(request, unidad, f"Estatus de {m.alumno.matricula}", "cambio", m.alumno.estatus, nuevo)
-                m.alumno.estatus = nuevo
-                m.alumno.save(update_fields=["estatus"])
-        messages.success(request, "Movimiento resuelto y registrado en la bitácora.")
+        try:
+            with transaction.atomic():
+                m = get_object_or_404(propios.select_for_update(of=("self",)),
+                                      pk=_numero(request.POST.get("id")), estado="pendiente")
+                if decision not in ("aprobado", "rechazado") or (decision == "rechazado" and not respuesta):
+                    messages.error(request, "Para rechazar escribe el motivo.")
+                    return redirect("escolar:movimientos")
+                tramites_mov.resolver(m, decision, respuesta, request.user)
+            messages.success(request, "Movimiento resuelto y registrado en la bitácora.")
+        except ValidationError as e:
+            messages.error(request, e.message)
         return redirect("escolar:movimientos")
+    pendientes = list(propios.filter(estado="pendiente").order_by("solicitado", "pk"))
+    for m in pendientes:
+        r = servicios.resumen(m.alumno)
+        m.promedio, m.adeudos = r["promedio"], len(r["adeudos"])
+        m.semestre = tramites_mov.semestre_actual(m.alumno)
     return render(request, "escolar/movimientos.html", {
-        "pendientes": propios.filter(estado="pendiente").order_by("solicitado", "pk"),
+        "pendientes": pendientes,
         "resueltos": propios.exclude(estado="pendiente").order_by("-solicitado", "-pk")[:10],
     })
 
@@ -204,6 +207,10 @@ def movimientos(request):
 
 def _inscritos_en(c):
     """Quiénes entraron a una convocatoria, siempre de su unidad."""
+    if c.tipo == "movimientos":
+        filas = MovimientoEscolar.objects.filter(periodo=c.periodo, origen__unidad=c.unidad).select_related(
+            "alumno__usuario").order_by("alumno__usuario__last_name")
+        return [(m.alumno, f"{m.get_tipo_display()} · {m.get_estado_display()}") for m in filas]
     if c.tipo == "reinscripcion":
         filas = InscripcionPeriodo.objects.filter(periodo=c.periodo, alumno__oferta__unidad=c.unidad).select_related(
             "alumno__usuario").annotate(materias=Count("asignaturas")).order_by("alumno__usuario__last_name")
