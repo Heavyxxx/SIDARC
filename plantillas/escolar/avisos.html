@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Avisos{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Avisos a la comunidad</h1><p class="tenue">Aparecen en el inicio de quien los recibe.</p></div></div>
+<div class="encabezado"><div><h1>Avisos a la comunidad</h1></div></div>
 <section class="seccion"><h2>Nuevo aviso</h2>
 <form method="post" class="formulario-corto" data-cargando="Publicando…">{% csrf_token %}
   <div class="campo"><label for="rol">Para</label><select id="rol" name="rol">{% for v, t in dirigido %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></div>

@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Alumnos{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Alumnos</h1><p class="tenue">Solo de tus unidades académicas.</p></div></div>
+<div class="encabezado"><div><h1>Alumnos</h1></div></div>
 <form method="get" class="filtros">
   <div class="campo"><label for="q">Nombre o matrícula</label><input id="q" name="q" value="{{ q }}" type="search"></div>
   <div class="campo"><label for="unidad">Unidad</label><select id="unidad" name="unidad"><option value="">Todas</option>{% for u in unidades %}<option value="{{ u.pk }}"{% if unidad == u.pk|stringformat:"s" %} selected{% endif %}>{{ u }}</option>{% endfor %}</select></div>

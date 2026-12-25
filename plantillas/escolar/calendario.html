@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Calendario{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Calendario escolar</h1><p class="tenue">Lo que publiques aquí lo ven alumnos y docentes en sus fechas cercanas.</p></div></div>
+<div class="encabezado"><div><h1>Calendario escolar</h1></div></div>
 <section class="seccion"><h2>Nueva fecha</h2>
 <form method="post" class="formulario-corto" data-cargando="Publicando…">{% csrf_token %}
   <div class="campo"><label for="titulo">Nombre</label><input id="titulo" name="titulo" maxlength="120" required></div>

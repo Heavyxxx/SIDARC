@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Reportes{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Reportes académicos</h1><p class="tenue">Calculados con las actas cerradas de tus unidades.</p></div></div>
+<div class="encabezado"><div><h1>Reportes académicos</h1></div></div>
 {% if periodo %}<form method="get" class="filtros">
   <div class="campo"><label for="periodo">Periodo</label><select id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.clave }}"{% if p == periodo %} selected{% endif %}>{{ p.clave }}</option>{% endfor %}</select></div>
   <button type="submit" class="boton">Ver</button>

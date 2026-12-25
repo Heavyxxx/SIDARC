@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Correcciones{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Correcciones de calificación</h1><p class="tenue">Solo de tus unidades académicas. Cada resolución queda en la bitácora.</p></div></div>
+<div class="encabezado"><div><h1>Correcciones de calificación</h1></div></div>
 <section class="seccion"><h2>Por resolver</h2>
 {% for c in pendientes %}{% with i=c.calificacion.inscripcion %}
   <article style="padding:1rem 0;border-bottom:1px solid var(--linea)">

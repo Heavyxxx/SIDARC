@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from tramites.pdf import nombre_archivo
 
@@ -18,7 +19,7 @@ from oferta.agenda import agenda, semana
 from oferta.models import EventoCalendario, Grupo, Periodo
 from tramites import documentos as papeles
 from tramites import inscripciones as tramites
-from tramites.models import Aviso, SolicitudDocumento
+from tramites.models import Aviso, Convocatoria, SolicitudDocumento
 from trayectoria import servicios
 from trayectoria.evaluacion import numero
 from trayectoria.models import Calificacion, InscripcionAsignatura
@@ -280,7 +281,10 @@ def inscripciones(request):
     alumno = request.user.alumno
     if request.method == "POST":
         _tramitar(request, alumno)
-        return redirect("alumno:inscripciones")
+        accion = request.POST.get("accion")
+        tipo = "reinscripcion" if accion in ("reinscribir", "deshacer") else request.POST.get("tipo", "")
+        destino = reverse("alumno:inscripciones")
+        return redirect(f"{destino}?ver={tipo}" if tipo in Convocatoria.Tipo.values else destino)
     hoy = reglas.hoy()
     abiertas = {}
     for tipo in ("reinscripcion", "extraordinario", "intersemestral", "ingles"):
@@ -305,8 +309,13 @@ def inscripciones(request):
             abiertas[tipo]["materias"] = tramites.adeudos_para(alumno, abiertas[tipo]["c"])
     if "ingles" in abiertas:
         c = abiertas["ingles"]["c"]
-        abiertas["ingles"]["cursos"] = c.cursos.annotate(total=Count("inscritos"))
+        abiertas["ingles"]["cursos"] = list(c.cursos.annotate(total=Count("inscritos")))
+        for curso in abiertas["ingles"]["cursos"]:
+            curso.libres = max(curso.cupo - curso.total, 0)
         abiertas["ingles"]["mio"] = alumno.especiales.filter(convocatoria=c).select_related("curso").first()
+    ver = request.GET.get("ver")
+    if ver in abiertas:  # una sola cosa a la vez
+        contexto.update(ver=ver, ventana=abiertas[ver])
     return render(request, "alumno/inscripciones.html", contexto)
 
 

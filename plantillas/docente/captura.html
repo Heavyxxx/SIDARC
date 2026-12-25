@@ -2,7 +2,6 @@
 {% block titulo %}Calificaciones{% endblock %}
 {% block contenido %}
 {% include "docente/cabecera_grupo.html" %}
-{% if entero and grupo.acta == "abierta" %}<p class="regla-redondeo">La final va sin decimales: desde {{ desde|floatformat:"-1" }} sube (8.6 queda en 9) y por debajo baja (8.5 queda en 8).</p>{% endif %}
 {% if errores %}<div class="alerta error" role="alert"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>No se guardó nada. Revisa las filas señaladas.</div>{% endif %}
 {% if grupo.acta == "abierta" %}
   {% if not por_modulos %}
@@ -14,28 +13,38 @@
   </form>
   {% endif %}
   <section class="subida" aria-labelledby="subida-titulo">
-    <div class="subida-texto">
-      <h2 id="subida-titulo">Sube tus calificaciones desde Excel o CSV</h2>
-      <ol>
-        <li><span>Descarga la plantilla: ya trae a tu grupo.</span> <a class="mini" href="{% url 'docente:plantilla' grupo.pk %}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Plantilla de Excel</a></li>
-        <li><span>Llena {% for r in rubros %}<b>{{ r.nombre }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}. Escribe X en NP si no presentó.</span></li>
-        <li><span>Súbela, revisa la tabla y guarda.</span></li>
-      </ol>
-      <p class="tenue">También sirve tu propio archivo, si tiene una columna de matrícula o de nombre. O copia la columna en Excel y pégala en la primera casilla. <span data-pegado aria-live="polite"></span></p>
+    <div class="subida-cabeza">
+      <h2 id="subida-titulo">Sube tus calificaciones</h2>
+      <a class="mini" href="{% url 'docente:plantilla' grupo.pk %}"><svg class="icono" aria-hidden="true"><use href="#i-bajar"/></svg>Plantilla</a>
     </div>
     <form method="post" enctype="multipart/form-data" data-subida>
       {% csrf_token %}<input type="hidden" name="accion" value="archivo">
       <label class="zona">
         <input class="solo-lector" type="file" name="archivo" accept=".xlsx,.csv,.txt" required>
-        <svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg>
-        <strong data-zona-texto>Arrastra aquí tu archivo</strong>
-        <span>o toca para elegirlo · .xlsx o .csv</span>
+        <span class="hojas" aria-hidden="true"><i></i><i></i><i><svg class="icono"><use href="#i-subir"/></svg></i></span>
+        <strong>Arrastra tu Excel aquí</strong>
+        <span>o toca para buscarlo</span>
       </label>
-      <button type="submit" class="boton" data-subir>Leer archivo</button>
+      <div class="elegido" hidden>
+        <span class="tipo-archivo" aria-hidden="true"></span>
+        <div><strong data-nombre></strong><span data-peso></span></div>
+        <button type="button" class="quitar" aria-label="Quitar el archivo">×</button>
+      </div>
+      <button type="submit" class="boton subir-boton" data-subir><svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg>Subir documento</button>
     </form>
+    <details class="plegable"><summary>Cómo preparar el archivo</summary>
+      <ul>
+        <li>Lo más fácil: llena la plantilla, ya trae a tu grupo.</li>
+        <li>Tu propio archivo también sirve si tiene matrícula o nombre. Excel (.xlsx) o CSV.</li>
+        <li>Escribe X en NP si no presentó.</li>
+        <li>También puedes copiar la columna en Excel y pegarla en la primera casilla.</li>
+        {% if entero %}<li>La final va sin decimales: desde {{ desde|floatformat:"-1" }} sube y por debajo baja.</li>{% endif %}
+      </ul>
+    </details>
+    <p class="pegado" data-pegado aria-live="polite"></p>
   </section>
   {% if archivo %}
-  <div class="alerta {% if archivo.con_error or archivo.total_sueltas %}aviso{% else %}exito{% endif %} resultado-archivo" role="status">
+  <div class="alerta {% if archivo.con_error or archivo.total_sueltas %}aviso{% else %}exito{% endif %} resultado-archivo" role="status" data-leidas="{{ archivo.leidas|length }}" data-total="{{ filas|length }}" data-error="{{ archivo.con_error }}" data-sindato="{{ archivo.sin_dato }}" data-sueltas="{{ archivo.total_sueltas }}">
     <svg class="icono" aria-hidden="true"><use href="#{% if archivo.con_error %}i-alerta{% else %}i-ok{% endif %}"/></svg>
     <div><strong>Leí «{{ archivo.nombre }}»: {{ archivo.leidas|length }} de {{ filas|length }} alumnos.</strong> Todavía no está guardado: revisa y pulsa «Guardar borrador».
       {% if archivo.con_error %}<br>{{ archivo.con_error }} con un dato por corregir, señalado en rojo.{% endif %}
@@ -52,7 +61,7 @@
       {% for r in rubros %}<th class="num">{{ r.nombre }}{% if r.peso != 100 %} ({{ r.peso|floatformat:"-2" }}%){% endif %}</th>{% endfor %}
       {% if rubros|length > 1 %}<th class="num">Final</th>{% endif %}<th>NP</th>{% if grupo.acta == "cerrada" %}<th>Corrección</th>{% endif %}</tr></thead>
     <tbody>{% for f in filas %}<tr data-matricula="{{ f.alumno.matricula }}" class="{% if f.error %}con-error{% elif f.importada %}importada{% endif %}">
-      <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if demo and f.alumno.usuario.email == "alumno@example.com" %} <span class="marca-estado info">Cuenta de la demo</span>{% endif %}{% if f.error %}<br><strong>{{ f.error }}</strong>{% endif %}</span></td>
+      <td data-titulo="Alumno"><span>{{ f.alumno.usuario.last_name }} {{ f.alumno.usuario.first_name }}<br><span class="tenue">{{ f.alumno.matricula }}</span>{% if demo and f.alumno.usuario.email == "alumno@example.com" %} <span class="marca-estado info">Cuenta de la demo</span>{% endif %}{% if f.error %}<strong class="error-fila">{{ f.error }}</strong>{% endif %}</span></td>
       <td data-titulo="Asistencia" class="num">{% if f.asistencia is not None %}{{ f.asistencia }}%{% else %}—{% endif %}</td>
       {% for r, valor in f.valores %}<td data-titulo="{{ r.nombre }}" class="num">{% if grupo.acta == "abierta" %}<input class="nota" data-col="{{ forloop.counter0 }}" data-peso="{{ r.peso|stringformat:'s' }}" name="n_{{ f.inscripcion.pk }}_{{ r.pk }}" value="{{ valor }}" inputmode="decimal" autocomplete="off" aria-label="{{ r.nombre }} de {{ f.alumno.usuario.get_full_name }}">{% else %}{{ valor|default:"—" }}{% endif %}</td>{% endfor %}
       {% if rubros|length > 1 %}<td data-titulo="Final" class="num grande"{% if grupo.acta == "abierta" %} data-final{% endif %}>{% if f.np %}NP{% else %}{% if f.calificacion.final is None %}—{% else %}{{ f.calificacion.final|floatformat:"-1" }}{% endif %}{% endif %}</td>{% endif %}
@@ -82,5 +91,23 @@
   </form>
 </details>
 {% endif %}
+{% if grupo.acta == "abierta" %}
+<div class="pendiente-guardar" hidden>
+  <span><b></b> calificaciones sin guardar</span>
+  <button type="button" class="boton" data-guardar>Guardar borrador</button>
+</div>
+<dialog class="lectura" aria-labelledby="lectura-titulo">
+  <div class="lector" aria-hidden="true">
+    <div class="pagina-excel"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><span></span></div>
+    <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><path class="trazo-bien" d="M18 31l9 9 16-18"/><path class="trazo-mal" d="M21 21l18 18M39 21L21 39"/></svg>
+  </div>
+  <h2 id="lectura-titulo" role="status"></h2>
+  <p class="lectura-detalle"></p>
+  <div class="barra-lectura" aria-hidden="true"><i></i></div>
+  <ul class="lectura-cifras"></ul>
+  <button type="button" class="boton" data-ver>Ver en la tabla</button>
+</dialog>
+{% endif %}
 <script src="{% static 'js/captura.js' %}"></script>
+<script src="{% static 'js/subida.js' %}"></script>
 {% endblock %}

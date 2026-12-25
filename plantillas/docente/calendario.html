@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Calendario{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Calendario escolar</h1><p class="tenue">Fechas próximas de la universidad y de tus unidades.</p></div></div>
+<div class="encabezado"><div><h1>Calendario escolar</h1></div></div>
 <section class="seccion"><h2>Próximas fechas</h2>
 {% if eventos %}<ul class="lista">{% for e in eventos %}<li><strong>{{ e.inicio|date:"j M Y" }}{% if e.fin != e.inicio %} al {{ e.fin|date:"j M Y" }}{% endif %}</strong><br>{{ e.titulo }} <span class="tenue">· {{ e.unidad|default:"Toda la universidad" }}</span>{% if e.por_confirmar %} <span class="marca-estado aviso">Por confirmar</span>{% endif %}</li>{% endfor %}</ul>
 {% else %}<p class="vacio">No hay fechas próximas.</p>{% endif %}

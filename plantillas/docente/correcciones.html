@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Correcciones{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Tus correcciones</h1><p class="tenue">Lo que pediste cambiar en actas cerradas y qué respondió control escolar.</p></div></div>
+<div class="encabezado"><div><h1>Tus correcciones</h1></div></div>
 <section class="seccion"><h2>Solicitudes</h2>
 {% if correcciones %}<ul class="lista">{% for c in correcciones %}{% with i=c.calificacion.inscripcion %}<li>
   <h3>{{ i.inscripcion.alumno.usuario.get_full_name }} · {{ i.grupo.asignatura }}</h3>

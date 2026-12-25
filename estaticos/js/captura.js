@@ -120,41 +120,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (form.hasAttribute("data-importado")) { cambios = true; document.documentElement.dataset.sinGuardar = "1"; }
 });
 
-// Subir Excel o CSV: se puede arrastrar; al elegirlo se lee de una vez.
-document.addEventListener("DOMContentLoaded", function () {
-  var form = document.querySelector("[data-subida]");
-  if (!form) return;
-  var zona = form.querySelector(".zona"), campo = form.querySelector("input[type=file]");
-  form.querySelector("[data-subir]").hidden = true;
-  function enviar() {
-    if (!campo.files.length) return;
-    zona.querySelector("[data-zona-texto]").textContent = "Leyendo " + campo.files[0].name + "…";
-    form.requestSubmit();
-  }
-  campo.addEventListener("change", enviar);
-  ["dragenter", "dragover"].forEach(function (t) {
-    zona.addEventListener(t, function (e) { e.preventDefault(); zona.classList.add("encima"); });
-  });
-  ["dragleave", "drop"].forEach(function (t) {
-    zona.addEventListener(t, function (e) { e.preventDefault(); zona.classList.remove("encima"); });
-  });
-  zona.addEventListener("drop", function (e) {
-    if (!e.dataTransfer.files.length) return;
-    campo.files = e.dataTransfer.files;
-    enviar();
-  });
-});
-
-// Reinscripción: no dejar marcar más recursamientos de los permitidos.
-document.addEventListener("change", function (e) {
-  var form = e.target.closest("[data-reinscripcion]");
-  if (!form || e.target.name !== "recursar") return;
-  var marcadas = form.querySelectorAll('input[name="recursar"]:checked').length;
-  form.querySelectorAll('input[name="recursar"]:not(:checked)').forEach(function (c) {
-    if (!c.closest(".no-disponible")) c.disabled = marcadas >= parseInt(form.dataset.maximo, 10);
-  });
-});
-
 document.addEventListener("click", function (e) {
   var boton = e.target.closest("[data-marcar]");
   if (!boton) return;

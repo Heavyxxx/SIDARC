@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Actas{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Actas</h1><p class="tenue">Tus grupos por periodo. El PDF sale cuando el acta está cerrada.</p></div></div>
+<div class="encabezado"><div><h1>Actas</h1></div></div>
 {% if periodos %}<form method="get" class="filtros">
   <div class="campo"><label for="periodo">Periodo</label><select id="periodo" name="periodo">{% for p in periodos %}<option value="{{ p.clave }}"{% if p == periodo %} selected{% endif %}>{{ p.clave }}</option>{% endfor %}</select></div>
   <button type="submit" class="boton secundario">Ver</button>

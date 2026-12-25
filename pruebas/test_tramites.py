@@ -97,7 +97,7 @@ class InscripcionTests(ConGrupo):
 
     def test_reinscripcion_llega_a_la_lista_del_docente(self):
         self.client.force_login(self.usuario)
-        self.assertContains(self.client.get(reverse("alumno:inscripciones")), "Confirmar reinscripción")
+        self.assertContains(self.client.get(reverse("alumno:inscripciones") + "?ver=reinscripcion"), "Confirmar reinscripción")
         self.reinscribir()
         inscripcion = InscripcionPeriodo.objects.get(alumno=self.alumno, periodo=self.siguiente)
         self.assertEqual(inscripcion.semestre, 2)

@@ -1,7 +1,7 @@
 {% extends "entorno.html" %}
 {% block titulo %}Convocatorias{% endblock %}
 {% block contenido %}
-<div class="encabezado"><div><h1>Convocatorias</h1><p class="tenue">Decide cuándo se puede reinscribir, pedir extraordinarios, intersemestrales o inglés en tus unidades. Cada cambio queda en la bitácora.</p></div></div>
+<div class="encabezado"><div><h1>Convocatorias</h1></div></div>
 {% regroup convocatorias by unidad as sedes %}
 {% for sede in sedes %}
 <section class="seccion"><h2>{{ sede.grouper }}</h2>
